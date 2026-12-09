@@ -285,6 +285,44 @@
   box-shadow: var(--shadow-card);
 }
 
+.glass-card-interactive {
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.glass-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand-primary);
+}
+
+.glass-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.glass-card-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.glass-card-subtitle {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.glass-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .glass-sidebar {
   background: var(--sidebar-bg);
   backdrop-filter: var(--glass-blur);
@@ -318,6 +356,86 @@
   border: 1px solid var(--border-glass);
   border-radius: 24px;
   box-shadow: var(--shadow-modal);
+}
+
+.glass-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background-color: var(--modal-backdrop);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.glass-modal-dialog {
+  width: 100%;
+  max-height: 90vh;
+  box-sizing: border-box;
+  padding: 24px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+}
+
+.glass-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.glass-modal-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.glass-modal-subtitle {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.glass-modal-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-primary);
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+.glass-modal-close-btn:hover {
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+}
+
+.glass-modal-body {
+  color: var(--text-primary);
+  font-size: 13.5px;
+  flex: 1;
+}
+
+.glass-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
 }
 
 .glass-toolbar {
@@ -458,6 +576,67 @@
   border-color: var(--status-danger);
 }
 
+.glass-btn-outline {
+  background: transparent;
+  border-color: var(--border-glass);
+  color: var(--text-primary);
+}
+.glass-btn-outline:hover:not(:disabled) {
+  background: var(--surface-secondary);
+  border-color: var(--brand-primary);
+}
+
+.glass-btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-secondary);
+}
+.glass-btn-ghost:hover:not(:disabled) {
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+}
+
+.glass-btn-sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+  border-radius: 8px;
+  gap: 6px;
+}
+
+.glass-btn-md {
+  height: 38px;
+  padding: 0 16px;
+  font-size: 13px;
+  border-radius: 10px;
+  gap: 8px;
+}
+
+.glass-btn-lg {
+  height: 44px;
+  padding: 0 20px;
+  font-size: 14px;
+  border-radius: 12px;
+  gap: 10px;
+}
+
+.glass-btn:disabled,
+.glass-btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.glass-btn-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
 /* Glass Status Badges */
 .glass-badge {
   display: inline-flex;
@@ -495,6 +674,21 @@
   border-color: var(--status-info-border);
 }
 
+.glass-badge-neutral {
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+  border-color: var(--border-subtle);
+}
+
+.glass-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
 /* Stat Cards Glass */
 .stat-card-glass {
   background: var(--surface-card);
@@ -514,6 +708,99 @@
 .stat-card-glass:hover {
   transform: translateY(-2px);
   border-color: var(--brand-primary);
+}
+
+.stat-card-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.stat-card-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.stat-card-value {
+  margin: 4px 0 0;
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.stat-card-meta {
+  margin-top: 4px;
+  font-size: 11.5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stat-card-trend-up {
+  color: var(--status-success);
+}
+
+.stat-card-trend-down {
+  color: var(--status-danger);
+}
+
+.stat-card-trend-neutral {
+  color: var(--text-muted);
+}
+
+.stat-card-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-glass);
+}
+
+/* Glass Empty States */
+.glass-empty-state {
+  padding: 40px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.glass-empty-state-icon-box {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+}
+
+.glass-empty-state-text-box {
+  max-width: 440px;
+}
+
+.glass-empty-state-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.glass-empty-state-desc {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.glass-empty-state-action {
+  margin-top: 8px;
 }
 
 html {
@@ -1459,6 +1746,24 @@ body {
   }
   50% {
     opacity: 0.5;
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
   }
 }
 

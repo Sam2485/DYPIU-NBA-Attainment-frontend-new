@@ -19,6 +19,8 @@ import {
 import { useAcademic } from '../../context/AcademicContext';
 import { useAuth } from '../../context/AuthContext';
 import { ScreenLoadingState, ScreenErrorState } from '../../components/common/ScreenState';
+import { GlassCard, StatCard, Button, Badge } from '../../components/ui';
+import './hod.css';
 
 // ── HOD Department Setup Workflow Definition ─────────────────────────────────
 const HOD_STEPS = [
@@ -139,14 +141,6 @@ export default function HodDashboard() {
   ];
 
   // ── Style tokens ─────────────────────────────────────────────────────────
-  const surface = {
-    background: 'var(--surface-card)',
-    border: '1px solid var(--border-glass)',
-    borderRadius: 'var(--radius-xl)',
-    backdropFilter: 'var(--glass-blur)',
-    WebkitBackdropFilter: 'var(--glass-webkit-blur)',
-    boxShadow: 'var(--shadow-card)',
-  };
   const ink     = 'var(--text-primary)';
   const muted   = 'var(--text-muted)';
   const accent  = 'var(--brand-primary)';
@@ -160,156 +154,115 @@ export default function HodDashboard() {
   }
 
   return (
-    <div className="animated-page" style={{ paddingBottom: '48px' }}>
+    <div className="animated-page hod-page-container">
 
       {/* ── HEADER ────────────────────────────────────────────────────────────── */}
-      <div style={{
-        ...surface,
-        padding: '20px 24px',
-        marginBottom: '20px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '16px',
-      }}>
-        <div style={{ flex: 1, minWidth: '240px' }}>
-          <div style={{ fontSize: '10.5px', fontWeight: '700', color: muted, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '4px' }}>
+      <GlassCard
+        padding="20px 24px"
+        className="hod-dashboard-header"
+      >
+        <div className="hod-header-content">
+          <div className="hod-eyebrow">
             Head of Department Dashboard
           </div>
-          <h1 style={{ margin: 0, fontSize: '20px', color: ink, fontWeight: '800', letterSpacing: '-0.01em' }}>
+          <h1 className="hod-dashboard-title">
             Welcome, {user?.name || 'Department HOD'}
           </h1>
-          <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: muted }}>
+          <p className="hod-dashboard-subtitle">
             {department?.name ?? '—'} &nbsp;·&nbsp; Active Batches: <strong style={{ color: ink }}>{activeBatches}</strong>
           </p>
         </div>
         <div style={{ marginLeft: 'auto' }}>
-          <button
+          <Button
+            variant="primary"
             onClick={() => navigate(`/hod/setup-workflow?step=${targetStepNum}`)}
-            style={{
-              height: '40px', padding: '0 20px', fontSize: '13px', fontWeight: '800',
-              background: accent, color: '#fff', border: 'none', borderRadius: '8px',
-              cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '7px',
-              fontFamily: 'inherit', flexShrink: 0,
-              boxShadow: '0 4px 14px rgba(79,70,229,0.28)',
-            }}
+            icon={PlayCircle}
           >
-            <PlayCircle size={15} />
             {targetStepNum === 1 && completedCount === 0
               ? 'Start Setup Workflow (Step 1)'
               : completedCount === HOD_STEPS.length
               ? 'Manage Department Setup'
               : `Continue Workflow (Step ${targetStepNum}: ${nextStep?.label || ''})`}
-            <ArrowRight size={14} />
-          </button>
+            <ArrowRight size={14} style={{ marginLeft: 4 }} />
+          </Button>
         </div>
-      </div>
+      </GlassCard>
 
       {/* ── STAT CARDS ────────────────────────────────────────────────────────── */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '14px', marginBottom: '20px' }}>
+      <div className="hod-stat-cards-grid">
+        <StatCard
+          label="Degree Programmes"
+          value={totalProgrammes ?? '—'}
+          subtitle="In your department"
+          icon={GraduationCap}
+          variant="primary"
+        />
 
-        {/* Programmes */}
-        <div style={{ ...surface, padding: '18px 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <span style={{ fontSize: '11.5px', fontWeight: '600', color: muted }}>Degree Programmes</span>
-            <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#eef2ff', display: 'grid', placeItems: 'center', color: accent }}>
-              <GraduationCap size={15} />
-            </div>
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', color: ink, lineHeight: 1 }}>{totalProgrammes ?? '—'}</div>
-          <div style={{ fontSize: '11.5px', color: muted, marginTop: '5px' }}>In your department</div>
-        </div>
+        <StatCard
+          label="Total Courses"
+          value={totalCourses ?? '—'}
+          subtitle="Across active curricula"
+          icon={Layers}
+          variant="info"
+        />
 
-        {/* Courses */}
-        <div style={{ ...surface, padding: '18px 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <span style={{ fontSize: '11.5px', fontWeight: '600', color: muted }}>Total Courses</span>
-            <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#f0f9ff', display: 'grid', placeItems: 'center', color: '#0284c7' }}>
-              <Layers size={15} />
-            </div>
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', color: ink, lineHeight: 1 }}>{totalCourses ?? '—'}</div>
-          <div style={{ fontSize: '11.5px', color: muted, marginTop: '5px' }}>Across active curricula</div>
-        </div>
+        <StatCard
+          label="Pending Approvals"
+          value={pendingApprovalsCount ?? '—'}
+          subtitle={pendingApprovalsCount > 0 ? 'Action required' : 'All clear'}
+          icon={ShieldCheck}
+          variant={pendingApprovalsCount > 0 ? 'warning' : 'success'}
+        />
 
-        {/* Approvals */}
-        <div style={{ ...surface, padding: '18px 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <span style={{ fontSize: '11.5px', fontWeight: '600', color: muted }}>Pending Approvals</span>
-            <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: pendingApprovalsCount > 0 ? '#fffbeb' : '#f0fdf4', display: 'grid', placeItems: 'center', color: pendingApprovalsCount > 0 ? '#d97706' : '#16a34a' }}>
-              <ShieldCheck size={15} />
-            </div>
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', color: pendingApprovalsCount > 0 ? '#d97706' : ink, lineHeight: 1 }}>
-            {pendingApprovalsCount ?? '—'}
-          </div>
-          <div style={{ fontSize: '11.5px', color: muted, marginTop: '5px' }}>
-            {pendingApprovalsCount > 0 ? 'Action required' : 'All clear'}
-          </div>
-        </div>
-
-        {/* Workflow Progress */}
-        <div style={{ ...surface, padding: '18px 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <span style={{ fontSize: '11.5px', fontWeight: '600', color: muted }}>Setup Progress</span>
-            <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: progressPct === 100 ? '#f0fdf4' : '#fffbeb', display: 'grid', placeItems: 'center', color: progressPct === 100 ? '#16a34a' : '#d97706' }}>
-              <TrendingUp size={15} />
-            </div>
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', color: progressPct === 100 ? '#16a34a' : ink, lineHeight: 1 }}>{progressPct}%</div>
-          <div style={{ marginTop: '8px', height: '5px', background: '#f1f5f9', borderRadius: '3px', overflow: 'hidden' }}>
-            <div style={{ width: `${progressPct}%`, height: '100%', background: progressPct === 100 ? '#10b981' : accent, borderRadius: '3px', transition: 'width .4s ease' }} />
-          </div>
-        </div>
-
+        <StatCard
+          label="Setup Progress"
+          value={`${progressPct}%`}
+          subtitle={`${completedCount} of ${HOD_STEPS.length} Steps Completed`}
+          icon={TrendingUp}
+          variant={progressPct === 100 ? 'success' : 'warning'}
+        />
       </div>
 
       {/* ── QUICK ACTIONS ─────────────────────────────────────────────────────── */}
-      <div style={{ marginBottom: '20px' }}>
-        <div style={{ fontSize: '12px', fontWeight: '700', color: muted, letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '12px' }}>
+      <div className="hod-section-container">
+        <div className="hod-section-title">
           Quick Actions
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
+        <div className="hod-quick-actions-grid">
           {quickActions.map((action) => {
             const Icon = action.icon;
             return (
-              <div
+              <GlassCard
                 key={action.id}
+                interactive
                 onClick={() => navigate(action.path)}
-                style={{ ...surface, padding: '16px 18px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '14px', transition: 'box-shadow .15s ease, border-color .15s ease' }}
-                onMouseEnter={(e) => { e.currentTarget.style.boxShadow = '0 4px 16px rgba(0,0,0,0.06)'; e.currentTarget.style.borderColor = '#c7d2fe'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.borderColor = '#e2e8f0'; }}
+                padding="16px 18px"
+                style={{ display: 'flex', alignItems: 'center', gap: '14px' }}
               >
                 <div style={{ width: '38px', height: '38px', borderRadius: '9px', background: action.iconBg, color: action.iconColor, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                   <Icon size={18} />
                 </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
-                    <span style={{ fontSize: '13.5px', fontWeight: '700', color: ink }}>{action.title}</span>
+                <div className="hod-quick-action-content">
+                  <div className="hod-quick-action-header-row">
+                    <span className="hod-quick-action-title">{action.title}</span>
                     {action.badge && (
-                      <span style={{
-                        fontSize: '10.5px', fontWeight: '700', borderRadius: '5px', padding: '1px 7px',
-                        background: action.badgeWarn ? '#fffbeb' : '#f0fdf4',
-                        color: action.badgeWarn ? '#b45309' : '#16a34a',
-                        border: `1px solid ${action.badgeWarn ? '#fde68a' : '#bbf7d0'}`,
-                      }}>
+                      <Badge status={action.badgeWarn ? 'warning' : 'success'}>
                         {action.badge}
-                      </span>
+                      </Badge>
                     )}
                   </div>
-                  <p style={{ margin: 0, fontSize: '12px', color: muted, lineHeight: 1.4 }}>{action.desc}</p>
+                  <p className="hod-quick-action-desc">{action.desc}</p>
                 </div>
                 <ChevronRight size={16} style={{ color: '#cbd5e1', flexShrink: 0 }} />
-              </div>
+              </GlassCard>
             );
           })}
         </div>
       </div>
 
       {/* ── 4-STEP WORKFLOW PROGRESS ──────────────────────────────────────────── */}
-      <div style={{ ...surface, padding: '20px 24px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px', flexWrap: 'wrap', gap: '10px' }}>
+      <GlassCard padding="20px 24px">
+        <div className="hod-workflow-header">
           <div>
             <div style={{ fontSize: '14px', fontWeight: '700', color: ink }}>Department Setup Workflow</div>
             <div style={{ fontSize: '12px', color: muted, marginTop: '2px' }}>
@@ -318,13 +271,13 @@ export default function HodDashboard() {
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <span style={{ fontSize: '12.5px', fontWeight: '700', color: accent }}>{progressPct}%</span>
-            <div style={{ width: '120px', height: '6px', background: '#f1f5f9', borderRadius: '3px', overflow: 'hidden' }}>
+            <div className="hod-workflow-progress-track">
               <div style={{ width: `${progressPct}%`, height: '100%', background: accent, borderRadius: '3px', transition: 'width .3s ease' }} />
             </div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div className="hod-workflow-step-list">
           {HOD_STEPS.map((s, idx) => {
             const done    = stepStatus[idx];
             const current = !done && (idx === 0 || stepStatus[idx - 1]);
@@ -391,7 +344,7 @@ export default function HodDashboard() {
             );
           })}
         </div>
-      </div>
+      </GlassCard>
 
     </div>
   );

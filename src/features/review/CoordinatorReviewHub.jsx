@@ -12,65 +12,25 @@ import CourseATR from '../atr/CourseATR';
 import AttainmentConfig from '../configuration/AttainmentConfig';
 import ApprovalHeaderControls from '../../components/common/ApprovalHeaderControls';
 import RequestRevisionCard from '../../components/common/RequestRevisionCard';
+import { GlassCard, Modal, Button, EmptyState } from '../../components/ui';
+import './review.css';
 
 // ── Design tokens ─────────────────────────────────────────────────────────────
 const ink    = 'var(--text-primary)';
 const muted  = 'var(--text-muted)';
 const accent = 'var(--brand-primary)';
-const surface = {
-  background: 'var(--surface-card)',
-  border: '1px solid var(--border-glass)',
-  borderRadius: 'var(--radius-xl)',
-  backdropFilter: 'var(--glass-blur)',
-  WebkitBackdropFilter: 'var(--glass-webkit-blur)',
-  boxShadow: 'var(--shadow-card)',
-};
-const inputStyle = {
-  height: '40px', fontSize: '13px', border: '1px solid var(--border-glass)',
-  borderRadius: '8px', padding: '0 12px', background: 'var(--surface-input)',
-  color: ink, width: '100%', outline: 'none', fontFamily: 'inherit',
-};
 
 function NoSubmissionsEmptyState({ itemTitle, courseCode }) {
   return (
-    <div
+    <EmptyState
+      title="No Submissions Yet"
+      description={`The Course Coordinator has not submitted ${itemTitle} for ${courseCode} yet. Once submitted for review, it will appear here for verification and approval.`}
+      icon={Clock}
       style={{
-        ...surface,
-        padding: '60px 24px',
-        textAlign: 'center',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: '12px',
-        background: 'var(--surface-card)',
         border: '1.5px dashed var(--border-subtle)',
-        borderRadius: '16px',
         margin: '8px 0',
       }}
-    >
-      <div
-        style={{
-          width: '56px',
-          height: '56px',
-          borderRadius: '14px',
-          background: '#f8fafc',
-          border: '1px solid #e2e8f0',
-          display: 'grid',
-          placeItems: 'center',
-          color: '#64748b',
-          marginBottom: '4px',
-        }}
-      >
-        <Clock size={28} style={{ color: '#94a3b8' }} />
-      </div>
-      <h3 style={{ margin: 0, fontSize: '18px', color: '#0f172a', fontWeight: '800' }}>
-        No Submissions Yet
-      </h3>
-      <p style={{ margin: 0, fontSize: '13px', color: '#64748b', maxWidth: '440px', lineHeight: 1.5 }}>
-        The Course Coordinator has not submitted <strong>{itemTitle}</strong> for <strong>{courseCode}</strong> yet. Once submitted for review, it will appear here for verification and approval.
-      </p>
-    </div>
+    />
   );
 }
 
@@ -88,13 +48,13 @@ function SectionHeader({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      <div style={{ ...surface, padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+      <div className="review-surface-card review-section-header-card">
         <div>
-          <div style={{ fontSize: '15px', fontWeight: '800', color: ink }}>{title}</div>
-          {subtitle && <div style={{ fontSize: '12px', color: muted, marginTop: '2px' }}>{subtitle}</div>}
+          <div className="review-section-title">{title}</div>
+          {subtitle && <div className="review-section-subtitle">{subtitle}</div>}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div className="review-section-actions">
           <ApprovalHeaderControls
             status={status}
             onApprove={onApprove}
@@ -255,60 +215,46 @@ export default function CoordinatorReviewHub() {
   ];
 
   return (
-    <div className="animated-page" style={{ paddingBottom: '48px' }}>
+    <div className="animated-page review-page-container">
 
       {/* ── PAGE HEADER ───────────────────────────────────────────────────── */}
-      <div style={{ ...surface, padding: '20px 24px', marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-        <div>
-          <div style={{ fontSize: '10.5px', fontWeight: '700', color: muted, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '4px' }}>
+      <div className="review-surface-card review-header">
+        <div className="review-header-content">
+          <div className="review-header-eyebrow">
             Programme Coordinator &nbsp;·&nbsp; Verification Panel
           </div>
-          <h2 style={{ margin: 0, fontSize: '20px', color: ink, fontWeight: '800', letterSpacing: '-0.01em' }}>
+          <h2 className="review-header-title">
             Course Submissions Review
           </h2>
-          <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: muted }}>
+          <p className="review-header-subtitle">
             Verify and approve course submissions for <strong>{selectedProgramme.name}</strong> ({academicYear}).
           </p>
         </div>
 
         {/* Course selector */}
-        <div style={{ position: 'relative', minWidth: '300px' }}>
+        <div className="review-course-select-wrapper">
           <select
             value={reviewCourseId}
             onChange={(e) => setReviewCourseId(e.target.value)}
-            style={{ ...inputStyle, paddingRight: '32px', fontWeight: '700', color: accent, appearance: 'none', cursor: 'pointer' }}
+            className="review-course-select"
           >
             {availableCourses.map((c) => (
               <option key={c.id} value={c.id}>{c.code} — {c.name}</option>
             ))}
           </select>
-          <ChevronDown size={13} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', color: muted, pointerEvents: 'none' }} />
+          <ChevronDown size={13} className="review-course-select-icon" />
         </div>
       </div>
 
       {/* ── TAB STRIP ─────────────────────────────────────────────────────── */}
-      <div style={{ ...surface, padding: '8px 12px', marginBottom: '20px' }}>
-        <div style={{ display: 'flex', gap: '6px', background: '#f1f5f9', padding: '4px', borderRadius: '9px', flexWrap: 'wrap' }}>
+      <div className="review-surface-card review-tab-strip">
+        <div className="review-tab-list">
           {tabDefs.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
               onClick={() => handleTabChange(id)}
-              style={{
-                padding: '8px 18px',
-                borderRadius: '7px',
-                border: 'none',
-                fontSize: '12.5px',
-                fontWeight: '700',
-                cursor: 'pointer',
-                background: activeTab === id ? 'var(--surface-card)' : 'transparent',
-                color: activeTab === id ? accent : muted,
-                boxShadow: activeTab === id ? 'var(--shadow-sm)' : 'none',
-                fontFamily: 'inherit',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-              }}
+              className={`review-tab-btn ${activeTab === id ? 'active' : ''}`}
             >
               <Icon size={14} />
               {label}
@@ -362,7 +308,7 @@ export default function CoordinatorReviewHub() {
               revisionCardActionText="The Course Coordinator has been notified to revise Course Outcome statements."
             />
 
-            <div style={{ ...surface, overflow: 'hidden', padding: 0 }}>
+            <div className="review-surface-card review-table-card">
               <table className="audit-data-table">
                 <thead>
                   <tr>
@@ -377,10 +323,10 @@ export default function CoordinatorReviewHub() {
                     const targetVal = courseCoTargets?.[co.code] ?? co.targetLevel ?? co.target ?? 2.50;
                     return (
                       <tr key={co.code}>
-                        <td style={{ textAlign: 'center', fontWeight: '700', color: accent }}>{co.code}</td>
-                        <td style={{ fontSize: '12.5px', color: ink }}>{co.statement}</td>
+                        <td className="review-table-code-cell">{co.code}</td>
+                        <td className="review-table-statement-cell">{co.statement}</td>
                         <td style={{ textAlign: 'center' }}>
-                          <span style={{ fontWeight: '800', color: '#0284c7', background: '#f0f9ff', border: '1px solid #bae6fd', padding: '3px 10px', borderRadius: '6px', fontSize: '12px' }}>
+                          <span className="review-table-target-badge">
                             {Number(targetVal).toFixed(2)} / 3.00
                           </span>
                         </td>
@@ -417,55 +363,40 @@ export default function CoordinatorReviewHub() {
       )}
 
       {/* ── REJECTION REMARKS MODAL DIALOG ──────────────────────────────────── */}
-      {showRejectModal && createPortal(
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, width: '100vw', height: '100vh', background: 'rgba(15,23,42,0.65)', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 99999, padding: '20px', boxSizing: 'border-box' }}>
-          <div style={{ background: 'var(--surface-card)', borderRadius: '16px', width: '100%', maxWidth: '540px', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)', boxSizing: 'border-box', border: '1px solid var(--border-glass)', backdropFilter: 'var(--glass-blur)', WebkitBackdropFilter: 'var(--glass-webkit-blur)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: '#fef2f2', color: '#dc2626', display: 'grid', placeItems: 'center' }}>
-                  <MessageSquare size={18} />
-                </div>
-                <h3 style={{ margin: 0, fontSize: '17px', color: 'var(--text-primary)', fontWeight: '800' }}>
-                  Send Back Submission for Revision
-                </h3>
-              </div>
-              <button type="button" onClick={() => setShowRejectModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
-                <X size={18} />
-              </button>
-            </div>
+      <Modal
+        isOpen={showRejectModal}
+        onClose={() => setShowRejectModal(false)}
+        title="Send Back Submission for Revision"
+        maxWidth={540}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setShowRejectModal(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              onClick={handleConfirmReject}
+            >
+              Send Back with Remarks →
+            </Button>
+          </>
+        }
+      >
+        <p className="review-modal-target-item">
+          Target Item: <strong>{rejectModalData?.title}</strong>
+        </p>
 
-            <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '14px', background: 'var(--surface-input)', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-glass)' }}>
-              Target Item: <strong>{rejectModalData?.title}</strong>
-            </p>
-
-            <label style={{ display: 'block', fontSize: '12px', fontWeight: '800', color: '#334155', marginBottom: '6px' }}>
-              Enter Remarks &amp; Action Required for Course Coordinator:
-            </label>
-            <textarea
-              rows={4}
-              value={rejectRemarksInput}
-              onChange={(e) => setRejectRemarksInput(e.target.value)}
-              placeholder="e.g. Target threshold for CO3 should be revised to 2.8 and direct weightage adjusted to 80%."
-              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '13px', outline: 'none', fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' }}
-            />
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px' }}>
-              <button type="button" className="btn btn-secondary" onClick={() => setShowRejectModal(false)}>
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={handleConfirmReject}
-                style={{ background: '#dc2626', color: '#ffffff', fontWeight: '800' }}
-              >
-                Send Back with Remarks →
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
+        <label className="review-modal-label">
+          Enter Remarks &amp; Action Required for Course Coordinator:
+        </label>
+        <textarea
+          rows={4}
+          value={rejectRemarksInput}
+          onChange={(e) => setRejectRemarksInput(e.target.value)}
+          placeholder="e.g. Target threshold for CO3 should be revised to 2.8 and direct weightage adjusted to 80%."
+          className="review-modal-textarea"
+        />
+      </Modal>
 
     </div>
   );

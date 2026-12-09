@@ -10,49 +10,58 @@ export default function EmptyState({
   action,
   className = '',
   style = {},
+  variant = 'default', // 'default' | 'search' | 'info'
+  ...props
 }) {
+  const iconColors = {
+    default: {
+      bg: 'var(--brand-subtle)',
+      color: 'var(--brand-primary)',
+      border: 'rgba(37, 99, 235, 0.22)',
+    },
+    search: {
+      bg: 'var(--status-info-bg)',
+      color: 'var(--status-info)',
+      border: 'var(--status-info-border)',
+    },
+    info: {
+      bg: 'var(--surface-secondary)',
+      color: 'var(--text-secondary)',
+      border: 'var(--border-subtle)',
+    },
+  };
+
+  const currentIconTheme = iconColors[variant] || iconColors.default;
+
   return (
     <div
-      className={`glass-card ${className}`.trim()}
-      style={{
-        padding: '40px 24px',
-        textAlign: 'center',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 12,
-        ...style,
-      }}
+      className={`glass-card glass-empty-state ${className}`.trim()}
+      style={style}
+      {...props}
     >
       {IconComponent && (
         <div
+          className="glass-empty-state-icon-box"
           style={{
-            width: 52,
-            height: 52,
-            borderRadius: 16,
-            background: 'var(--brand-subtle)',
-            color: 'var(--brand-primary)',
-            border: '1px solid rgba(37, 99, 235, 0.22)',
-            display: 'grid',
-            placeItems: 'center',
-            marginBottom: 4,
+            background: currentIconTheme.bg,
+            color: currentIconTheme.color,
+            border: `1px solid ${currentIconTheme.border}`,
           }}
         >
           {typeof IconComponent === 'function' ? <IconComponent size={26} /> : IconComponent}
         </div>
       )}
-      <div style={{ maxWidth: 440 }}>
-        <h4 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: 'var(--text-primary)' }}>
+      <div className="glass-empty-state-text-box">
+        <h4 className="glass-empty-state-title">
           {title}
         </h4>
         {description && (
-          <p style={{ margin: '6px 0 0', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.4 }}>
+          <p className="glass-empty-state-desc">
             {description}
           </p>
         )}
       </div>
-      {action && <div style={{ marginTop: 8 }}>{action}</div>}
+      {action && <div className="glass-empty-state-action">{action}</div>}
     </div>
   );
 }

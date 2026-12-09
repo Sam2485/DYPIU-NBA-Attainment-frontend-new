@@ -25,6 +25,7 @@ import { attainmentApi } from '../../api/attainment';
 import { academicApi } from '../../api/academic';
 import { approvalsApi } from '../../api/approvals';
 import { downloadReportBlob, openReportPdf } from '../../utils/reportDownload';
+import { GlassCard, Button, Badge } from '../../components/ui';
 
 const unwrapReportData = (response) => response?.data?.data ?? response?.data ?? response;
 const normalizeReportSchool = (school) => ({
@@ -1479,9 +1480,9 @@ export default function ReportsHub() {
                 <span style={{ fontSize: '13px', fontWeight: '800', color: '#065f46', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
                   IQAC Authenticated & Audited Report
                 </span>
-                <span style={{ fontSize: '11px', fontWeight: '800', background: '#d1fae5', color: '#047857', padding: '2px 8px', borderRadius: '999px', border: '1px solid #a7f3d0' }}>
-                  ✓ Official Certification
-                </span>
+                <Badge variant="success" dot>
+                  Official Certification
+                </Badge>
               </div>
               <div style={{ fontSize: '12px', color: '#334155', marginTop: '3px', fontWeight: '600' }}>
                 Certificate ID: <span style={{ fontFamily: 'monospace', color: '#0f172a', fontWeight: '700' }}>{authRecord.certificateId}</span>
@@ -1498,8 +1499,9 @@ export default function ReportsHub() {
             </div>
           </div>
           {isIqac && (
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="sm"
               className="print:hidden"
               onClick={() => {
                 setAuthSuccessMsg('');
@@ -1507,19 +1509,12 @@ export default function ReportsHub() {
                 setShowAuthModal(true);
               }}
               style={{
-                fontSize: '12px',
-                fontWeight: '700',
                 color: '#047857',
-                background: 'var(--surface-card)',
                 border: '1px solid #a7f3d0',
-                padding: '6px 14px',
-                borderRadius: '7px',
-                cursor: 'pointer',
-                fontFamily: 'inherit',
               }}
             >
               Manage Sign-off
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -2053,27 +2048,21 @@ export default function ReportsHub() {
                     <h4 style={{ margin: 0, fontSize: '14px', fontWeight: '800', color: '#0f172a' }}>
                       Overall Attainment — {currentBatchName}
                     </h4>
-                    <button
-                      type="button"
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       onClick={() => handleOfficialDownload('excel', 'overall-attainment')}
                       disabled={Boolean(officialReportAction)}
+                      loading={officialReportAction === 'excel-overall-attainment'}
+                      icon={!officialReportAction ? FileSpreadsheet : undefined}
                       style={{
-                        padding: '6px 14px',
-                        fontSize: '12px',
-                        fontWeight: '700',
                         color: '#059669',
                         background: '#ecfdf5',
                         border: '1px solid #a7f3d0',
-                        borderRadius: '6px',
-                        cursor: 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '5px',
-                        fontFamily: 'inherit',
                       }}
                     >
-                      <FileSpreadsheet size={13} /> {officialReportAction === 'excel-overall-attainment' ? 'Downloading…' : 'Download Overall Programme Attainment Excel'}
-                    </button>
+                      {officialReportAction === 'excel-overall-attainment' ? 'Downloading…' : 'Download Overall Programme Attainment Excel'}
+                    </Button>
                   </div>
                   {programmeBatchReportErrors.indirect ? (
                     <div style={{ padding: '28px', textAlign: 'center', color: '#b91c1c' }}>

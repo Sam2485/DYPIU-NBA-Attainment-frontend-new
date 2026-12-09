@@ -25,13 +25,6 @@ function sortOutcomesAscending(outcomes = []) {
 function BatchOverviewSkeleton() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <style>{`
-        @keyframes skeleton-loading {
-          0% { background-position: 200% 0; }
-          100% { background-position: -200% 0; }
-        }
-      `}</style>
-
       {/* Header Skeleton */}
       <div
         style={{

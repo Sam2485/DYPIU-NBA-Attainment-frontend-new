@@ -702,9 +702,11 @@ function AccountPanelSection({
                             >
                               <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>
                                 <div>{isSwitching ? 'Switching…' : profileRoleName(profile.role)}</div>
-                                {profile.departmentName && (
+                                {(profile.programmeBatchName || profile.masterProgrammeName || profile.departmentName) && (
                                   <div style={{ fontSize: 9.5, color: '#64748b', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                    {profile.departmentName}
+                                    {[profile.programmeBatchName || profile.masterProgrammeName, profile.departmentName]
+                                      .filter(Boolean)
+                                      .join(' • ')}
                                   </div>
                                 )}
                               </div>

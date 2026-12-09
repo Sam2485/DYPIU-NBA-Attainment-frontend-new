@@ -4,38 +4,7 @@ import { useAcademic } from '../../context/AcademicContext';
 import DeleteConfirmModal from '../../components/common/DeleteConfirmModal';
 import OutcomeExcelImportModal from './OutcomeExcelImportModal';
 import { getErrorMessage } from '../../utils/errorMessage';
-
-// ── Style tokens (identical to HodSetupWorkflow) ─────────────────────────────
-const surface  = {
-  background: 'var(--surface-card)',
-  border: '1px solid var(--border-glass)',
-  borderRadius: 'var(--radius-xl)',
-  backdropFilter: 'var(--glass-blur)',
-  WebkitBackdropFilter: 'var(--glass-webkit-blur)',
-  boxShadow: 'var(--shadow-card)',
-};
-const ink      = 'var(--text-primary)';
-const muted      = 'var(--text-muted)';
-const accent     = 'var(--brand-primary)';
-const inputStyle = {
-  height: '40px',
-  fontSize: '13px',
-  border: '1px solid var(--border-subtle)',
-  borderRadius: 'var(--radius-sm)',
-  padding: '0 12px',
-  background: 'var(--surface-input)',
-  color: 'var(--text-primary)',
-  width: '100%',
-  outline: 'none',
-  fontFamily: 'inherit',
-};
-const labelStyle = {
-  display: 'block',
-  fontSize: '11.5px',
-  fontWeight: '600',
-  color: muted,
-  marginBottom: '5px',
-};
+import './hod.css';
 
 export default function HodProgrammeOutcomes() {
   const {
@@ -366,86 +335,63 @@ export default function HodProgrammeOutcomes() {
   };
 
   return (
-    <div className="animated-page" style={{ paddingBottom: '48px' }}>
+    <div className="animated-page hod-outcomes-container">
 
       {/* ── PAGE HEADER ───────────────────────────────────────────────────────── */}
-      <div className="banner-dark-gradient" style={{ padding: '22px 28px', marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', borderRadius: '14px' }}>
+      <div className="banner-dark-gradient hod-outcomes-header-banner">
         <div>
-          <div style={{ fontSize: '10.5px', fontWeight: '800', color: accent, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '6px' }}>
+          <div className="hod-outcomes-header-eyebrow">
             HOD Portal &nbsp;·&nbsp; Programme Outcomes
           </div>
-          <h2 style={{ margin: 0, fontSize: '22px', color: '#0f172a', fontWeight: '800', letterSpacing: '-0.01em' }}>
+          <h2 className="hod-outcomes-header-title">
             Programme Outcomes
           </h2>
-          <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#64748b' }}>
+          <p className="hod-outcomes-header-desc">
             {selectedProgramme.code} &nbsp;—&nbsp; {selectedProgramme.name}
           </p>
         </div>
 
         {/* Programme and batch selectors */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-          <div style={{ position: 'relative' }}>
+        <div className="hod-outcomes-header-controls">
+          <div className="hod-outcomes-select-wrapper">
             <select
               value={programmeId}
               onChange={(e) => setProgrammeId(e.target.value)}
-              style={{
-                height: '38px',
-                paddingLeft: '12px',
-                paddingRight: '32px',
-                fontSize: '12.5px',
-                fontWeight: '600',
-                border: '1px solid #e2e8f0',
-                borderRadius: '8px',
-                background: '#ffffff',
-                color: ink,
-                cursor: 'pointer',
-                outline: 'none',
-                fontFamily: 'inherit',
-                appearance: 'none',
-                maxWidth: '300px',
-              }}
+              className="hod-outcomes-select-programme"
             >
               {masterProgrammes.map((p) => (
                 <option key={p.id} value={p.id}>{p.code} — {p.name}</option>
               ))}
             </select>
-            <ChevronDown size={13} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', color: muted, pointerEvents: 'none' }} />
+            <ChevronDown size={13} className="hod-outcomes-select-chevron" />
           </div>
-          <div style={{ position: 'relative', minWidth: '210px' }}>
-            <select value={selectedBatchId} onChange={(event) => setSelectedBatchId(event.target.value)} style={{ ...inputStyle, height: '38px', paddingRight: '30px', cursor: 'pointer', appearance: 'none' }}>
+          <div className="hod-outcomes-select-wrapper--batch">
+            <select
+              value={selectedBatchId}
+              onChange={(event) => setSelectedBatchId(event.target.value)}
+              className="hod-outcomes-select-batch"
+            >
               {batches.length === 0 ? <option value="">No programme batches available</option> : batches.map((batch) => (
                 <option key={batch.id} value={batch.id}>{batch.name} · {batch.status}</option>
               ))}
             </select>
-            <ChevronDown size={13} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', color: muted, pointerEvents: 'none' }} />
+            <ChevronDown size={13} className="hod-outcomes-select-chevron" />
           </div>
         </div>
       </div>
 
       {/* ── IMPORT NOTIFICATION BANNER ──────────────────────────────────────── */}
       {importBanner && (
-        <div style={{
-          padding: '12px 16px',
-          marginBottom: '16px',
-          borderRadius: '8px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px',
-          fontSize: '13px',
-          fontWeight: '600',
-          background: importBanner.type === 'error' ? '#fef2f2' : '#f0fdf4',
-          color: importBanner.type === 'error' ? '#991b1b' : '#166534',
-          border: `1px solid ${importBanner.type === 'error' ? '#fecaca' : '#bbf7d0'}`,
-        }}>
+        <div className={`hod-outcomes-banner ${importBanner.type === 'error' ? 'hod-outcomes-banner--error' : 'hod-outcomes-banner--success'}`}>
           {importBanner.type === 'error' ? <AlertCircle size={16} /> : <CheckCircle2 size={16} />}
           <span>{importBanner.message}</span>
         </div>
       )}
 
       {/* ── BATCH SELECTOR + TAB STRIP + SAVE OUTCOMES ───────────────────────── */}
-      <div style={{ ...surface, padding: '16px 20px', marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+      <div className="hod-outcomes-toolbar">
         {/* Tab strip */}
-        <div style={{ display: 'flex', gap: '6px', background: '#f1f5f9', padding: '4px', borderRadius: '9px' }}>
+        <div className="hod-outcomes-tab-strip">
           {[
             ['PO',  `POs (${activePOs.length})`],
             ['PSO', `PSOs (${normalisedPSOs.length})`],
@@ -455,49 +401,24 @@ export default function HodProgrammeOutcomes() {
               key={tab}
               type="button"
               onClick={() => setActiveTab(tab)}
-              style={{
-                padding: '7px 18px',
-                borderRadius: '7px',
-                border: 'none',
-                fontSize: '12.5px',
-                fontWeight: '700',
-                cursor: 'pointer',
-                background: activeTab === tab ? '#ffffff' : 'transparent',
-                color: activeTab === tab ? accent : muted,
-                boxShadow: activeTab === tab ? '0 1px 4px rgba(0,0,0,0.08)' : 'none',
-                fontFamily: 'inherit',
-              }}
+              className={`hod-outcomes-tab-btn ${activeTab === tab ? 'hod-outcomes-tab-btn--active' : ''}`}
             >
               {label}
             </button>
           ))}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div className="hod-outcomes-actions">
           <button
             type="button"
             onClick={handleOpenImportModal}
             disabled={!selectedBatchId || availableBatchSources.length === 0 || saveState === 'saving' || importLoading}
             title={availableBatchSources.length === 0 ? "No previous batches with outcomes found" : "Import POs, PSOs & PEOs from a previous batch"}
-            style={{
-              height: '36px',
-              padding: '0 14px',
-              fontSize: '12.5px',
-              fontWeight: '700',
-              background: '#f8fafc',
-              color: availableBatchSources.length > 0 ? '#4338ca' : '#94a3b8',
-              border: availableBatchSources.length > 0 ? '1px solid #c7d2fe' : '1px solid #e2e8f0',
-              borderRadius: '8px',
-              cursor: availableBatchSources.length === 0 || importLoading ? 'not-allowed' : 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontFamily: 'inherit',
-            }}
+            className={`hod-outcomes-btn-import ${availableBatchSources.length > 0 ? 'hod-outcomes-btn-import--active' : ''}`}
           >
             <Download size={14} /> Import from Previous Batch
             {availableBatchSources.length > 0 && (
-              <span style={{ background: '#e0e7ff', color: '#4338ca', fontSize: '10px', padding: '1px 6px', borderRadius: '10px', fontWeight: '800' }}>
+              <span className="hod-outcomes-btn-import-badge">
                 {availableBatchSources.length}
               </span>
             )}
@@ -513,44 +434,13 @@ export default function HodProgrammeOutcomes() {
               }}
               disabled={!selectedBatchId}
               title="Download Excel templates (.xlsx)"
-              style={{
-                height: '36px',
-                padding: '0 12px',
-                fontSize: '12px',
-                fontWeight: '700',
-                background: '#ffffff',
-                color: '#4338ca',
-                border: '1px solid #c7d2fe',
-                borderRadius: '8px',
-                cursor: !selectedBatchId ? 'not-allowed' : 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                fontFamily: 'inherit',
-              }}
+              className="hod-outcomes-btn-dropdown-trigger"
             >
               <Download size={13} /> Sample Template <ChevronDown size={13} />
             </button>
 
             {isTemplateMenuOpen && (
-              <div
-                style={{
-                  position: 'absolute',
-                  top: '100%',
-                  right: 0,
-                  marginTop: '4px',
-                  background: '#ffffff',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '10px',
-                  boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
-                  zIndex: 50,
-                  minWidth: '240px',
-                  padding: '6px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '2px',
-                }}
-              >
+              <div className="hod-outcomes-dropdown-panel">
                 <button
                   type="button"
                   onClick={async () => {
@@ -561,27 +451,12 @@ export default function HodProgrammeOutcomes() {
                       alert(err?.response?.data?.message || err.message || 'Failed to download template.');
                     }
                   }}
-                  style={{
-                    padding: '8px 12px',
-                    textAlign: 'left',
-                    background: 'transparent',
-                    border: 'none',
-                    borderRadius: '6px',
-                    fontSize: '12px',
-                    fontWeight: '600',
-                    color: '#1e293b',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = '#f1f5f9')}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                  className="hod-outcomes-dropdown-item"
                 >
                   <FileSpreadsheet size={14} color="#4338ca" />
                   <div>
-                    <div style={{ fontWeight: '700' }}>PO &amp; PSO Template</div>
-                    <div style={{ fontSize: '10.5px', color: '#64748b' }}>Combined (2 Sheets)</div>
+                    <div className="hod-outcomes-dropdown-item-title">PO &amp; PSO Template</div>
+                    <div className="hod-outcomes-dropdown-item-desc">Combined (2 Sheets)</div>
                   </div>
                 </button>
 
@@ -595,27 +470,12 @@ export default function HodProgrammeOutcomes() {
                       alert(err?.response?.data?.message || err.message || 'Failed to download template.');
                     }
                   }}
-                  style={{
-                    padding: '8px 12px',
-                    textAlign: 'left',
-                    background: 'transparent',
-                    border: 'none',
-                    borderRadius: '6px',
-                    fontSize: '12px',
-                    fontWeight: '600',
-                    color: '#1e293b',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = '#f1f5f9')}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                  className="hod-outcomes-dropdown-item"
                 >
                   <CheckCircle2 size={14} color="#4338ca" />
                   <div>
-                    <div style={{ fontWeight: '700' }}>PO Template Only</div>
-                    <div style={{ fontSize: '10.5px', color: '#64748b' }}>Single Sheet (.xlsx)</div>
+                    <div className="hod-outcomes-dropdown-item-title">PO Template Only</div>
+                    <div className="hod-outcomes-dropdown-item-desc">Single Sheet (.xlsx)</div>
                   </div>
                 </button>
 
@@ -629,27 +489,12 @@ export default function HodProgrammeOutcomes() {
                       alert(err?.response?.data?.message || err.message || 'Failed to download template.');
                     }
                   }}
-                  style={{
-                    padding: '8px 12px',
-                    textAlign: 'left',
-                    background: 'transparent',
-                    border: 'none',
-                    borderRadius: '6px',
-                    fontSize: '12px',
-                    fontWeight: '600',
-                    color: '#1e293b',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = '#f1f5f9')}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                  className="hod-outcomes-dropdown-item"
                 >
                   <Sparkles size={14} color="#0891b2" />
                   <div>
-                    <div style={{ fontWeight: '700' }}>PSO Template Only</div>
-                    <div style={{ fontSize: '10.5px', color: '#64748b' }}>Single Sheet (.xlsx)</div>
+                    <div className="hod-outcomes-dropdown-item-title">PSO Template Only</div>
+                    <div className="hod-outcomes-dropdown-item-desc">Single Sheet (.xlsx)</div>
                   </div>
                 </button>
               </div>
@@ -666,44 +511,13 @@ export default function HodProgrammeOutcomes() {
               }}
               disabled={!selectedBatchId}
               title="Import POs, PSOs & Competencies from Excel workbook"
-              style={{
-                height: '36px',
-                padding: '0 13px',
-                fontSize: '12px',
-                fontWeight: '700',
-                background: '#f5f3ff',
-                color: '#6d28d9',
-                border: '1px solid #ddd6fe',
-                borderRadius: '8px',
-                cursor: !selectedBatchId ? 'not-allowed' : 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                fontFamily: 'inherit',
-              }}
+              className="hod-outcomes-btn-excel-trigger"
             >
               <Upload size={13} /> Import Excel <ChevronDown size={13} />
             </button>
 
             {isImportMenuOpen && (
-              <div
-                style={{
-                  position: 'absolute',
-                  top: '100%',
-                  right: 0,
-                  marginTop: '4px',
-                  background: '#ffffff',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '10px',
-                  boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
-                  zIndex: 50,
-                  minWidth: '250px',
-                  padding: '6px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '2px',
-                }}
-              >
+              <div className="hod-outcomes-dropdown-panel hod-outcomes-dropdown-panel--excel">
                 <button
                   type="button"
                   onClick={() => {
@@ -711,27 +525,12 @@ export default function HodProgrammeOutcomes() {
                     setExcelImportScope('ALL');
                     setIsExcelImportModalOpen(true);
                   }}
-                  style={{
-                    padding: '8px 12px',
-                    textAlign: 'left',
-                    background: 'transparent',
-                    border: 'none',
-                    borderRadius: '6px',
-                    fontSize: '12px',
-                    fontWeight: '600',
-                    color: '#1e293b',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = '#f5f3ff')}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                  className="hod-outcomes-dropdown-item hod-outcomes-dropdown-item--purple"
                 >
                   <FileSpreadsheet size={14} color="#6d28d9" />
                   <div>
-                    <div style={{ fontWeight: '700' }}>Import PO &amp; PSO</div>
-                    <div style={{ fontSize: '10.5px', color: '#64748b' }}>Combined (2 Sheets)</div>
+                    <div className="hod-outcomes-dropdown-item-title">Import PO &amp; PSO</div>
+                    <div className="hod-outcomes-dropdown-item-desc">Combined (2 Sheets)</div>
                   </div>
                 </button>
 
@@ -742,27 +541,12 @@ export default function HodProgrammeOutcomes() {
                     setExcelImportScope('PO');
                     setIsExcelImportModalOpen(true);
                   }}
-                  style={{
-                    padding: '8px 12px',
-                    textAlign: 'left',
-                    background: 'transparent',
-                    border: 'none',
-                    borderRadius: '6px',
-                    fontSize: '12px',
-                    fontWeight: '600',
-                    color: '#1e293b',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = '#f5f3ff')}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                  className="hod-outcomes-dropdown-item hod-outcomes-dropdown-item--purple"
                 >
                   <CheckCircle2 size={14} color="#4338ca" />
                   <div>
-                    <div style={{ fontWeight: '700' }}>Import PO Only</div>
-                    <div style={{ fontSize: '10.5px', color: '#64748b' }}>Single Sheet · Preserves PSOs</div>
+                    <div className="hod-outcomes-dropdown-item-title">Import PO Only</div>
+                    <div className="hod-outcomes-dropdown-item-desc">Single Sheet · Preserves PSOs</div>
                   </div>
                 </button>
 
@@ -773,34 +557,24 @@ export default function HodProgrammeOutcomes() {
                     setExcelImportScope('PSO');
                     setIsExcelImportModalOpen(true);
                   }}
-                  style={{
-                    padding: '8px 12px',
-                    textAlign: 'left',
-                    background: 'transparent',
-                    border: 'none',
-                    borderRadius: '6px',
-                    fontSize: '12px',
-                    fontWeight: '600',
-                    color: '#1e293b',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = '#f5f3ff')}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                  className="hod-outcomes-dropdown-item hod-outcomes-dropdown-item--purple"
                 >
                   <Sparkles size={14} color="#0891b2" />
                   <div>
-                    <div style={{ fontWeight: '700' }}>Import PSO Only</div>
-                    <div style={{ fontSize: '10.5px', color: '#64748b' }}>Single Sheet · Preserves POs</div>
+                    <div className="hod-outcomes-dropdown-item-title">Import PSO Only</div>
+                    <div className="hod-outcomes-dropdown-item-desc">Single Sheet · Preserves POs</div>
                   </div>
                 </button>
               </div>
             )}
           </div>
 
-          <button onClick={handleSaveOutcomes} disabled={!selectedBatchId || isSaved || saveState === 'saving'} style={{ height: '36px', padding: '0 14px', fontSize: '12.5px', fontWeight: '800', background: isSaved ? '#f0fdf4' : accent, color: isSaved ? '#15803d' : '#fff', border: isSaved ? '1px solid #86efac' : 'none', borderRadius: '8px', cursor: !selectedBatchId || isSaved || saveState === 'saving' ? 'not-allowed' : 'pointer', opacity: !selectedBatchId ? 0.55 : 1, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+          <button
+            onClick={handleSaveOutcomes}
+            disabled={!selectedBatchId || isSaved || saveState === 'saving'}
+            className={`hod-outcomes-btn-save ${isSaved ? 'hod-outcomes-btn-save--saved' : 'hod-outcomes-btn-save--unsaved'}`}
+            style={{ opacity: !selectedBatchId ? 0.55 : 1 }}
+          >
             <CheckCircle2 size={14} /> {saveState === 'saving' ? 'Saving…' : isSaved ? 'Saved' : 'Save Outcomes'}
           </button>
         </div>
@@ -808,38 +582,38 @@ export default function HodProgrammeOutcomes() {
 
       {/* ── TAB: PO ───────────────────────────────────────────────────────────── */}
       {activeTab === 'PO' && (
-        <div style={{ display: 'grid', gap: '12px' }}>
+        <div className="hod-outcomes-list">
           {activePOs.length === 0 && (
-            <div style={{ textAlign: 'center', padding: '32px', color: muted, fontSize: '12.5px', ...surface }}>
+            <div className="hod-outcomes-empty-state">
               No POs yet — click <strong>Add PO</strong> above to get started.
             </div>
           )}
 
           {activePOs.map((po, idx) => (
-            <div key={idx} style={{ ...surface, padding: '16px', borderLeft: `3px solid ${accent}` }}>
+            <div key={idx} className="hod-outcome-card hod-outcome-card--po">
               {/* PO code + statement row */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: po.competencies?.length ? '12px' : 0, flexWrap: 'wrap' }}>
+              <div className={`hod-outcome-header-row ${po.competencies?.length ? 'hod-outcome-header-row--has-comp' : ''}`}>
                 <input
                   type="text"
                   value={po.code}
                   onChange={(e) => handleUpdatePOCode(idx, e.target.value)}
-                  style={{ ...inputStyle, width: '80px', fontWeight: '700', color: accent, textAlign: 'center' }}
+                  className="hod-outcome-code-input hod-outcome-code-input--po"
                 />
                 <input
                   type="text"
                   value={po.statement}
                   onChange={(e) => handleUpdatePOStatement(idx, e.target.value)}
-                  style={{ ...inputStyle, flex: 1, minWidth: '200px' }}
+                  className="hod-outcome-statement-input"
                 />
                 <button
                   onClick={() => handleAddPOCompetency(idx)}
-                  style={{ height: '36px', padding: '0 12px', fontSize: '12px', fontWeight: '600', background: '#f8fafc', color: ink, border: '1px solid #e2e8f0', borderRadius: '7px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '5px', whiteSpace: 'nowrap', fontFamily: 'inherit' }}
+                  className="hod-outcome-btn-add-comp"
                 >
                   <Plus size={13} /> Competency
                 </button>
                 <button
                   onClick={() => handleDeletePO(idx)}
-                  style={{ width: '32px', height: '32px', borderRadius: '7px', border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', cursor: 'pointer', display: 'grid', placeItems: 'center', flexShrink: 0 }}
+                  className="hod-outcome-btn-delete"
                 >
                   <Trash2 size={13} />
                 </button>
@@ -847,22 +621,22 @@ export default function HodProgrammeOutcomes() {
 
               {/* Competencies table */}
               {(po.competencies || []).length > 0 && (
-                <div style={{ marginLeft: '8px', paddingLeft: '14px', borderLeft: '2px solid #e2e8f0' }}>
-                  <div style={{ fontSize: '11px', fontWeight: '700', color: muted, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
+                <div className="hod-outcome-competencies-container">
+                  <div className="hod-outcome-competencies-title">
                     Competencies ({(po.competencies || []).length})
                   </div>
                   <table className="audit-data-table">
                     <thead>
                       <tr>
-                        <th style={{ width: '60px', textAlign: 'center' }}>No.</th>
+                        <th className="hod-outcome-comp-table-no">No.</th>
                         <th>Statement</th>
-                        <th style={{ width: '50px' }}></th>
+                        <th className="hod-outcome-comp-table-action-col"></th>
                       </tr>
                     </thead>
                     <tbody>
                       {(po.competencies || []).map((comp, ci) => (
                         <tr key={comp.id || ci}>
-                          <td style={{ textAlign: 'center', fontWeight: '700', color: accent, fontSize: '11.5px' }}>
+                          <td className="hod-outcome-comp-table-no-cell hod-outcome-comp-table-no-cell--po">
                             {po.code}.{ci + 1}
                           </td>
                           <td>
@@ -870,13 +644,13 @@ export default function HodProgrammeOutcomes() {
                               type="text"
                               value={comp.statement}
                               onChange={(e) => handleUpdatePOCompetency(idx, ci, e.target.value)}
-                              style={{ ...inputStyle, height: '34px', fontSize: '12px' }}
+                              className="hod-outcome-comp-input"
                             />
                           </td>
                           <td style={{ textAlign: 'center' }}>
                             <button
                               onClick={() => handleDeletePOCompetency(idx, ci)}
-                              style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+                              className="hod-outcome-comp-btn-delete"
                             >
                               <X size={12} />
                             </button>
@@ -893,9 +667,7 @@ export default function HodProgrammeOutcomes() {
           {/* Inline add button */}
           <button
             onClick={handleAddPO}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px', borderRadius: '10px', border: '1.5px dashed #c7d2fe', background: '#fafafa', color: accent, fontSize: '13px', fontWeight: '600', cursor: 'pointer', transition: 'background .15s', fontFamily: 'inherit' }}
-            onMouseEnter={(e) => { e.currentTarget.style.background = '#eef2ff'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = '#fafafa'; }}
+            className="hod-outcome-btn-add hod-outcome-btn-add--po"
           >
             <Plus size={15} /> Add Programme Outcome (PO{activePOs.length + 1})
           </button>
@@ -904,59 +676,59 @@ export default function HodProgrammeOutcomes() {
 
       {/* ── TAB: PSO ──────────────────────────────────────────────────────────── */}
       {activeTab === 'PSO' && (
-        <div style={{ display: 'grid', gap: '12px' }}>
+        <div className="hod-outcomes-list">
           {normalisedPSOs.length === 0 && (
-            <div style={{ textAlign: 'center', padding: '32px', color: muted, fontSize: '12.5px', ...surface }}>
+            <div className="hod-outcomes-empty-state">
               No PSOs yet — click <strong>Add PSO</strong> above to get started.
             </div>
           )}
 
           {normalisedPSOs.map((pso, idx) => (
-            <div key={idx} style={{ ...surface, padding: '16px', borderLeft: '3px solid #059669' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: pso.competencies.length ? '12px' : 0, flexWrap: 'wrap' }}>
+            <div key={idx} className="hod-outcome-card hod-outcome-card--pso">
+              <div className={`hod-outcome-header-row ${pso.competencies.length ? 'hod-outcome-header-row--has-comp' : ''}`}>
                 <input
                   type="text"
                   value={pso.code}
                   onChange={(e) => handleUpdatePSOCode(idx, e.target.value)}
-                  style={{ ...inputStyle, width: '80px', fontWeight: '700', color: '#059669', textAlign: 'center' }}
+                  className="hod-outcome-code-input hod-outcome-code-input--pso"
                 />
                 <input
                   type="text"
                   value={pso.statement}
                   onChange={(e) => handleUpdatePSOStatement(idx, e.target.value)}
-                  style={{ ...inputStyle, flex: 1, minWidth: '200px' }}
+                  className="hod-outcome-statement-input"
                 />
                 <button
                   onClick={() => handleAddPSOCompetency(idx)}
-                  style={{ height: '36px', padding: '0 12px', fontSize: '12px', fontWeight: '600', background: '#f8fafc', color: ink, border: '1px solid #e2e8f0', borderRadius: '7px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '5px', whiteSpace: 'nowrap', fontFamily: 'inherit' }}
+                  className="hod-outcome-btn-add-comp"
                 >
                   <Plus size={13} /> Competency
                 </button>
                 <button
                   onClick={() => handleDeletePSO(idx)}
-                  style={{ width: '32px', height: '32px', borderRadius: '7px', border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', cursor: 'pointer', display: 'grid', placeItems: 'center', flexShrink: 0 }}
+                  className="hod-outcome-btn-delete"
                 >
                   <Trash2 size={13} />
                 </button>
               </div>
 
               {pso.competencies.length > 0 && (
-                <div style={{ marginLeft: '8px', paddingLeft: '14px', borderLeft: '2px solid #e2e8f0' }}>
-                  <div style={{ fontSize: '11px', fontWeight: '700', color: muted, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
+                <div className="hod-outcome-competencies-container">
+                  <div className="hod-outcome-competencies-title">
                     Competencies ({pso.competencies.length})
                   </div>
                   <table className="audit-data-table">
                     <thead>
                       <tr>
-                        <th style={{ width: '60px', textAlign: 'center' }}>No.</th>
+                        <th className="hod-outcome-comp-table-no">No.</th>
                         <th>Statement</th>
-                        <th style={{ width: '50px' }}></th>
+                        <th className="hod-outcome-comp-table-action-col"></th>
                       </tr>
                     </thead>
                     <tbody>
                       {pso.competencies.map((comp, ci) => (
                         <tr key={comp.id || ci}>
-                          <td style={{ textAlign: 'center', fontWeight: '700', color: '#059669', fontSize: '11.5px' }}>
+                          <td className="hod-outcome-comp-table-no-cell hod-outcome-comp-table-no-cell--pso">
                             {pso.code}.{ci + 1}
                           </td>
                           <td>
@@ -964,13 +736,13 @@ export default function HodProgrammeOutcomes() {
                               type="text"
                               value={comp.statement}
                               onChange={(e) => handleUpdatePSOCompetency(idx, ci, e.target.value)}
-                              style={{ ...inputStyle, height: '34px', fontSize: '12px' }}
+                              className="hod-outcome-comp-input"
                             />
                           </td>
                           <td style={{ textAlign: 'center' }}>
                             <button
                               onClick={() => handleDeletePSOCompetency(idx, ci)}
-                              style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+                              className="hod-outcome-comp-btn-delete"
                             >
                               <X size={12} />
                             </button>
@@ -986,9 +758,7 @@ export default function HodProgrammeOutcomes() {
 
           <button
             onClick={handleAddPSO}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px', borderRadius: '10px', border: '1.5px dashed #6ee7b7', background: '#fafafa', color: '#059669', fontSize: '13px', fontWeight: '600', cursor: 'pointer', transition: 'background .15s', fontFamily: 'inherit' }}
-            onMouseEnter={(e) => { e.currentTarget.style.background = '#f0fdf4'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = '#fafafa'; }}
+            className="hod-outcome-btn-add hod-outcome-btn-add--pso"
           >
             <Plus size={15} /> Add Programme Specific Outcome (PSO{normalisedPSOs.length + 1})
           </button>
@@ -997,25 +767,25 @@ export default function HodProgrammeOutcomes() {
 
       {/* ── TAB: PEO ──────────────────────────────────────────────────────────── */}
       {activeTab === 'PEO' && (
-        <div style={{ display: 'grid', gap: '10px' }}>
+        <div className="hod-outcomes-list hod-outcomes-list--peo">
           {activePEOs.length === 0 && (
-            <div style={{ textAlign: 'center', padding: '32px', color: muted, fontSize: '12.5px', ...surface }}>
+            <div className="hod-outcomes-empty-state">
               No PEOs yet — click <strong>Add PEO</strong> above to get started.
             </div>
           )}
 
           {activePEOs.map((peo, idx) => (
-            <div key={idx} style={{ ...surface, padding: '14px 16px', borderLeft: '3px solid #0284c7', display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <span style={{ fontSize: '12px', fontWeight: '700', color: '#0284c7', width: '52px', flexShrink: 0 }}>{peo.code}</span>
+            <div key={idx} className="hod-outcome-card hod-outcome-card--peo">
+              <span className="hod-outcome-peo-code">{peo.code}</span>
               <input
                 type="text"
                 value={peo.statement}
                 onChange={(e) => handleUpdatePEOStatement(idx, e.target.value)}
-                style={{ ...inputStyle, flex: 1 }}
+                className="hod-outcome-statement-input"
               />
               <button
                 onClick={() => handleDeletePEO(idx)}
-                style={{ width: '32px', height: '32px', borderRadius: '7px', border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', cursor: 'pointer', display: 'grid', placeItems: 'center', flexShrink: 0 }}
+                className="hod-outcome-btn-delete"
               >
                 <Trash2 size={13} />
               </button>
@@ -1024,9 +794,7 @@ export default function HodProgrammeOutcomes() {
 
           <button
             onClick={handleAddPEO}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px', borderRadius: '10px', border: '1.5px dashed #7dd3fc', background: '#fafafa', color: '#0284c7', fontSize: '13px', fontWeight: '600', cursor: 'pointer', transition: 'background .15s', fontFamily: 'inherit' }}
-            onMouseEnter={(e) => { e.currentTarget.style.background = '#f0f9ff'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = '#fafafa'; }}
+            className="hod-outcome-btn-add hod-outcome-btn-add--peo"
           >
             <Plus size={15} /> Add Programme Educational Objective (PEO{activePEOs.length + 1})
           </button>
@@ -1035,42 +803,42 @@ export default function HodProgrammeOutcomes() {
 
       {/* ── IMPORT OUTCOMES MODAL ────────────────────────────────────────── */}
       {isImportModalOpen && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(3px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-          <div style={{ background: '#ffffff', borderRadius: '16px', maxWidth: '520px', width: '100%', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)', border: '1px solid #e2e8f0', overflow: 'hidden' }}>
-            <div style={{ padding: '20px 24px', borderBottom: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: '#e0e7ff', color: '#4338ca', display: 'grid', placeItems: 'center' }}>
+        <div className="hod-import-modal-overlay">
+          <div className="hod-import-modal-card">
+            <div className="hod-import-modal-header">
+              <div className="hod-import-modal-header-left">
+                <div className="hod-import-modal-icon-tile">
                   <Download size={18} />
                 </div>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: '#0f172a' }}>Import from Previous Batch</h3>
-                  <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>Copy POs, PSOs, PEOs, targets & competencies</p>
+                  <h3 className="hod-import-modal-title">Import from Previous Batch</h3>
+                  <p className="hod-import-modal-subtitle">Copy POs, PSOs, PEOs, targets & competencies</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsImportModalOpen(false)}
-                style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#94a3b8', padding: '4px' }}
+                className="hod-import-modal-close-btn"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div style={{ padding: '24px' }}>
-              <div style={{ marginBottom: '16px' }}>
-                <label style={{ ...labelStyle, fontSize: '12px' }}>Target Batch</label>
-                <div style={{ ...inputStyle, background: '#f8fafc', color: '#0f172a', fontWeight: '700', display: 'flex', alignItems: 'center' }}>
+            <div className="hod-import-modal-body">
+              <div className="hod-import-modal-field">
+                <label className="hod-import-modal-label">Target Batch</label>
+                <div className="hod-import-modal-readonly">
                   {batches.find(b => b.id === selectedBatchId)?.name || selectedBatchId}
                 </div>
               </div>
 
-              <div style={{ marginBottom: '20px' }}>
-                <label style={{ ...labelStyle, fontSize: '12px' }}>Select Source Batch to Import From</label>
+              <div className="hod-import-modal-field hod-import-modal-field--last">
+                <label className="hod-import-modal-label">Select Source Batch to Import From</label>
                 <div style={{ position: 'relative' }}>
                   <select
                     value={selectedSourceBatchId}
                     onChange={(e) => setSelectedSourceBatchId(e.target.value)}
-                    style={{ ...inputStyle, cursor: 'pointer', appearance: 'none', paddingRight: '30px', fontWeight: '600' }}
+                    className="hod-import-modal-select"
                   >
                     {availableBatchSources.map((s) => (
                       <option key={s.batchId} value={s.batchId}>
@@ -1078,24 +846,24 @@ export default function HodProgrammeOutcomes() {
                       </option>
                     ))}
                   </select>
-                  <ChevronDown size={14} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', pointerEvents: 'none' }} />
+                  <ChevronDown size={14} className="hod-import-modal-chevron" />
                 </div>
               </div>
 
-              <div style={{ padding: '12px 14px', borderRadius: '8px', background: '#fffbeb', border: '1px solid #fef3c7', color: '#92400e', fontSize: '12px', lineHeight: '1.5', display: 'flex', gap: '8px' }}>
-                <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '2px', color: '#d97706' }} />
+              <div className="hod-import-modal-notice">
+                <AlertCircle size={16} className="hod-import-modal-notice-icon" />
                 <div>
                   <strong>Notice:</strong> This action will copy all outcome statements, target benchmarks, and competencies into this batch with status <strong>DRAFT</strong>. Any existing unsaved drafts in this batch will be replaced.
                 </div>
               </div>
             </div>
 
-            <div style={{ padding: '16px 24px', background: '#f8fafc', borderTop: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '10px' }}>
+            <div className="hod-import-modal-footer">
               <button
                 type="button"
                 onClick={() => setIsImportModalOpen(false)}
                 disabled={importLoading}
-                style={{ height: '38px', padding: '0 16px', fontSize: '13px', fontWeight: '700', background: '#ffffff', color: '#475569', border: '1px solid #e2e8f0', borderRadius: '8px', cursor: 'pointer' }}
+                className="hod-import-modal-btn-cancel"
               >
                 Cancel
               </button>
@@ -1103,7 +871,7 @@ export default function HodProgrammeOutcomes() {
                 type="button"
                 onClick={handleConfirmImport}
                 disabled={importLoading || !selectedSourceBatchId}
-                style={{ height: '38px', padding: '0 18px', fontSize: '13px', fontWeight: '800', background: '#4f46e5', color: '#ffffff', border: 'none', borderRadius: '8px', cursor: importLoading ? 'not-allowed' : 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                className="hod-import-modal-btn-confirm"
               >
                 <Download size={14} />
                 {importLoading ? 'Importing…' : 'Confirm Import'}

@@ -5,6 +5,7 @@ import apiClient from '../../api/client';
 import { useAcademic } from '../../context/AcademicContext';
 import { useAuth } from '../../context/AuthContext';
 import ProgrammeCoordinatorSetupWorkflow from '../programme-coordinator/ProgrammeCoordinatorSetupWorkflow';
+import './hod.css';
 
 const surface = {
   background: 'var(--surface-card)',
@@ -74,7 +75,7 @@ const batchLabelOf = (items, fallback, batches = []) => {
   return fallback;
 };
 
-function EmptyState({ children }) { return <div style={{ ...surface, padding: '54px 24px', color: muted, textAlign: 'center', fontSize: '14px' }}>{children}</div>; }
+function EmptyState({ children }) { return <div className="hod-surface-card" style={{ padding: '54px 24px', color: muted, textAlign: 'center', fontSize: '14px' }}>{children}</div>; }
 
 function AllocationView({ review }) {
   const items = review?.courses ?? [];
@@ -186,19 +187,176 @@ export default function HodApprovals() {
     const canRequestRevision = isPendingApproval(selectedApproval) || approved;
     const canApprove = isPendingApproval(selectedApproval) || revisionRequested;
     const statusTone = approved ? { background: '#dcfce7', color: '#15803d', border: '#bbf7d0' } : revisionRequested ? { background: '#fef2f2', color: '#b91c1c', border: '#fecaca' } : { background: '#fffbeb', color: '#92400e', border: '#fde68a' };
-    return <div className="animated-page" style={{ display: 'grid', gap: 18, paddingBottom: 48 }}>
-      <div style={{ ...surface, padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
-        <div><button onClick={() => setSearchParams({})} style={{ border: 0, background: 'transparent', color: accent, cursor: 'pointer', padding: 0, display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 700, fontSize: 13 }}><ChevronLeft size={16} /> {queueTab === 'REVIEWED' ? 'Reviewed approvals' : 'Pending approvals'}</button><div style={{ color: ink, fontSize: 19, fontWeight: 800, marginTop: 6 }}>{selectedGroup.label}</div><div style={{ fontSize: 12, color: muted, marginTop: 2 }}>{activeProgramme?.code ? `${activeProgramme.code} · ` : ''}{activeProgramme?.name ?? 'Master Programme'}</div></div>
-        <span style={{ fontSize: 12, color: statusTone.color, background: statusTone.background, border: `1px solid ${statusTone.border}`, padding: '5px 10px', borderRadius: 999, fontWeight: 700 }}>{status.replaceAll('_', ' ')}</span>
+    return (
+      <div className="animated-page hod-approvals-page-layout">
+        <div className="hod-surface-card" style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
+          <div>
+            <button onClick={() => setSearchParams({})} style={{ border: 0, background: 'transparent', color: accent, cursor: 'pointer', padding: 0, display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 700, fontSize: 13 }}>
+              <ChevronLeft size={16} /> {queueTab === 'REVIEWED' ? 'Reviewed approvals' : 'Pending approvals'}
+            </button>
+            <div style={{ color: ink, fontSize: 19, fontWeight: 800, marginTop: 6 }}>{selectedGroup.label}</div>
+            <div style={{ fontSize: 12, color: muted, marginTop: 2 }}>{activeProgramme?.code ? `${activeProgramme.code} · ` : ''}{activeProgramme?.name ?? 'Master Programme'}</div>
+          </div>
+          <span style={{ fontSize: 12, color: statusTone.color, background: statusTone.background, border: `1px solid ${statusTone.border}`, padding: '5px 10px', borderRadius: 999, fontWeight: 700 }}>
+            {status.replaceAll('_', ' ')}
+          </span>
+        </div>
+        <div className="hod-surface-card hod-approval-type-tabs">
+          {selectedGroup.items.map((item) => {
+            const meta = TYPE_META[item.type] ?? { label: prettyType(item.type), icon: Layers };
+            const Icon = meta.icon;
+            const active = String(approvalIdOf(item)) === String(approvalIdOf(selectedApproval));
+            const semester = semesterOf(item);
+            return (
+              <button
+                key={approvalIdOf(item)}
+                onClick={() => setSearchParams({ batchId: selectedGroup.id, approvalId: approvalIdOf(item) })}
+                className="hod-approval-type-btn"
+                style={{
+                  border: active ? '1px solid #c7d2fe' : '1px solid transparent',
+                  color: active ? accent : muted,
+                  background: active ? '#eef2ff' : 'transparent',
+                }}
+              >
+                <Icon size={16} />{meta.label}{semester ? ` · Sem ${semester}` : ''}
+              </button>
+            );
+          })}
+        </div>
+        {error && <div style={{ color: '#b91c1c', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 9, padding: '10px 12px', fontSize: 13 }}>{error}</div>}
+        {detail.loading ? <EmptyState>Loading submitted {prettyType(tab).toLowerCase()}…</EmptyState> : detail.error ? <EmptyState>{detail.error}</EmptyState> : tab === 'COURSE_ALLOCATION' ? <AllocationView review={detail.allocationReview} /> : tab === 'PO_TARGETS' || tab === 'PO_PSO_TARGETS' ? <TargetsView data={detail.targets} /> : tab === 'PROGRAMME_ATR' ? <AtrView data={detail.atr} /> : <EmptyState>No dedicated review data is available for this approval type.</EmptyState>}
+        {(canRequestRevision || canApprove) && (
+          <div className="hod-surface-card hod-decision-panel">
+            <div style={{ fontWeight: 800, color: ink }}>{approved ? 'Approved item review' : revisionRequested ? 'Revision review decision' : 'HOD review decision'}</div>
+            {canRequestRevision && (
+              <textarea
+                value={revisionReason}
+                onChange={(event) => setRevisionReason(event.target.value)}
+                placeholder="Revision feedback (required when requesting revision)"
+                rows={3}
+                className="hod-decision-textarea"
+              />
+            )}
+            <div className="hod-decision-actions-row">
+              {canRequestRevision && (
+                <button disabled={actionLoading} onClick={() => handleAction('revision')} className="hod-btn-revision">
+                  <Send size={15} style={{ verticalAlign: -3, marginRight: 5 }} />Request revision
+                </button>
+              )}
+              {canApprove && (
+                <button disabled={actionLoading} onClick={() => handleAction('approve')} className="hod-btn-approve">
+                  <Check size={15} style={{ verticalAlign: -3, marginRight: 5 }} />{revisionRequested ? 'Approve' : 'Approve'}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
-      <div style={{ ...surface, padding: 8, display: 'flex', gap: 6, flexWrap: 'wrap' }}>{selectedGroup.items.map((item) => { const meta = TYPE_META[item.type] ?? { label: prettyType(item.type), icon: Layers }; const Icon = meta.icon; const active = String(approvalIdOf(item)) === String(approvalIdOf(selectedApproval)); const semester = semesterOf(item); return <button key={approvalIdOf(item)} onClick={() => setSearchParams({ batchId: selectedGroup.id, approvalId: approvalIdOf(item) })} style={{ border: active ? '1px solid #c7d2fe' : '1px solid transparent', color: active ? accent : muted, background: active ? '#eef2ff' : 'transparent', borderRadius: 8, cursor: 'pointer', padding: '9px 12px', display: 'inline-flex', gap: 7, alignItems: 'center', fontFamily: 'inherit', fontSize: 13, fontWeight: 750 }}><Icon size={16} />{meta.label}{semester ? ` · Sem ${semester}` : ''}</button>; })}</div>
+    );
+  }
+  return (
+    <div className="animated-page hod-approvals-page-layout">
+      <div className="hod-surface-card hod-queue-header">
+        <div>
+          <div className="hod-queue-header-eyebrow">
+            <ClipboardCheck size={20} />
+            <span className="hod-queue-header-eyebrow-text">HOD approval queue</span>
+          </div>
+          <h2 className="hod-queue-header-title">
+            {queueTab === 'PENDING' ? 'Pending Programme Batch Reviews' : 'Reviewed Programme Batch Submissions'}
+          </h2>
+          <div className="hod-queue-header-subtitle">
+            Review Programme Coordinator submissions for the selected Master Programme.
+          </div>
+        </div>
+        <div className="hod-queue-controls">
+          <label className="hod-programme-select-label">
+            Master Programme
+            <select
+              aria-label="Master programme"
+              value={selectedProgrammeId}
+              onChange={(event) => handleProgrammeChange(event.target.value)}
+              disabled={programmes.length === 0}
+              className="hod-programme-select"
+              style={{ cursor: programmes.length ? 'pointer' : 'not-allowed' }}
+            >
+              {programmes.length === 0 ? (
+                <option value="">No master programmes available</option>
+              ) : (
+                programmes.map((programme) => (
+                  <option key={programme.id} value={programme.id}>
+                    {programme.code || programme.id} — {programme.name}
+                  </option>
+                ))
+              )}
+            </select>
+          </label>
+          <div className="hod-queue-tab-group">
+            {['PENDING', 'REVIEWED'].map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => { setQueueTab(item); setSearchParams({}); }}
+                className={`hod-queue-tab-btn ${queueTab === item ? 'hod-queue-tab-btn--active' : 'hod-queue-tab-btn--inactive'}`}
+              >
+                {item === 'PENDING' ? 'Pending' : 'Reviewed'}
+              </button>
+            ))}
+          </div>
+          <button
+            onClick={() => loadQueue({ force: true })}
+            title="Refresh approvals"
+            className="hod-refresh-btn"
+          >
+            <RefreshCw size={17} />
+          </button>
+        </div>
+      </div>
       {error && <div style={{ color: '#b91c1c', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 9, padding: '10px 12px', fontSize: 13 }}>{error}</div>}
-      {detail.loading ? <EmptyState>Loading submitted {prettyType(tab).toLowerCase()}…</EmptyState> : detail.error ? <EmptyState>{detail.error}</EmptyState> : tab === 'COURSE_ALLOCATION' ? <AllocationView review={detail.allocationReview} /> : tab === 'PO_TARGETS' || tab === 'PO_PSO_TARGETS' ? <TargetsView data={detail.targets} /> : tab === 'PROGRAMME_ATR' ? <AtrView data={detail.atr} /> : <EmptyState>No dedicated review data is available for this approval type.</EmptyState>}
-      {(canRequestRevision || canApprove) && <div style={{ ...surface, padding: 18, display: 'grid', gap: 12 }}><div style={{ fontWeight: 800, color: ink }}>{approved ? 'Approved item review' : revisionRequested ? 'Revision review decision' : 'HOD review decision'}</div>{canRequestRevision && <textarea value={revisionReason} onChange={(event) => setRevisionReason(event.target.value)} placeholder="Revision feedback (required when requesting revision)" rows={3} style={{ resize: 'vertical', width: '100%', boxSizing: 'border-box', border: '1px solid var(--border-glass)', borderRadius: 8, padding: 10, fontFamily: 'inherit', fontSize: 13, color: ink, background: 'var(--surface-input)' }} />}<div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, flexWrap: 'wrap' }}>{canRequestRevision && <button disabled={actionLoading} onClick={() => handleAction('revision')} style={{ border: '1px solid #fca5a5', background: 'var(--surface-card)', color: '#dc2626', borderRadius: 8, padding: '9px 13px', cursor: 'pointer', fontWeight: 750, fontFamily: 'inherit' }}><Send size={15} style={{ verticalAlign: -3, marginRight: 5 }} />Request revision</button>}{canApprove && <button disabled={actionLoading} onClick={() => handleAction('approve')} style={{ border: 0, background: '#16a34a', color: '#fff', borderRadius: 8, padding: '9px 13px', cursor: 'pointer', fontWeight: 750, fontFamily: 'inherit' }}><Check size={15} style={{ verticalAlign: -3, marginRight: 5 }} />{revisionRequested ? 'Approve' : 'Approve'}</button>}</div></div>}
-    </div>;
-  }
-  if (selectedGroup) {
-    return <div className="animated-page" style={{ display: 'grid', gap: 18, paddingBottom: 48 }}><div style={{ ...surface, padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}><div><button onClick={() => setSearchParams({})} style={{ border: 0, background: 'transparent', color: accent, cursor: 'pointer', padding: 0, display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 700, fontSize: 13 }}><ChevronLeft size={16} /> Pending approvals</button><div style={{ color: ink, fontSize: 19, fontWeight: 800, marginTop: 6 }}>{selectedGroup.label}</div><div style={{ fontSize: 12, color: muted, marginTop: 2 }}>{activeProgramme?.code ? `${activeProgramme.code} · ` : ''}{activeProgramme?.name ?? 'Master Programme'}</div></div><span style={{ fontSize: 12, color: '#92400e', background: '#fffbeb', border: '1px solid #fde68a', padding: '5px 10px', borderRadius: 999, fontWeight: 700 }}>Pending HOD review</span></div><div style={{ ...surface, padding: 8, display: 'flex', gap: 6, flexWrap: 'wrap' }}>{selectedGroup.items.map((item) => { const meta = TYPE_META[item.type] ?? { label: prettyType(item.type), icon: Layers }; const Icon = meta.icon; const active = tab === item.type; return <button key={item.type} onClick={() => setTab(item.type)} style={{ border: active ? '1px solid var(--border-accent)' : '1px solid transparent', color: active ? accent : muted, background: active ? 'var(--surface-header)' : 'transparent', borderRadius: 8, cursor: 'pointer', padding: '9px 12px', display: 'inline-flex', gap: 7, alignItems: 'center', fontFamily: 'inherit', fontSize: 13, fontWeight: 750 }}><Icon size={16} />{meta.label}</button>; })}</div>{error && <div style={{ color: '#b91c1c', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 9, padding: '10px 12px', fontSize: 13 }}>{error}</div>}{detail.loading ? <EmptyState>Loading submitted {prettyType(tab).toLowerCase()}…</EmptyState> : detail.error ? <EmptyState>{detail.error}</EmptyState> : tab === 'COURSE_ALLOCATION' ? <ProgrammeCoordinatorSetupWorkflow approvalViewStep={1} approvalReadOnly /> : tab === 'PO_TARGETS' || tab === 'PO_PSO_TARGETS' ? <ProgrammeCoordinatorSetupWorkflow approvalViewStep={2} approvalReadOnly /> : <ProgrammeCoordinatorSetupWorkflow approvalViewStep={4} approvalReadOnly />}<div style={{ ...surface, padding: 18, display: 'grid', gap: 12 }}><div style={{ fontWeight: 800, color: ink }}>HOD review decision</div><textarea value={revisionReason} onChange={(event) => setRevisionReason(event.target.value)} placeholder="Revision feedback (required only when requesting revision)" rows={3} style={{ resize: 'vertical', width: '100%', boxSizing: 'border-box', border: '1px solid var(--border-glass)', borderRadius: 8, padding: 10, fontFamily: 'inherit', fontSize: 13, color: ink, background: 'var(--surface-input)' }} /><div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, flexWrap: 'wrap' }}><button disabled={actionLoading} onClick={() => handleAction('revision')} style={{ border: '1px solid #fca5a5', background: 'var(--surface-card)', color: '#dc2626', borderRadius: 8, padding: '9px 13px', cursor: 'pointer', fontWeight: 750, fontFamily: 'inherit' }}><Send size={15} style={{ verticalAlign: -3, marginRight: 5 }} />Request revision</button><button disabled={actionLoading} onClick={() => handleAction('approve')} style={{ border: 0, background: '#16a34a', color: '#fff', borderRadius: 8, padding: '9px 13px', cursor: 'pointer', fontWeight: 750, fontFamily: 'inherit' }}><Check size={15} style={{ verticalAlign: -3, marginRight: 5 }} />Approve</button></div></div></div>;
-  }
-  return <div className="animated-page" style={{ display: 'grid', gap: 18, paddingBottom: 48 }}><div style={{ ...surface, padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}><div><div style={{ display: 'flex', gap: 8, alignItems: 'center', color: accent }}><ClipboardCheck size={20} /><span style={{ fontSize: 12, fontWeight: 800, letterSpacing: '.06em', textTransform: 'uppercase' }}>HOD approval queue</span></div><h2 style={{ margin: '7px 0 3px', fontSize: 21, color: ink }}>{queueTab === 'PENDING' ? 'Pending Programme Batch Reviews' : 'Reviewed Programme Batch Submissions'}</h2><div style={{ fontSize: 13, color: muted }}>Review Programme Coordinator submissions for the selected Master Programme.</div></div><div style={{ display: 'flex', gap: 9, alignItems: 'end', flexWrap: 'wrap' }}><label style={{ display: 'grid', gap: 4, fontSize: 11, fontWeight: 700, color: muted }}>Master Programme<select aria-label="Master programme" value={selectedProgrammeId} onChange={(event) => handleProgrammeChange(event.target.value)} disabled={programmes.length === 0} style={{ height: 40, minWidth: 250, border: '1px solid var(--border-glass)', borderRadius: 8, padding: '0 10px', background: 'var(--surface-input)', color: ink, fontFamily: 'inherit', fontSize: 13, fontWeight: 650, cursor: programmes.length ? 'pointer' : 'not-allowed' }}>{programmes.length === 0 ? <option value="">No master programmes available</option> : programmes.map((programme) => <option key={programme.id} value={programme.id}>{programme.code || programme.id} — {programme.name}</option>)}</select></label><div style={{ display: 'flex', gap: 5 }}>{['PENDING', 'REVIEWED'].map((item) => <button key={item} type="button" onClick={() => { setQueueTab(item); setSearchParams({}); }} style={{ height: 40, padding: '0 11px', border: `1px solid ${queueTab === item ? 'var(--brand-primary)' : 'var(--border-glass)'}`, borderRadius: 8, background: queueTab === item ? 'var(--surface-header)' : 'var(--surface-card)', color: queueTab === item ? accent : muted, fontWeight: 750, cursor: 'pointer', fontFamily: 'inherit', fontSize: 12 }}>{item === 'PENDING' ? 'Pending' : 'Reviewed'}</button>)}</div><button onClick={() => loadQueue({ force: true })} title="Refresh approvals" style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', background: 'var(--surface-card)', border: '1px solid var(--border-glass)', borderRadius: 8, color: accent, cursor: 'pointer' }}><RefreshCw size={17} /></button></div></div>{error && <div style={{ color: '#b91c1c', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 9, padding: '10px 12px', fontSize: 13 }}>{error}</div>}{loading ? <EmptyState>Loading {queueTab.toLowerCase()} approvals…</EmptyState> : !selectedProgrammeId ? <EmptyState>Select a Master Programme above to view approvals.</EmptyState> : !groupedBatches.length ? <EmptyState>No {queueTab.toLowerCase()} approvals for this Master Programme.</EmptyState> : <div style={{ display: 'grid', gap: 12 }}>{groupedBatches.map((group) => <button key={group.id} onClick={() => setSearchParams({ batchId: group.id })} style={{ ...surface, padding: 18, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}><div><div style={{ fontWeight: 800, color: ink, fontSize: 15 }}>{group.label}</div><div style={{ fontSize: 12, color: muted, marginTop: 4 }}>Submitted by {group.items[0]?.submittedBy ?? 'Programme Coordinator'} · {dateText(group.items[0]?.submittedAt)}</div><div style={{ display: 'flex', gap: 6, marginTop: 11, flexWrap: 'wrap' }}>{group.items.map((item) => <span key={item.type} style={{ background: item.status === 'APPROVED' || item.status === 'VERIFIED' ? '#dcfce7' : item.status === 'REVISION_REQUESTED' ? '#fef2f2' : '#eef2ff', color: item.status === 'APPROVED' || item.status === 'VERIFIED' ? '#15803d' : item.status === 'REVISION_REQUESTED' ? '#b91c1c' : accent, borderRadius: 999, padding: '3px 8px', fontSize: 11, fontWeight: 700 }}>{prettyType(item.type)} · {item.status}</span>)}</div></div><span style={{ color: accent, fontWeight: 750, fontSize: 13 }}>{queueTab === 'PENDING' ? 'Review' : 'View'} {group.items.length} item{group.items.length === 1 ? '' : 's'} →</span></button>)}</div>}</div>;
+      {loading ? (
+        <EmptyState>Loading {queueTab.toLowerCase()} approvals…</EmptyState>
+      ) : !selectedProgrammeId ? (
+        <EmptyState>Select a Master Programme above to view approvals.</EmptyState>
+      ) : !groupedBatches.length ? (
+        <EmptyState>No {queueTab.toLowerCase()} approvals for this Master Programme.</EmptyState>
+      ) : (
+        <div className="hod-approvals-list">
+          {groupedBatches.map((group) => (
+            <button
+              key={group.id}
+              onClick={() => setSearchParams({ batchId: group.id })}
+              className="hod-surface-card hod-approval-group-btn"
+            >
+              <div>
+                <div className="hod-approval-group-title">{group.label}</div>
+                <div className="hod-approval-group-meta">
+                  Submitted by {group.items[0]?.submittedBy ?? 'Programme Coordinator'} · {dateText(group.items[0]?.submittedAt)}
+                </div>
+                <div className="hod-approval-group-badges">
+                  {group.items.map((item) => (
+                    <span
+                      key={item.type}
+                      style={{
+                        background: item.status === 'APPROVED' || item.status === 'VERIFIED' ? '#dcfce7' : item.status === 'REVISION_REQUESTED' ? '#fef2f2' : '#eef2ff',
+                        color: item.status === 'APPROVED' || item.status === 'VERIFIED' ? '#15803d' : item.status === 'REVISION_REQUESTED' ? '#b91c1c' : accent,
+                        borderRadius: 999,
+                        padding: '3px 8px',
+                        fontSize: 11,
+                        fontWeight: 700,
+                      }}
+                    >
+                      {prettyType(item.type)} · {item.status}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <span style={{ color: accent, fontWeight: 750, fontSize: 13 }}>
+                {queueTab === 'PENDING' ? 'Review' : 'View'} {group.items.length} item{group.items.length === 1 ? '' : 's'} →
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }

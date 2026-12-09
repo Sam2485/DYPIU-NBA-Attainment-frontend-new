@@ -9,16 +9,9 @@ import {
 import { useAcademic } from '../../context/AcademicContext';
 import { useAuth } from '../../context/AuthContext';
 import { ScreenLoadingState, ScreenErrorState } from '../../components/common/ScreenState';
+import '../course-coordinator/course-coordinator.css';
 
 // ── Style tokens ──────────────────────────────────────────────────────────────
-const surface = {
-  background: 'var(--surface-card)',
-  border: '1px solid var(--border-glass)',
-  borderRadius: '16px',
-  boxShadow: 'var(--shadow-card)',
-  backdropFilter: 'var(--glass-blur)',
-  WebkitBackdropFilter: 'var(--glass-webkit-blur)',
-};
 const ink     = 'var(--text-primary)';
 const muted   = 'var(--text-muted)';
 const accent  = 'var(--brand-primary)';
@@ -196,43 +189,28 @@ export default function DashboardOverview() {
   }
 
   return (
-    <div className="animated-page" style={{ paddingBottom: '48px' }}>
+    <div className="animated-page cc-page-container">
 
       {/* ── HEADER BANNER ─────────────────────────────────────────────────── */}
-      <div style={{
-        ...surface,
-        padding: '20px 24px',
-        marginBottom: '20px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '16px',
-      }}>
-        <div style={{ flex: 1, minWidth: '240px' }}>
-          <div style={{ fontSize: '10.5px', fontWeight: '700', color: muted, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '4px' }}>
+      <div className="cc-surface-card cc-dashboard-header">
+        <div className="cc-dashboard-header-content">
+          <div className="cc-dashboard-eyebrow">
             Course Coordinator Dashboard
           </div>
-          <h1 style={{ margin: 0, fontSize: '20px', color: ink, fontWeight: '800', letterSpacing: '-0.01em' }}>
+          <h1 className="cc-dashboard-title">
             Welcome, {user?.name || 'Course Coordinator'}
           </h1>
-          <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: muted }}>
+          <p className="cc-dashboard-subtitle">
             {courseCode !== '—' ? <><strong style={{ color: ink }}>{courseCode}</strong> — {courseName} &nbsp;·&nbsp;</> : null}
             {progCode ? <span>{progCode}</span> : progName}
             {dashboardData.batchName ? <span style={{ color: '#94a3b8' }}> &nbsp;·&nbsp; {dashboardData.batchName}</span> : null}
             {academicYear ? <span style={{ color: '#94a3b8' }}> &nbsp;·&nbsp; {academicYear}</span> : null}
           </p>
         </div>
-        <div style={{ marginLeft: 'auto' }}>
+        <div className="cc-dashboard-header-action">
           <button
             onClick={() => navigate(`/course-coordinator/workflow?step=${targetStepNum}`)}
-            style={{
-              height: '40px', padding: '0 20px', fontSize: '13px', fontWeight: '800',
-              background: accent, color: '#fff', border: 'none', borderRadius: '8px',
-              cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '7px',
-              fontFamily: 'inherit', flexShrink: 0,
-              boxShadow: '0 4px 14px rgba(79,70,229,0.28)',
-            }}
+            className="cc-dashboard-cta-btn"
           >
             <PlayCircle size={15} />
             {targetStepNum === 1
@@ -244,77 +222,77 @@ export default function DashboardOverview() {
       </div>
 
       {/* ── STAT CARDS ─────────────────────────────────────────────────────── */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '14px', marginBottom: '20px' }}>
+      <div className="cc-stat-cards-grid">
 
         {/* Course */}
-        <div style={{ ...surface, padding: '18px 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <span style={{ fontSize: '11.5px', fontWeight: '600', color: muted }}>Active Course</span>
-            <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#eef2ff', display: 'grid', placeItems: 'center', color: accent }}>
+        <div className="cc-surface-card cc-stat-card">
+          <div className="cc-stat-header">
+            <span className="cc-stat-label">Active Course</span>
+            <div className="cc-stat-icon-wrapper" style={{ background: '#eef2ff', color: accent }}>
               <BookOpen size={15} />
             </div>
           </div>
-          <div style={{ fontSize: '20px', fontWeight: '800', color: ink, lineHeight: 1 }}>{courseCode}</div>
-          <div style={{ fontSize: '11.5px', color: muted, marginTop: '5px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{courseName}</div>
+          <div className="cc-stat-value" style={{ fontSize: '20px' }}>{courseCode}</div>
+          <div className="cc-stat-subtext" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{courseName}</div>
         </div>
 
         {/* COs added */}
-        <div style={{ ...surface, padding: '18px 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <span style={{ fontSize: '11.5px', fontWeight: '600', color: muted }}>Course Outcomes</span>
-            <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#f0fdf4', display: 'grid', placeItems: 'center', color: '#16a34a' }}>
+        <div className="cc-surface-card cc-stat-card">
+          <div className="cc-stat-header">
+            <span className="cc-stat-label">Course Outcomes</span>
+            <div className="cc-stat-icon-wrapper" style={{ background: '#f0fdf4', color: '#16a34a' }}>
               <Target size={15} />
             </div>
           </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', color: ink, lineHeight: 1 }}>{courseOutcomesCount}</div>
-          <div style={{ fontSize: '11.5px', color: muted, marginTop: '5px' }}>COs defined</div>
+          <div className="cc-stat-value">{courseOutcomesCount}</div>
+          <div className="cc-stat-subtext">COs defined</div>
         </div>
 
         {/* POs mapped */}
-        <div style={{ ...surface, padding: '18px 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <span style={{ fontSize: '11.5px', fontWeight: '600', color: muted }}>Programme Outcomes</span>
-            <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#f5f3ff', display: 'grid', placeItems: 'center', color: '#7c3aed' }}>
+        <div className="cc-surface-card cc-stat-card">
+          <div className="cc-stat-header">
+            <span className="cc-stat-label">Programme Outcomes</span>
+            <div className="cc-stat-icon-wrapper" style={{ background: '#f5f3ff', color: '#7c3aed' }}>
               <Award size={15} />
             </div>
           </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', color: ink, lineHeight: 1 }}>{poCount}</div>
-          <div style={{ fontSize: '11.5px', color: muted, marginTop: '5px' }}>POs in programme</div>
+          <div className="cc-stat-value">{poCount}</div>
+          <div className="cc-stat-subtext">POs in programme</div>
         </div>
 
         {/* PSOs */}
-        <div style={{ ...surface, padding: '18px 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <span style={{ fontSize: '11.5px', fontWeight: '600', color: muted }}>Programme Specific Outcomes</span>
-            <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#fdf4ff', display: 'grid', placeItems: 'center', color: '#c026d3' }}>
+        <div className="cc-surface-card cc-stat-card">
+          <div className="cc-stat-header">
+            <span className="cc-stat-label">Programme Specific Outcomes</span>
+            <div className="cc-stat-icon-wrapper" style={{ background: '#fdf4ff', color: '#c026d3' }}>
               <Target size={15} />
             </div>
           </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', color: ink, lineHeight: 1 }}>{psoCount}</div>
-          <div style={{ fontSize: '11.5px', color: muted, marginTop: '5px' }}>PSOs in programme</div>
+          <div className="cc-stat-value">{psoCount}</div>
+          <div className="cc-stat-subtext">PSOs in programme</div>
         </div>
 
         {/* Assigned courses */}
-        <div style={{ ...surface, padding: '18px 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <span style={{ fontSize: '11.5px', fontWeight: '600', color: muted }}>Assigned Courses</span>
-            <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#e0f2fe', display: 'grid', placeItems: 'center', color: '#0369a1' }}>
+        <div className="cc-surface-card cc-stat-card">
+          <div className="cc-stat-header">
+            <span className="cc-stat-label">Assigned Courses</span>
+            <div className="cc-stat-icon-wrapper" style={{ background: '#e0f2fe', color: '#0369a1' }}>
               <BookOpen size={15} />
             </div>
           </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', color: ink, lineHeight: 1 }}>{assignedCourseCount}</div>
-          <div style={{ fontSize: '11.5px', color: muted, marginTop: '5px' }}>{dashboardData.departmentName || 'Course coordinator scope'}</div>
+          <div className="cc-stat-value">{assignedCourseCount}</div>
+          <div className="cc-stat-subtext">{dashboardData.departmentName || 'Course coordinator scope'}</div>
         </div>
 
         {/* Workflow progress */}
-        <div style={{ ...surface, padding: '18px 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <span style={{ fontSize: '11.5px', fontWeight: '600', color: muted }}>Workflow Progress</span>
-            <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: progressPct === 100 ? '#f0fdf4' : '#fffbeb', display: 'grid', placeItems: 'center', color: progressPct === 100 ? '#16a34a' : '#d97706' }}>
+        <div className="cc-surface-card cc-stat-card">
+          <div className="cc-stat-header">
+            <span className="cc-stat-label">Workflow Progress</span>
+            <div className="cc-stat-icon-wrapper" style={{ background: progressPct === 100 ? '#f0fdf4' : '#fffbeb', color: progressPct === 100 ? '#16a34a' : '#d97706' }}>
               <TrendingUp size={15} />
             </div>
           </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', color: progressPct === 100 ? '#16a34a' : ink, lineHeight: 1 }}>{progressPct}%</div>
+          <div className="cc-stat-value" style={{ color: progressPct === 100 ? '#16a34a' : ink }}>{progressPct}%</div>
           <div style={{ marginTop: '8px', height: '5px', background: '#f1f5f9', borderRadius: '3px', overflow: 'hidden' }}>
             <div style={{ width: `${progressPct}%`, height: '100%', background: progressPct === 100 ? '#10b981' : accent, borderRadius: '3px', transition: 'width .4s ease' }} />
           </div>
@@ -323,11 +301,11 @@ export default function DashboardOverview() {
       </div>
 
       {/* ── QUICK ACTIONS ───────────────────────────────────────────────────── */}
-      <div style={{ marginBottom: '20px' }}>
-        <div style={{ fontSize: '12px', fontWeight: '700', color: muted, letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '12px' }}>
+      <div className="cc-section-container">
+        <div className="cc-section-title">
           Quick Actions
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
+        <div className="cc-quick-actions-grid">
           {quickActions.map((action) => {
             const Icon = action.icon;
 
@@ -335,45 +313,22 @@ export default function DashboardOverview() {
               <div
                 key={action.id}
                 onClick={() => navigate(action.path)}
-                style={{
-                  ...surface,
-                  position: 'relative',
-                  padding: '16px 18px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '14px',
-                  border: '1px solid #e2e8f0',
-                  background: '#ffffff',
-                  transition: 'box-shadow .15s ease, border-color .15s ease',
-                  boxShadow: 'none',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.boxShadow = '0 4px 16px rgba(0,0,0,0.06)';
-                  e.currentTarget.style.borderColor = '#c7d2fe';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.boxShadow = 'none';
-                  e.currentTarget.style.borderColor = '#e2e8f0';
-                }}
+                className="cc-surface-card cc-quick-action-card"
               >
-                <div style={{
-                  width: '38px',
-                  height: '38px',
-                  borderRadius: '9px',
-                  background: action.iconBg,
-                  color: action.iconColor,
-                  display: 'grid',
-                  placeItems: 'center',
-                  flexShrink: 0,
-                }}>
+                <div
+                  className="cc-quick-action-icon"
+                  style={{
+                    background: action.iconBg,
+                    color: action.iconColor,
+                  }}
+                >
                   <Icon size={18} />
                 </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: '13.5px', fontWeight: '700', color: ink, marginBottom: '2px' }}>
+                <div className="cc-quick-action-content">
+                  <div className="cc-quick-action-title">
                     {action.title}
                   </div>
-                  <p style={{ margin: 0, fontSize: '12px', color: muted, lineHeight: 1.4 }}>
+                  <p className="cc-quick-action-desc">
                     {action.desc}
                   </p>
                 </div>
@@ -385,23 +340,23 @@ export default function DashboardOverview() {
       </div>
 
       {/* ── 6-STEP WORKFLOW PROGRESS ────────────────────────────────────────── */}
-      <div style={{ ...surface, padding: '20px 24px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px', flexWrap: 'wrap', gap: '10px' }}>
+      <div className="cc-surface-card cc-dashboard-workflow-card">
+        <div className="cc-dashboard-workflow-header">
           <div>
-            <div style={{ fontSize: '14px', fontWeight: '700', color: ink }}>Course Attainment Workflow</div>
-            <div style={{ fontSize: '12px', color: muted, marginTop: '2px' }}>
+            <div className="cc-dashboard-workflow-title">Course Attainment Workflow</div>
+            <div className="cc-dashboard-workflow-subtitle">
               {completedCount} of {WORKFLOW_STEPS.length} steps completed &nbsp;·&nbsp; Follow the guided 6-step process below.
             </div>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontSize: '12.5px', fontWeight: '700', color: accent }}>{progressPct}%</span>
-            <div style={{ width: '120px', height: '6px', background: '#f1f5f9', borderRadius: '3px', overflow: 'hidden' }}>
-              <div style={{ width: `${progressPct}%`, height: '100%', background: accent, borderRadius: '3px', transition: 'width .3s ease' }} />
+          <div className="cc-dashboard-progress-wrap">
+            <span className="cc-dashboard-progress-pct">{progressPct}%</span>
+            <div className="cc-dashboard-progress-track">
+              <div className="cc-dashboard-progress-fill" style={{ width: `${progressPct}%` }} />
             </div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div className="cc-dashboard-steps-list">
           {WORKFLOW_STEPS.map((s, idx) => {
             const done    = stepStatus[idx];
             const current = !done && (idx === 0 || stepStatus[idx - 1]);
@@ -411,25 +366,24 @@ export default function DashboardOverview() {
               <div
                 key={s.step}
                 onClick={() => navigate(`/course-coordinator/workflow?step=${s.step}`)}
+                className="cc-dashboard-step-item"
                 style={{
-                  display: 'flex', alignItems: 'center', gap: '14px',
-                  padding: '12px 16px', borderRadius: '10px', cursor: 'pointer',
                   background: done ? '#fafafa' : current ? '#fafafe' : '#ffffff',
                   border: `1px solid ${done ? '#e2e8f0' : current ? '#c7d2fe' : '#f1f5f9'}`,
-                  transition: 'box-shadow .15s ease',
                   boxShadow: current ? '0 0 0 2px #c7d2fe33' : 'none',
                 }}
                 onMouseEnter={(e) => { e.currentTarget.style.boxShadow = '0 2px 10px rgba(0,0,0,0.05)'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.boxShadow = current ? '0 0 0 2px #c7d2fe33' : 'none'; }}
               >
                 {/* Step icon circle */}
-                <div style={{
-                  width: '36px', height: '36px', borderRadius: '50%', flexShrink: 0,
-                  display: 'grid', placeItems: 'center',
-                  background: done ? '#f0fdf4' : current ? s.bg : '#f8fafc',
-                  border: `1.5px solid ${done ? '#86efac' : current ? s.color + '55' : '#e2e8f0'}`,
-                  color: done ? '#16a34a' : current ? s.color : '#94a3b8',
-                }}>
+                <div
+                  className="cc-dashboard-step-circle"
+                  style={{
+                    background: done ? '#f0fdf4' : current ? s.bg : '#f8fafc',
+                    border: `1.5px solid ${done ? '#86efac' : current ? s.color + '55' : '#e2e8f0'}`,
+                    color: done ? '#16a34a' : current ? s.color : '#94a3b8',
+                  }}
+                >
                   {done ? (
                     <Check size={15} />
                   ) : (
@@ -478,7 +432,7 @@ export default function DashboardOverview() {
 
         {/* Completion banner */}
         {completedCount === WORKFLOW_STEPS.length && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '10px', padding: '14px 18px', marginTop: '16px' }}>
+          <div className="cc-completion-banner">
             <ShieldCheck size={20} style={{ color: '#16a34a', flexShrink: 0 }} />
             <div>
               <div style={{ fontSize: '13.5px', fontWeight: '700', color: '#15803d' }}>All Steps Complete</div>

@@ -11,18 +11,9 @@ import RequestRevisionCard from '../../components/common/RequestRevisionCard';
 import { reportsApi } from '../../api/reports';
 import { openReportPdf } from '../../utils/reportDownload';
 import { sortOutcomes } from '../../utils/outcomeOrder';
+import './atr.css';
 
 // ── Style tokens ─────────────────────────────────────────────────────────────
-const surface    = {
-  background: 'var(--surface-card)',
-  border: '1px solid var(--border-glass)',
-  borderRadius: 'var(--radius-xl)',
-  backdropFilter: 'var(--glass-blur)',
-  WebkitBackdropFilter: 'var(--glass-webkit-blur)',
-  boxShadow: 'var(--shadow-card)',
-};
-const ink        = 'var(--text-primary)';
-const muted      = 'var(--text-muted)';
 const accent     = 'var(--brand-primary)';
 const parseObservations = (observationsJson) => {
   if (Array.isArray(observationsJson)) return observationsJson;
@@ -445,24 +436,22 @@ export default function ProgrammeATR({ courseId = null, programmeId: propProgram
   const renderCard = (item, accentColor, isReadOnly = locked) => {
     // PO and PSO codes can overlap. Resolve the row by both its outcome type
     // and code so actions added from a PSO card never modify a PO card.
-    const idx       = atrList.findIndex((i) => i.type === item.type && i.code === item.code);
-    const borderCol = item.met ? '#bbf7d0' : '#fecaca';
-    const bgCol     = item.met ? '#f0fdf4'  : '#fef2f2';
+    const idx = atrList.findIndex((i) => i.type === item.type && i.code === item.code);
 
     return (
-      <div key={`${item.type}-${item.code}`} style={{ border: `1px solid ${borderCol}`, borderRadius: '10px', overflow: 'hidden', boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}>
+      <div key={`${item.type}-${item.code}`} className={item.met ? 'atr-outcome-card-met' : 'atr-outcome-card-gap'}>
         {/* Card banner */}
-        <div style={{ background: bgCol, borderBottom: `1px solid ${borderCol}`, padding: '10px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-          <span style={{ fontSize: '13px', fontWeight: '700', color: ink }}>
+        <div className={item.met ? 'atr-outcome-banner-met' : 'atr-outcome-banner-gap'}>
+          <span className="atr-outcome-banner-text">
             <span style={{ color: accentColor, fontWeight: '900', marginRight: '6px' }}>{item.code}:</span>
             {item.statement}
           </span>
         </div>
 
         {/* Inner table */}
-        <table className="audit-data-table" style={{ margin: 0, border: 'none' }}>
+        <table className="audit-data-table atr-outcome-table">
           <thead>
-            <tr style={{ background: '#f8fafc' }}>
+            <tr className="atr-outcome-table-header">
               <th style={{ width: '70px', textAlign: 'center' }}>{item.type}</th>
               <th style={{ width: '100px', textAlign: 'center' }}>Target</th>
               <th style={{ width: '110px', textAlign: 'center' }}>Attainment</th>
@@ -472,44 +461,44 @@ export default function ProgrammeATR({ courseId = null, programmeId: propProgram
           </thead>
           <tbody>
             <tr>
-              <td style={{ textAlign: 'center', fontWeight: '800', color: accentColor, verticalAlign: 'top', paddingTop: '12px' }}>{item.code}</td>
-              <td style={{ textAlign: 'center', fontWeight: '700', color: muted, verticalAlign: 'top', paddingTop: '12px' }}>{Number(item.target ?? 0).toFixed(2)}</td>
-              <td style={{ textAlign: 'center', fontWeight: '800', color: item.met ? '#16a34a' : '#dc2626', verticalAlign: 'top', paddingTop: '12px' }}>{Number(item.actual ?? 0).toFixed(2)}</td>
-              <td style={{ textAlign: 'center', verticalAlign: 'top', paddingTop: '12px' }}>
-                <span style={{ display: 'inline-block', fontSize: '11px', fontWeight: '700', background: item.met ? '#dcfce7' : '#fee2e2', color: item.met ? '#15803d' : '#991b1b', borderRadius: '5px', padding: '3px 8px' }}>
+              <td className="atr-cell-code" style={{ color: accentColor }}>{item.code}</td>
+              <td className="atr-cell-target">{Number(item.target ?? 0).toFixed(2)}</td>
+              <td className={item.met ? 'atr-cell-attainment-met' : 'atr-cell-attainment-gap'}>{Number(item.actual ?? 0).toFixed(2)}</td>
+              <td className="atr-cell-center-top">
+                <span className={item.met ? 'atr-badge-achieved' : 'atr-badge-gap'}>
                   {Number(item.pct ?? 0).toFixed(1)}% {item.met ? 'Achieved' : 'Gap'}
                 </span>
               </td>
-              <td style={{ padding: '10px 14px', verticalAlign: 'top' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    {item.actions.map((act, aIdx) => (
-                      <div key={aIdx} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-                        <span style={{ fontWeight: '800', color: '#3b82f6', minWidth: '68px', fontSize: '12px', paddingTop: '9px' }}>Action {aIdx + 1}:</span>
-                        {isReadOnly ? (
-                          <div style={{ flex: 1, background: '#f8fafc', padding: '6px 10px', borderRadius: '6px', border: '1px solid #e2e8f0', color: '#475569', fontSize: '12px' }}>
-                            {act}
-                          </div>
-                        ) : (
-                          <textarea rows={2} value={act}
-                            onChange={(e) => handleUpdateAction(idx, aIdx, e.target.value)}
-                            style={{ flex: 1, fontSize: '12px', border: '1px solid #e2e8f0', borderRadius: '7px', padding: '6px 10px', outline: 'none', fontFamily: 'inherit', resize: 'vertical', color: ink, background: '#ffffff' }}
-                          />
-                        )}
-                        {!isReadOnly && item.actions.length > 1 && (
-                          <button onClick={() => handleDeleteAction(idx, aIdx)}
-                            style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', cursor: 'pointer', display: 'grid', placeItems: 'center', flexShrink: 0, marginTop: '4px' }}>
-                            <span style={{ fontSize: '15px', lineHeight: 1 }}>×</span>
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                    {!isReadOnly && (
-                      <button onClick={() => handleAddAction(idx)}
-                        style={{ alignSelf: 'flex-start', height: '28px', padding: '0 12px', fontSize: '11.5px', fontWeight: '700', background: '#f8fafc', color: accent, border: '1px solid #e2e8f0', borderRadius: '6px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px', fontFamily: 'inherit' }}>
-                        <Plus size={12} /> Add Action
-                      </button>
-                    )}
-                  </div>
+              <td className="atr-cell-actions">
+                <div className="atr-actions-list-editable">
+                  {item.actions.map((act, aIdx) => (
+                    <div key={aIdx} className="atr-action-row">
+                      <span className="atr-action-label">Action {aIdx + 1}:</span>
+                      {isReadOnly ? (
+                        <div className="atr-action-readonly-box">
+                          {act}
+                        </div>
+                      ) : (
+                        <textarea rows={2} value={act}
+                          onChange={(e) => handleUpdateAction(idx, aIdx, e.target.value)}
+                          className="atr-action-textarea"
+                        />
+                      )}
+                      {!isReadOnly && item.actions.length > 1 && (
+                        <button onClick={() => handleDeleteAction(idx, aIdx)}
+                          className="atr-btn-delete-action">
+                          <span style={{ fontSize: '15px', lineHeight: 1 }}>×</span>
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                  {!isReadOnly && (
+                    <button onClick={() => handleAddAction(idx)}
+                      className="atr-btn-add-action">
+                      <Plus size={12} /> Add Action
+                    </button>
+                  )}
+                </div>
               </td>
             </tr>
           </tbody>
@@ -519,28 +508,29 @@ export default function ProgrammeATR({ courseId = null, programmeId: propProgram
   };
 
   return (
-    <div className="animated-page" style={{ paddingBottom: '48px' }}>
+    <div className="animated-page atr-page-container">
 
       {/* ── PAGE HEADER ───────────────────────────────────────────────────── */}
       {!hideHeader && (
-        <div style={{ ...surface, padding: '20px 24px', marginBottom: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+        <div className="atr-header-card">
+          <div className="atr-header-row">
             <div>
-              <h2 style={{ margin: 0, fontSize: '20px', color: ink, fontWeight: '800', letterSpacing: '-0.01em' }}>
+              <h2 className="atr-header-title">
                 Programme ATR
               </h2>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginLeft: 'auto' }}>
+            <div className="atr-header-controls-wrap">
               {showBatchSelector && (
-                <label style={{ display: 'grid', gap: 4, minWidth: 250, fontSize: '10.5px', fontWeight: '800', color: muted, letterSpacing: '.05em', textTransform: 'uppercase' }}>
+                <label className="atr-batch-select-label">
                   Programme Batch
                   <select
                     aria-label="Programme batch"
                     value={selectedBatchId}
                     onChange={(event) => handleBatchChange(event.target.value)}
                     disabled={programmeBatches.length === 0}
-                    style={{ height: 38, border: '1px solid #cbd5e1', borderRadius: 8, padding: '0 10px', background: '#fff', color: ink, fontFamily: 'inherit', fontSize: 12.5, fontWeight: 650, cursor: programmeBatches.length ? 'pointer' : 'not-allowed', textTransform: 'none', letterSpacing: 'normal' }}
+                    className="atr-batch-select"
+                    style={{ cursor: programmeBatches.length ? 'pointer' : 'not-allowed' }}
                   >
                     {programmeBatches.length === 0 ? <option value="">No batches in selected programme</option> : programmeBatches.map((batch) => (
                       <option key={batch.id} value={batch.id}>{batch.name}</option>
@@ -550,17 +540,17 @@ export default function ProgrammeATR({ courseId = null, programmeId: propProgram
               )}
               {!showHistory && (!locked ? (
                 <>
-                  <button className="btn btn-primary" onClick={handleSaveAtr} disabled={currentAtrLoading || atrSaveState === 'saving' || isAtrSaved}
-                    style={{ height: '38px', padding: '0 18px', fontSize: '13px', fontWeight: '700', background: isAtrSaved ? '#f1f5f9' : undefined, color: isAtrSaved ? '#64748b' : undefined, border: isAtrSaved ? '1px solid #cbd5e1' : undefined, cursor: currentAtrLoading || atrSaveState === 'saving' || isAtrSaved ? 'not-allowed' : 'pointer', opacity: currentAtrLoading || atrSaveState === 'saving' ? 0.7 : 1, display: 'inline-flex', alignItems: 'center', gap: '7px', fontFamily: 'inherit' }}>
+                  <button className="btn btn-primary atr-btn-submit" onClick={handleSaveAtr} disabled={currentAtrLoading || atrSaveState === 'saving' || isAtrSaved}
+                    style={{ background: isAtrSaved ? '#f1f5f9' : undefined, color: isAtrSaved ? '#64748b' : undefined, border: isAtrSaved ? '1px solid #cbd5e1' : undefined, cursor: currentAtrLoading || atrSaveState === 'saving' || isAtrSaved ? 'not-allowed' : 'pointer', opacity: currentAtrLoading || atrSaveState === 'saving' ? 0.7 : 1 }}>
                     <Save size={14} /> {atrSaveState === 'saving' ? 'Saving…' : isAtrSaved ? 'Saved' : 'Save ATR'}
                   </button>
-                  <button className="btn btn-primary" onClick={handleSubmitAtrForReview} disabled={currentAtrLoading || atrSaveState === 'submitting'}
-                    style={{ height: '38px', padding: '0 18px', fontSize: '13px', fontWeight: '700', background: '#ffffff', color: accent, border: `1px solid ${accent}`, borderRadius: '8px', cursor: currentAtrLoading || atrSaveState === 'submitting' ? 'not-allowed' : 'pointer', opacity: currentAtrLoading || atrSaveState === 'submitting' ? 0.7 : 1, display: 'inline-flex', alignItems: 'center', gap: '7px', fontFamily: 'inherit' }}>
+                  <button className="btn btn-primary atr-btn-submit-prog" onClick={handleSubmitAtrForReview} disabled={currentAtrLoading || atrSaveState === 'submitting'}
+                    style={{ cursor: currentAtrLoading || atrSaveState === 'submitting' ? 'not-allowed' : 'pointer', opacity: currentAtrLoading || atrSaveState === 'submitting' ? 0.7 : 1 }}>
                     <Send size={14} /> {atrSaveState === 'submitting' ? 'Submitting…' : 'Submit ATR for Review'}
                   </button>
                 </>
               ) : (
-                <span style={{ height: '38px', padding: '0 14px', fontSize: '12px', fontWeight: '700', background: '#f1f5f9', color: '#475569', border: '1px solid #cbd5e1', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <span className="atr-locked-badge">
                   <Lock size={13} /> {isReadOnlyRole ? 'Read Only' : isPendingBatchCompletion ? 'Locked — Awaiting Batch Completion' : isBatchGraduated ? 'Graduated — Permanently Locked' : isSubmittedForReview ? 'Submitted — Pending HOD Review' : 'Report Locked'}
                 </span>
               ))}
@@ -569,56 +559,56 @@ export default function ProgrammeATR({ courseId = null, programmeId: propProgram
 
           {/* Action buttons below the title */}
           {showHeaderActions && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <div className="atr-sub-header-actions">
               <button onClick={() => setShowHistory((v) => !v)} disabled={!selectedBatchId}
-                style={{ height: '34px', padding: '0 14px', fontSize: '12px', fontWeight: '600', background: !selectedBatchId ? '#f1f5f9' : '#f8fafc', color: !selectedBatchId ? '#94a3b8' : ink, border: '1px solid #e2e8f0', borderRadius: '8px', cursor: !selectedBatchId ? 'not-allowed' : 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'inherit' }}>
+                className="atr-btn-secondary">
                 <History size={13} /> {showHistory ? 'Hide Carry Forwarded ATR' : 'View Carry Forwarded ATR'}
               </button>
 
               <button onClick={handleOfficialPrint} disabled={!selectedBatchId}
-                style={{ height: '34px', padding: '0 14px', fontSize: '12px', fontWeight: '600', background: !selectedBatchId ? '#f1f5f9' : '#f8fafc', color: !selectedBatchId ? '#94a3b8' : ink, border: '1px solid #e2e8f0', borderRadius: '8px', cursor: !selectedBatchId ? 'not-allowed' : 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'inherit' }}>
+                className="atr-btn-secondary">
                 <Printer size={13} /> Print
               </button>
-              {reportDownloadError && <span style={{ color: '#b91c1c', fontSize: '12px', fontWeight: 700 }}>{reportDownloadError}</span>}
+              {reportDownloadError && <span className="atr-sub-header-error">{reportDownloadError}</span>}
             </div>
           )}
         </div>
       )}
 
       {isPendingBatchCompletion && (
-        <div style={{ marginBottom: '20px', padding: '15px 18px', borderRadius: '10px', background: '#fffbeb', border: '1px solid #fde68a', borderLeft: '4px solid #f59e0b', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+        <div className="atr-alert-batch-lock">
           <Lock size={18} style={{ color: '#b45309', marginTop: '1px', flexShrink: 0 }} />
           <div>
-            <div style={{ color: '#92400e', fontSize: '13px', fontWeight: '800' }}>Programme ATR Locked</div>
-            <div style={{ color: '#92400e', fontSize: '12.5px', lineHeight: 1.45, marginTop: '3px' }}>{batchLockReason}</div>
+            <div className="atr-alert-batch-lock-title">Programme ATR Locked</div>
+            <div className="atr-alert-batch-lock-desc">{batchLockReason}</div>
           </div>
         </div>
       )}
 
       {/* ── CARRY-FORWARD REFERENCE ───────────────────────────────────────── */}
       {showHistory && (
-        <div style={{ ...surface, padding: '16px 20px', marginBottom: '20px', borderColor: '#a5b4fc', borderWidth: '1.5px' }}>
-          <div style={{ fontSize: '11px', fontWeight: '700', color: accent, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>
+        <div className="atr-history-card">
+          <div className="atr-history-title">
             Programme ATR Carry-Forward{previousYearAtr?.batch?.name ? ` — ${previousYearAtr.batch.name}` : ' — Previous Academic Batch'}
           </div>
           {previousYearLoadState === 'loading' ? (
-            <div style={{ padding: '14px 0', fontSize: '12.5px', color: muted }}>Loading the previous academic batch ATR…</div>
+            <div className="atr-history-msg">Loading the previous academic batch ATR…</div>
           ) : previousYearLoadState === 'error' ? (
-            <div style={{ padding: '14px 0', fontSize: '12.5px', color: '#b91c1c' }}>Unable to load the previous academic batch ATR.</div>
+            <div className="atr-history-error">Unable to load the previous academic batch ATR.</div>
           ) : previousYearAtrList.length === 0 ? (
-            <div style={{ padding: '14px 0', fontSize: '12.5px', color: muted }}>No previous-year Programme ATR is available for this batch.</div>
+            <div className="atr-history-msg">No previous-year Programme ATR is available for this batch.</div>
           ) : (
             <>
-              <div style={{ background: '#f8fafc', borderLeft: '4px solid #4f46e5', padding: '10px 14px', borderRadius: '0 6px 6px 0', marginBottom: '14px' }}>
-                <h4 style={{ margin: 0, fontSize: '14px', color: ink, fontWeight: '800' }}>Programme Outcomes (POs)</h4>
+              <div className="atr-section-heading-po">
+                <h4 className="atr-section-heading-title">Programme Outcomes (POs)</h4>
               </div>
-              <div style={{ display: 'grid', gap: '14px', marginBottom: '28px' }}>
+              <div className="atr-card-stack-spaced">
                 {previousYearPoList.map((outcome) => renderCard(outcome, accent, true))}
               </div>
-              <div style={{ background: '#f0f9ff', borderLeft: '4px solid #0284c7', padding: '10px 14px', borderRadius: '0 6px 6px 0', marginBottom: '14px' }}>
-                <h4 style={{ margin: 0, fontSize: '14px', color: ink, fontWeight: '800' }}>Programme Specific Outcomes (PSOs)</h4>
+              <div className="atr-section-heading-pso">
+                <h4 className="atr-section-heading-title">Programme Specific Outcomes (PSOs)</h4>
               </div>
-              <div style={{ display: 'grid', gap: '14px' }}>
+              <div className="atr-card-stack">
                 {previousYearPsoList.map((outcome) => renderCard(outcome, '#0284c7', true))}
               </div>
             </>
@@ -628,13 +618,13 @@ export default function ProgrammeATR({ courseId = null, programmeId: propProgram
 
       {/* ── VERIFICATION APPROVED BANNER ─────────────────────────────────── */}
       {!showHistory && (reportStatus === 'VERIFIED' || reportStatus === 'APPROVED') && (
-        <div style={{ background: '#f0fdf4', border: '1.5px solid #bbf7d0', borderRadius: '10px', padding: '14px 18px', display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
+        <div className="atr-alert-approved-programme">
           <CheckCircle2 size={20} style={{ color: '#16a34a', flexShrink: 0 }} />
           <div>
-            <span style={{ fontSize: '13.5px', fontWeight: '800', color: '#15803d' }}>
+            <span className="atr-alert-approved-title">
               ✓ Verified &amp; Approved by {verifierName}
             </span>
-            <span style={{ fontSize: '12px', color: '#166534', display: 'block', marginTop: '2px' }}>
+            <span className="atr-alert-approved-desc">
               Programme ATR has been verified and locked for this academic cycle.
             </span>
           </div>
@@ -653,13 +643,13 @@ export default function ProgrammeATR({ courseId = null, programmeId: propProgram
 
       {/* ── PENDING REVIEW BANNER ─────────────────────────────────────────── */}
       {!showHistory && isSubmittedForReview && (
-        <div style={{ background: '#fffbeb', border: '1.5px solid #fde68a', borderRadius: '10px', padding: '14px 18px', display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
+        <div className="atr-alert-pending-programme">
           <Clock size={20} style={{ color: '#d97706', flexShrink: 0 }} />
           <div>
-            <span style={{ fontSize: '13.5px', fontWeight: '800', color: '#92400e' }}>
+            <span className="atr-alert-pending-title">
               Submitted — Pending HOD Review
             </span>
-            <span style={{ fontSize: '12px', color: '#b45309', display: 'block', marginTop: '2px' }}>
+            <span className="atr-alert-pending-desc">
               Submitted for Head of Department verification.
             </span>
           </div>
@@ -669,20 +659,20 @@ export default function ProgrammeATR({ courseId = null, programmeId: propProgram
       {/* The carry-forward view is intentionally exclusive: never mix the
           previous-year reference with editable/current-cycle ATR content. */}
       {!showHistory && (currentAtrLoading ? (
-        <div style={{ ...surface, padding: '36px 20px', textAlign: 'center', color: muted, fontSize: '13px' }}>
+        <div className="atr-empty-box">
           Loading Programme ATR…
         </div>
       ) : <>
         {/* ── PO SECTION HEADING ──────────────────────────────────────────── */}
-        <div style={{ background: '#f8fafc', borderLeft: '4px solid #4f46e5', padding: '10px 14px', borderRadius: '0 6px 6px 0', marginBottom: '14px' }}>
-          <h4 style={{ margin: 0, fontSize: '14px', color: ink, fontWeight: '800' }}>
+        <div className="atr-section-heading-po">
+          <h4 className="atr-section-heading-title">
             Programme Outcomes (POs)
           </h4>
         </div>
 
-        <div style={{ display: 'grid', gap: '14px', marginBottom: '28px' }}>
+        <div className="atr-card-stack-spaced">
           {poList.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '24px', background: '#f8fafc', borderRadius: '8px', color: '#94a3b8', fontSize: '13px' }}>
+            <div className="atr-empty-placeholder">
               No Programme Outcomes defined.
             </div>
           ) : (
@@ -691,15 +681,15 @@ export default function ProgrammeATR({ courseId = null, programmeId: propProgram
         </div>
 
         {/* ── PSO SECTION HEADING ─────────────────────────────────────────── */}
-        <div style={{ background: '#f0f9ff', borderLeft: '4px solid #0284c7', padding: '10px 14px', borderRadius: '0 6px 6px 0', marginBottom: '14px' }}>
-          <h4 style={{ margin: 0, fontSize: '14px', color: ink, fontWeight: '800' }}>
+        <div className="atr-section-heading-pso">
+          <h4 className="atr-section-heading-title">
             Programme Specific Outcomes (PSOs)
           </h4>
         </div>
 
-        <div style={{ display: 'grid', gap: '14px' }}>
+        <div className="atr-card-stack">
           {psoList.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '24px', background: '#f0f9ff', borderRadius: '8px', color: '#94a3b8', fontSize: '13px' }}>
+            <div className="atr-empty-placeholder-blue">
               No Programme Specific Outcomes defined.
             </div>
           ) : (
@@ -709,14 +699,14 @@ export default function ProgrammeATR({ courseId = null, programmeId: propProgram
 
         {/* ── FOOTER ──────────────────────────────────────────────────────── */}
         {!hideFooter && isFaculty && (
-          <div style={{ ...surface, padding: '14px 20px', marginTop: '20px', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+          <div className="atr-footer-bar">
             {!locked ? (
               <button className="btn btn-primary" onClick={handleSubmitAtrForReview} disabled={atrSaveState === 'submitting'}
                 style={{ height: '40px', padding: '0 20px', fontSize: '13px', fontWeight: '700', cursor: atrSaveState === 'submitting' ? 'not-allowed' : 'pointer', opacity: atrSaveState === 'submitting' ? 0.65 : 1, display: 'inline-flex', alignItems: 'center', gap: '7px', fontFamily: 'inherit' }}>
                 <Send size={14} /> {atrSaveState === 'submitting' ? 'Submitting…' : 'Submit Report for Review'}
               </button>
             ) : (
-              <span style={{ height: '40px', padding: '0 16px', fontSize: '12.5px', fontWeight: '700', background: '#f1f5f9', color: '#475569', border: '1px solid #cbd5e1', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              <span className="atr-locked-badge-lg">
                 <Lock size={14} /> {reportStatus === 'APPROVED' || reportStatus === 'VERIFIED' ? 'Report Locked' : 'Submitted — Pending HOD Review'}
               </span>
             )}

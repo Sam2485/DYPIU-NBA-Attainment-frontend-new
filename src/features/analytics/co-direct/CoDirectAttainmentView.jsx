@@ -19,12 +19,6 @@ const skeletonItem = {
 function CoDirectSkeleton() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%' }}>
-      <style>{`
-        @keyframes skeleton-loading {
-          0% { background-position: 200% 0; }
-          100% { background-position: -200% 0; }
-        }
-      `}</style>
       <div style={{ height: 130, borderRadius: 14, ...skeletonItem }} />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 14 }}>
         {[...Array(6)].map((_, i) => (

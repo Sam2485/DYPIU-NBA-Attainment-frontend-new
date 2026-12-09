@@ -18,6 +18,8 @@ import {
 import { useAcademic } from '../../context/AcademicContext';
 import { useAuth } from '../../context/AuthContext';
 import { ScreenLoadingState, ScreenErrorState } from '../../components/common/ScreenState';
+import { GlassCard, StatCard, Button, Badge } from '../../components/ui';
+import './programme-coordinator.css';
 
 // ── Programme Coordinator 5-Step Programme-Batch Workflow ────────────────────
 const PC_STEPS = [
@@ -259,14 +261,6 @@ export default function ProgrammeCoordinatorDashboard() {
   ];
 
   // ── Style tokens ─────────────────────────────────────────────────────────
-  const surface = {
-    background: 'var(--surface-card)',
-    border: '1px solid var(--border-glass)',
-    borderRadius: 'var(--radius-xl)',
-    backdropFilter: 'var(--glass-blur)',
-    WebkitBackdropFilter: 'var(--glass-webkit-blur)',
-    boxShadow: 'var(--shadow-card)',
-  };
   const ink = 'var(--text-primary)';
   const muted = 'var(--text-muted)';
   const accent = 'var(--brand-primary)';
@@ -280,168 +274,119 @@ export default function ProgrammeCoordinatorDashboard() {
   }
 
   return (
-    <div className="animated-page" style={{ paddingBottom: '48px' }}>
+    <div className="animated-page pc-page-container">
 
       {/* ── HEADER ────────────────────────────────────────────────────────────── */}
-      <div style={{
-        ...surface,
-        padding: '20px 24px',
-        marginBottom: '20px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '16px',
-      }}>
-        <div style={{ flex: 1, minWidth: '240px' }}>
-          <div style={{ fontSize: '10.5px', fontWeight: '700', color: muted, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '4px' }}>
+      <GlassCard
+        padding="20px 24px"
+        className="pc-dashboard-header"
+      >
+        <div className="pc-header-content">
+          <div className="pc-eyebrow">
             {isSpc ? 'School Programme Coordinator Dashboard' : 'Programme Coordinator Dashboard'}
           </div>
-          <h1 style={{ margin: 0, fontSize: '20px', color: ink, fontWeight: '800', letterSpacing: '-0.01em' }}>
+          <h1 className="pc-dashboard-title">
             Welcome, {user?.name || (isSpc ? 'School Programme Coordinator' : 'Programme Coordinator')}
           </h1>
-          <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: muted }}>
-            <strong style={{ color: ink }}>{selectedProgramme?.name || 'Programme Overview'}</strong>
+          <p className="pc-dashboard-subtitle">
+            <strong>{selectedProgramme?.name || 'Programme Overview'}</strong>
             {selectedProgramme?.code ? ` · ${selectedProgramme.code}` : ''}
-            &nbsp;·&nbsp; Batch: <strong style={{ color: ink }}>{activeBatchLabel}</strong>
+            &nbsp;·&nbsp; Batch: <strong>{activeBatchLabel}</strong>
           </p>
         </div>
         {!isSpc && (
-          <div style={{ marginLeft: 'auto' }}>
-            <button
+          <div className="pc-header-action">
+            <Button
+              variant="primary"
               onClick={() => navigate(`/programme-coordinator/setup-workflow?step=${targetStepNum}`)}
-              style={{
-                height: '40px', padding: '0 20px', fontSize: '13px', fontWeight: '800',
-                background: accent, color: '#fff', border: 'none', borderRadius: '8px',
-                cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '7px',
-                fontFamily: 'inherit', flexShrink: 0,
-                boxShadow: '0 4px 14px rgba(79,70,229,0.28)',
-              }}
+              icon={PlayCircle}
             >
-              <PlayCircle size={15} />
               {targetStepNum === 1 && completedCount === 0
                 ? 'Start Programme Setup (Step 1)'
                 : completedCount === PC_STEPS.length
                 ? 'Manage Programme Setup'
                 : `Continue Setup (Step ${targetStepNum}: ${nextStep?.label || ''})`}
-              <ArrowRight size={14} />
-            </button>
+              <ArrowRight size={14} style={{ marginLeft: 4 }} />
+            </Button>
           </div>
         )}
-      </div>
+      </GlassCard>
 
       {/* ── STAT CARDS ────────────────────────────────────────────────────────── */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '14px', marginBottom: '20px' }}>
+      <div className="pc-stat-cards-grid">
+        <StatCard
+          label={isSpc ? 'Programme Batches' : 'Programme Courses'}
+          value={isSpc ? batchesCount : courseCount}
+          subtitle={isSpc ? 'Under selected programme' : 'In active curriculum'}
+          icon={isSpc ? Layers : BookOpen}
+          variant="primary"
+        />
 
-        {/* Batches / Programme Courses */}
-        <div style={{ ...surface, padding: '18px 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <span style={{ fontSize: '11.5px', fontWeight: '600', color: muted }}>
-              {isSpc ? 'Programme Batches' : 'Programme Courses'}
-            </span>
-            <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#eef2ff', display: 'grid', placeItems: 'center', color: accent }}>
-              {isSpc ? <Layers size={15} /> : <BookOpen size={15} />}
-            </div>
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', color: ink, lineHeight: 1 }}>
-            {isSpc ? batchesCount : courseCount}
-          </div>
-          <div style={{ fontSize: '11.5px', color: muted, marginTop: '5px' }}>
-            {isSpc ? 'Under selected programme' : 'In active curriculum'}
-          </div>
-        </div>
-
-        {/* Courses / Course Offerings */}
-        <div style={{ ...surface, padding: '18px 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <span style={{ fontSize: '11.5px', fontWeight: '600', color: muted }}>
-              {isSpc ? 'Courses' : 'Course Offerings'}
-            </span>
-            <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#f5f3ff', display: 'grid', placeItems: 'center', color: '#7c3aed' }}>
-              <BookOpen size={15} />
-            </div>
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', color: ink, lineHeight: 1 }}>{courseOfferingsCount}</div>
-          <div style={{ fontSize: '11.5px', color: muted, marginTop: '5px' }}>
-            {isSpc ? 'Total course offerings' : 'Across the selected batches'}
-          </div>
-        </div>
+        <StatCard
+          label={isSpc ? 'Courses' : 'Course Offerings'}
+          value={courseOfferingsCount}
+          subtitle={isSpc ? 'Total course offerings' : 'Across the selected batches'}
+          icon={BookOpen}
+          variant="info"
+        />
 
         {!isSpc && (
           <>
-            {/* Pending Verifications */}
-            <div style={{ ...surface, padding: '18px 20px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                <span style={{ fontSize: '11.5px', fontWeight: '600', color: muted }}>Pending Verifications</span>
-                <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: pendingVerifications > 0 ? '#fffbeb' : '#f0fdf4', display: 'grid', placeItems: 'center', color: pendingVerifications > 0 ? '#d97706' : '#16a34a' }}>
-                  <ShieldCheck size={15} />
-                </div>
-              </div>
-              <div style={{ fontSize: '26px', fontWeight: '800', color: pendingVerifications > 0 ? '#d97706' : ink, lineHeight: 1 }}>
-                {pendingVerifications}
-              </div>
-              <div style={{ fontSize: '11.5px', color: muted, marginTop: '5px' }}>
-                {pendingVerifications > 0
+            <StatCard
+              label="Pending Verifications"
+              value={pendingVerifications}
+              subtitle={
+                pendingVerifications > 0
                   ? `${pendingCourseAtrApprovals} course ATR approval(s) pending`
-                  : 'All up to date'}
-              </div>
-            </div>
+                  : 'All up to date'
+              }
+              icon={ShieldCheck}
+              variant={pendingVerifications > 0 ? 'warning' : 'success'}
+            />
 
-            {/* Workflow Progress */}
-            <div style={{ ...surface, padding: '18px 20px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                <span style={{ fontSize: '11.5px', fontWeight: '600', color: muted }}>Setup Progress</span>
-                <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: progressPct === 100 ? '#f0fdf4' : '#fffbeb', display: 'grid', placeItems: 'center', color: progressPct === 100 ? '#16a34a' : '#d97706' }}>
-                  <TrendingUp size={15} />
-                </div>
-              </div>
-              <div style={{ fontSize: '26px', fontWeight: '800', color: progressPct === 100 ? '#16a34a' : ink, lineHeight: 1 }}>{progressPct}%</div>
-              <div style={{ marginTop: '8px', height: '5px', background: '#f1f5f9', borderRadius: '3px', overflow: 'hidden' }}>
-                <div style={{ width: `${progressPct}%`, height: '100%', background: progressPct === 100 ? '#10b981' : accent, borderRadius: '3px', transition: 'width .4s ease' }} />
-              </div>
-            </div>
+            <StatCard
+              label="Setup Progress"
+              value={`${progressPct}%`}
+              subtitle={`${completedCount} of ${PC_STEPS.length} Steps Completed`}
+              icon={TrendingUp}
+              variant={progressPct === 100 ? 'success' : 'warning'}
+            />
           </>
         )}
-
       </div>
 
       {/* ── QUICK ACTIONS ─────────────────────────────────────────────────────── */}
-      <div style={{ marginBottom: '20px' }}>
-        <div style={{ fontSize: '12px', fontWeight: '700', color: muted, letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '12px' }}>
+      <div className="pc-section-container">
+        <div className="pc-section-title">
           Quick Actions
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
+        <div className="pc-quick-actions-grid">
           {quickActions.map((action) => {
             const Icon = action.icon;
             return (
-              <div
+              <GlassCard
                 key={action.id}
+                interactive
                 onClick={() => navigate(action.path)}
-                style={{ ...surface, padding: '16px 18px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '14px', transition: 'box-shadow .15s ease, border-color .15s ease' }}
-                onMouseEnter={(e) => { e.currentTarget.style.boxShadow = '0 4px 16px rgba(0,0,0,0.06)'; e.currentTarget.style.borderColor = '#c7d2fe'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.borderColor = '#e2e8f0'; }}
+                padding="16px 18px"
+                className="pc-quick-action-card"
               >
-                <div style={{ width: '38px', height: '38px', borderRadius: '9px', background: action.iconBg, color: action.iconColor, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                <div className="pc-quick-action-icon" style={{ background: action.iconBg, color: action.iconColor }}>
                   <Icon size={18} />
                 </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
-                    <span style={{ fontSize: '13.5px', fontWeight: '700', color: ink }}>{action.title}</span>
+                <div className="pc-quick-action-content">
+                  <div className="pc-quick-action-header-row">
+                    <span className="pc-quick-action-title">{action.title}</span>
                     {action.badge && (
-                      <span style={{
-                        fontSize: '10.5px', fontWeight: '700', borderRadius: '5px', padding: '1px 7px',
-                        background: action.badgeWarn ? '#fffbeb' : '#f0fdf4',
-                        color: action.badgeWarn ? '#b45309' : '#16a34a',
-                        border: `1px solid ${action.badgeWarn ? '#fde68a' : '#bbf7d0'}`,
-                      }}>
+                      <Badge status={action.badgeWarn ? 'warning' : 'success'}>
                         {action.badge}
-                      </span>
+                      </Badge>
                     )}
                   </div>
-                  <p style={{ margin: 0, fontSize: '12px', color: muted, lineHeight: 1.4 }}>{action.desc}</p>
+                  <p className="pc-quick-action-desc">{action.desc}</p>
                 </div>
-                <ChevronRight size={16} style={{ color: '#cbd5e1', flexShrink: 0 }} />
-              </div>
+                <ChevronRight size={16} className="pc-quick-action-arrow" />
+              </GlassCard>
             );
           })}
         </div>
@@ -449,23 +394,23 @@ export default function ProgrammeCoordinatorDashboard() {
 
       {/* ── 4-STEP WORKFLOW PROGRESS ──────────────────────────────────────────── */}
       {!isSpc && (
-        <div style={{ ...surface, padding: '20px 24px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px', flexWrap: 'wrap', gap: '10px' }}>
+        <GlassCard padding="20px 24px">
+          <div className="pc-workflow-header">
             <div>
-              <div style={{ fontSize: '14px', fontWeight: '700', color: ink }}>Programme Setup Workflow</div>
-              <div style={{ fontSize: '12px', color: muted, marginTop: '2px' }}>
+              <div className="pc-workflow-title">Programme Setup Workflow</div>
+              <div className="pc-workflow-meta">
                 {completedCount} of {PC_STEPS.length} steps completed &nbsp;·&nbsp; {selectedProgramme?.name || 'Programme Setup'}
               </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <span style={{ fontSize: '12.5px', fontWeight: '700', color: accent }}>{progressPct}%</span>
-              <div style={{ width: '120px', height: '6px', background: '#f1f5f9', borderRadius: '3px', overflow: 'hidden' }}>
-                <div style={{ width: `${progressPct}%`, height: '100%', background: accent, borderRadius: '3px', transition: 'width .3s ease' }} />
+            <div className="pc-workflow-progress-wrapper">
+              <span className="pc-workflow-percentage">{progressPct}%</span>
+              <div className="pc-workflow-progress-track">
+                <div className="pc-workflow-progress-bar" style={{ width: `${progressPct}%` }} />
               </div>
             </div>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div className="pc-workflow-step-list">
             {PC_STEPS.map((s, idx) => {
               const done    = stepStatus[idx];
               const current = !done && (idx === 0 || stepStatus[idx - 1]);
@@ -474,30 +419,29 @@ export default function ProgrammeCoordinatorDashboard() {
                 <div
                   key={s.step}
                   onClick={() => navigate(`/programme-coordinator/setup-workflow?step=${s.step}`)}
+                  className="pc-workflow-step-item"
                   style={{
-                    display: 'flex', alignItems: 'center', gap: '14px',
-                    padding: '12px 16px', borderRadius: '10px',
                     background: current ? 'rgba(99, 102, 241, 0.12)' : done ? 'var(--surface-input)' : 'var(--surface-card)',
                     border: `1.5px solid ${current ? 'var(--border-accent)' : done ? 'var(--border-glass)' : 'var(--border-subtle)'}`,
-                    cursor: 'pointer', transition: 'all .15s ease',
                   }}
                   onMouseEnter={(e) => { e.currentTarget.style.boxShadow = 'var(--shadow-lg)'; }}
                   onMouseLeave={(e) => { e.currentTarget.style.boxShadow = 'none'; }}
                 >
                   {/* Step indicator circle */}
-                  <div style={{
-                    width: '32px', height: '32px', borderRadius: '50%', flexShrink: 0,
-                    display: 'grid', placeItems: 'center',
-                    background: done ? 'rgba(34, 197, 94, 0.12)' : current ? 'rgba(99, 102, 241, 0.12)' : 'var(--surface-input)',
-                    border: `1.5px solid ${done ? 'rgba(34, 197, 94, 0.4)' : current ? accent : 'var(--border-glass)'}`,
-                    color: done ? '#16a34a' : current ? accent : muted,
-                  }}>
+                  <div
+                    className="pc-workflow-step-circle"
+                    style={{
+                      background: done ? 'rgba(34, 197, 94, 0.12)' : current ? 'rgba(99, 102, 241, 0.12)' : 'var(--surface-input)',
+                      border: `1.5px solid ${done ? 'rgba(34, 197, 94, 0.4)' : current ? accent : 'var(--border-glass)'}`,
+                      color: done ? '#16a34a' : current ? accent : muted,
+                    }}
+                  >
                     {done ? <Check size={14} /> : <Icon size={14} />}
                   </div>
 
                   {/* Step info */}
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div className="pc-workflow-step-content">
+                    <div className="pc-workflow-step-header">
                       <span style={{ fontSize: '11px', fontWeight: '700', color: current ? accent : muted, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
                         Step {s.step}
                       </span>
@@ -505,7 +449,7 @@ export default function ProgrammeCoordinatorDashboard() {
                         {s.label}
                       </span>
                     </div>
-                    <div style={{ fontSize: '12px', color: muted, marginTop: '2px' }}>
+                    <div className="pc-workflow-step-desc">
                       {s.desc}
                     </div>
                   </div>
@@ -532,7 +476,7 @@ export default function ProgrammeCoordinatorDashboard() {
               );
             })}
           </div>
-        </div>
+        </GlassCard>
       )}
 
     </div>

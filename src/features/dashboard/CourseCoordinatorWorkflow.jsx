@@ -17,16 +17,9 @@ import EndSemMarksHub from '../marks/EndSemMarksHub';
 import CourseEndSurveyHub from '../survey/CourseEndSurveyHub';
 import COAttainmentEngine from '../coAttainment/COAttainmentEngine';
 import CourseATR from '../atr/CourseATR';
+import '../course-coordinator/course-coordinator.css';
 
 // ── Style tokens ───────────────────────────────────────────────────────────────
-const surface = {
-  background: 'var(--surface-card)',
-  border: '1px solid var(--border-glass)',
-  borderRadius: 'var(--radius-xl)',
-  backdropFilter: 'var(--glass-blur)',
-  WebkitBackdropFilter: 'var(--glass-webkit-blur)',
-  boxShadow: 'var(--shadow-card)',
-};
 const ink     = 'var(--text-primary)';
 const muted   = 'var(--text-muted)';
 const accent  = 'var(--brand-primary)';
@@ -173,30 +166,19 @@ export default function CourseCoordinatorWorkflow() {
   const currentStepMeta = STEPS[currentStep - 1] || STEPS[0];
 
   return (
-    <div className="animated-page" style={{ paddingBottom: '60px' }}>
+    <div className="animated-page cc-workflow-page-container">
 
       {/* ── HEADER ────────────────────────────────────────────────────────────── */}
-      <div style={{
-        ...surface,
-        padding: '20px 24px',
-        marginBottom: '0',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '16px',
-        borderRadius: '12px 12px 0 0',
-        borderBottom: '1px solid #f1f5f9',
-      }}>
+      <div className="cc-surface-card cc-workflow-header-card">
         <div>
-          <h2 style={{ margin: 0, fontSize: '20px', color: ink, fontWeight: '800', letterSpacing: '-0.01em' }}>
+          <h2 className="cc-workflow-title">
             {currentStepMeta.title}
           </h2>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div className="cc-workflow-controls">
           {/* Course Selector */}
-          <div style={{ position: 'relative' }}>
+          <div className="cc-course-select-wrapper">
             <select
               value={course?.id || ''}
               onChange={(e) => {
@@ -212,13 +194,7 @@ export default function CourseCoordinatorWorkflow() {
                 goToStep(nextStepNum);
               }}
               disabled={courseOfferings.length === 0}
-              style={{
-                height: '38px', fontSize: '13px', fontWeight: '700', color: accent,
-                border: '1.5px solid #c7d2fe', borderRadius: '8px',
-                padding: '0 32px 0 12px', background: '#f5f3ff',
-                minWidth: '240px', outline: 'none', appearance: 'none',
-                cursor: courseOfferings.length === 0 ? 'not-allowed' : 'pointer', fontFamily: 'inherit',
-              }}
+              className="cc-course-select"
             >
               {courseOfferings.length === 0 ? (
                 <option value="">No courses assigned yet</option>
@@ -230,17 +206,12 @@ export default function CourseCoordinatorWorkflow() {
                 ))
               )}
             </select>
-            <ChevronDown size={13} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', color: accent, pointerEvents: 'none' }} />
+            <ChevronDown size={13} className="cc-course-select-icon" />
           </div>
 
           <button
             onClick={() => navigate('/dashboard')}
-            style={{
-              height: '38px', padding: '0 14px', fontSize: '12.5px', fontWeight: '600',
-              background: '#f8fafc', color: ink, border: '1px solid #e2e8f0',
-              borderRadius: '8px', cursor: 'pointer',
-              display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'inherit',
-            }}
+            className="cc-exit-btn"
           >
             <X size={14} /> Exit
           </button>
@@ -249,24 +220,13 @@ export default function CourseCoordinatorWorkflow() {
 
       {/* ── NO COURSES ASSIGNED ALERT BANNER ───────────────────────────────────── */}
       {courseOfferings.length === 0 && (
-        <div style={{
-          margin: '16px 0',
-          padding: '16px 20px',
-          borderRadius: '12px',
-          background: '#fffbeb',
-          border: '1px solid #fde68a',
-          borderLeft: '5px solid #d97706',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '14px',
-          boxShadow: '0 2px 4px rgba(245, 158, 11, 0.08)',
-        }}>
+        <div className="cc-alert-no-courses">
           <AlertTriangle size={24} style={{ color: '#d97706', flexShrink: 0 }} />
           <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: '800', fontSize: '14px', color: '#92400e' }}>
+            <div className="cc-alert-title">
               No courses assigned yet
             </div>
-            <div style={{ fontSize: '13px', color: '#b45309', marginTop: '3px', lineHeight: '1.4' }}>
+            <div className="cc-alert-desc">
               You currently have no course offerings allocated to you or course allocations are awaiting HOD approval. Once your course coordinator assignments are approved by the HOD, your assigned courses will appear here automatically.
             </div>
           </div>
@@ -274,20 +234,17 @@ export default function CourseCoordinatorWorkflow() {
       )}
 
       {/* ── STEP STEPPER (icon circles) ───────────────────────────────────────── */}
-      <div style={{ ...surface, padding: '16px 20px', marginBottom: '20px' }}>
-        <div style={{ position: 'relative' }}>
+      <div className="cc-surface-card cc-stepper-card">
+        <div className="cc-stepper-track-wrapper">
           {/* connector line */}
-          <div style={{
-            position: 'absolute', top: '18px',
-            left: `${100 / (STEPS.length * 2)}%`,
-            right: `${100 / (STEPS.length * 2)}%`,
-            height: '1px', background: '#e2e8f0', zIndex: 0,
-          }} />
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: `repeat(${STEPS.length}, 1fr)`,
-            gap: '4px', position: 'relative', zIndex: 1,
-          }}>
+          <div
+            className="cc-stepper-line"
+            style={{
+              left: `${100 / (STEPS.length * 2)}%`,
+              right: `${100 / (STEPS.length * 2)}%`,
+            }}
+          />
+          <div className="cc-stepper-grid">
             {STEPS.map((s) => {
               const done   = stepDone[s.number - 1];
               const active = currentStep === s.number;
@@ -297,28 +254,27 @@ export default function CourseCoordinatorWorkflow() {
                   key={s.number}
                   type="button"
                   onClick={() => goToStep(s.number)}
-                  style={{
-                    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px',
-                    background: 'none', border: 'none', cursor: 'pointer', padding: '4px 2px',
-                    opacity: active || done ? 1 : 0.55, transition: 'opacity .2s',
-                    fontFamily: 'inherit',
-                  }}
+                  className="cc-step-btn"
+                  style={{ opacity: active || done ? 1 : 0.55 }}
                 >
-                  <div style={{
-                    width: '36px', height: '36px', borderRadius: '50%',
-                    background: done ? '#f0fdf4' : active ? s.bg : '#f8fafc',
-                    border: `2px solid ${done ? '#86efac' : active ? s.color : '#e2e8f0'}`,
-                    color: done ? '#16a34a' : active ? s.color : muted,
-                    display: 'grid', placeItems: 'center', transition: 'all .2s',
-                    boxShadow: active ? `0 4px 12px ${s.color}33` : 'none',
-                  }}>
+                  <div
+                    className="cc-step-circle"
+                    style={{
+                      background: done ? '#f0fdf4' : active ? s.bg : '#f8fafc',
+                      border: `2px solid ${done ? '#86efac' : active ? s.color : '#e2e8f0'}`,
+                      color: done ? '#16a34a' : active ? s.color : muted,
+                      boxShadow: active ? `0 4px 12px ${s.color}33` : 'none',
+                    }}
+                  >
                     {done ? <Check size={14} style={{ color: '#16a34a' }} /> : <Icon size={14} />}
                   </div>
-                  <div style={{
-                    fontSize: '10px', fontWeight: active ? '800' : done ? '700' : '600',
-                    color: done ? '#16a34a' : active ? ink : muted,
-                    textAlign: 'center', lineHeight: 1.3, maxWidth: '64px',
-                  }}>
+                  <div
+                    className="cc-step-label"
+                    style={{
+                      fontWeight: active ? '800' : done ? '700' : '600',
+                      color: done ? '#16a34a' : active ? ink : muted,
+                    }}
+                  >
                     {s.title}
                   </div>
                 </button>
@@ -329,7 +285,7 @@ export default function CourseCoordinatorWorkflow() {
       </div>
 
       {/* ── STEP CONTENT WITH STEP-LEVEL ERROR BOUNDARY ───────────────────────── */}
-      <div style={{ ...surface, padding: '0', marginBottom: '20px', overflow: 'hidden' }}>
+      <div className="cc-surface-card cc-step-content-card">
         <ErrorBoundary
           fallbackTitle={`Step ${currentStep} Error (${currentStepMeta.title})`}
           fallbackMessage={`An error occurred while loading ${currentStepMeta.title}. Other workflow steps and navigation remain available.`}
@@ -341,12 +297,12 @@ export default function CourseCoordinatorWorkflow() {
           {currentStep === 5 && <COAttainmentEngine hideFooter />}
           {currentStep === 6 && (
             <div>
-              <div style={{ background: 'var(--surface-header)', borderBottom: '1px solid var(--border-subtle)', padding: '16px 24px' }}>
-                <h3 style={{ margin: 0, fontSize: '17px', color: 'var(--text-primary)', fontWeight: '800' }}>
+              <div className="cc-step-header">
+                <h3 className="cc-step-header-title">
                   Course ATR
                 </h3>
               </div>
-              <div style={{ padding: '20px' }}>
+              <div className="cc-step-body">
                 <CourseATR saveRef={stepSaveRef} hideFooter hideHeader />
               </div>
             </div>
@@ -355,25 +311,14 @@ export default function CourseCoordinatorWorkflow() {
       </div>
 
       {/* ── FOOTER NAV ────────────────────────────────────────────────────────── */}
-      <div style={{
-        ...surface,
-        padding: '14px 20px',
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        marginTop: '20px',
-      }}>
+      <div className="cc-surface-card cc-footer-nav">
         {/* Extreme Left: Previous */}
-        <div style={{ minWidth: '160px', display: 'flex', justifyContent: 'flex-start' }}>
+        <div className="cc-footer-left">
           {currentStep > 1 && (
             <button
-              className="btn btn-primary"
+              className="btn btn-primary cc-btn-prev"
               type="button"
               onClick={() => goToStep(currentStep - 1)}
-              style={{
-                height: '40px', padding: '0 18px', fontSize: '13px', fontWeight: '600',
-                background: '#f8fafc', color: ink, border: '1px solid #e2e8f0',
-                borderRadius: '8px', cursor: 'pointer',
-                display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'inherit',
-              }}
             >
               <ArrowLeft size={14} /> Previous Step
             </button>
@@ -381,53 +326,39 @@ export default function CourseCoordinatorWorkflow() {
         </div>
 
         {/* Middle: Step dots & steps remaining */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ display: 'flex', gap: '4px' }}>
+        <div className="cc-footer-center">
+          <div className="cc-step-dots-track">
             {STEPS.map((s) => (
               <div
                 key={s.number}
                 onClick={() => goToStep(s.number)}
+                className="cc-step-dot"
                 style={{
                   width: currentStep === s.number ? '20px' : '6px',
-                  height: '6px', borderRadius: '3px',
                   background: stepDone[s.number - 1] ? '#16a34a' : currentStep === s.number ? accent : '#e2e8f0',
-                  transition: 'all .2s', cursor: 'pointer',
                 }}
               />
             ))}
           </div>
 
           {completedCount === STEPS.length ? (
-            <span style={{
-              fontSize: '11px', fontWeight: '700', background: '#f0fdf4',
-              color: '#16a34a', border: '1px solid #bbf7d0',
-              borderRadius: '6px', padding: '3px 10px',
-              display: 'inline-flex', alignItems: 'center', gap: '5px',
-            }}>
+            <span className="cc-steps-complete-pill">
               <Check size={11} /> All complete
             </span>
           ) : (
-            <span style={{
-              fontSize: '11.5px', fontWeight: '600', color: muted,
-              background: '#f8fafc', border: '1px solid #e2e8f0',
-              borderRadius: '6px', padding: '3px 10px',
-            }}>
+            <span className="cc-steps-remaining-pill">
               {STEPS.length - completedCount} step{STEPS.length - completedCount !== 1 ? 's' : ''} remaining
             </span>
           )}
         </div>
 
         {/* Extreme Right: Save & Next / Finish */}
-        <div style={{ minWidth: '160px', display: 'flex', justifyContent: 'flex-end' }}>
+        <div className="cc-footer-right">
           {currentStep < STEPS.length ? (
             <button
               type="button"
               onClick={handleSaveAndNext}
-              style={{
-                height: '40px', padding: '0 22px', fontSize: '13.5px', fontWeight: '800',
-                background: 'var(--surface-card)', color: accent, border: `1px solid ${accent}`, borderRadius: '8px', cursor: 'pointer',
-                display: 'inline-flex', alignItems: 'center', gap: '7px', fontFamily: 'inherit',
-              }}
+              className="cc-btn-next"
             >
               Save &amp; Next <ArrowRight size={14} />
             </button>
@@ -435,13 +366,7 @@ export default function CourseCoordinatorWorkflow() {
             <button
               type="button"
               onClick={handleFinish}
-              style={{
-                height: '40px', padding: '0 22px', fontSize: '13.5px', fontWeight: '800',
-                background: 'linear-gradient(135deg, #059669 0%, #10b981 100%)',
-                color: '#fff', border: 'none', borderRadius: '8px', cursor: 'pointer',
-                display: 'inline-flex', alignItems: 'center', gap: '7px', fontFamily: 'inherit',
-                boxShadow: '0 4px 14px rgba(16,185,129,0.3)',
-              }}
+              className="cc-btn-finish"
             >
               <CheckCircle2 size={15} /> Finish Attainment
             </button>

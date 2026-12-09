@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
@@ -8,6 +8,7 @@ import { X } from 'lucide-react';
  */
 export default function Modal({
   open = false,
+  isOpen, // alias for open
   onClose,
   title,
   subtitle,
@@ -16,128 +17,93 @@ export default function Modal({
   maxWidth = 560,
   className = '',
   style = {},
+  closeOnBackdropClick = true,
+  closeOnEscape = true,
 }) {
+  const isVisible = isOpen !== undefined ? isOpen : open;
+  const titleId = useId();
+
   useEffect(() => {
-    if (!open) return undefined;
+    if (!isVisible || !closeOnEscape) return undefined;
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && onClose) onClose();
+      if (e.key === 'Escape' && onClose) {
+        onClose();
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, onClose]);
+  }, [isVisible, closeOnEscape, onClose]);
 
-  if (!open) return null;
+  // Lock body scroll while modal is active
+  useEffect(() => {
+    if (!isVisible || typeof document === 'undefined') return undefined;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [isVisible]);
+
+  if (!isVisible || typeof document === 'undefined') return null;
 
   return createPortal(
     <div
       role="dialog"
       aria-modal="true"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 250,
-        display: 'grid',
-        placeItems: 'center',
-        padding: '20px',
-        backgroundColor: 'var(--modal-backdrop)',
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
-        boxSizing: 'border-box',
-        overflowY: 'auto',
-      }}
+      aria-labelledby={title ? titleId : undefined}
+      className="glass-modal-backdrop"
       onClick={(e) => {
-        if (e.target === e.currentTarget && onClose) onClose();
+        if (closeOnBackdropClick && e.target === e.currentTarget && onClose) {
+          onClose();
+        }
       }}
     >
       <div
-        className={`glass-modal ${className}`.trim()}
+        className={`glass-modal glass-modal-dialog ${className}`.trim()}
         style={{
-          width: '100%',
-          maxWidth,
-          boxSizing: 'border-box',
-          padding: 24,
-          position: 'relative',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 18,
+          maxWidth: typeof maxWidth === 'number' ? `${maxWidth}px` : maxWidth,
           ...style,
         }}
       >
         {/* Header */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-            gap: 14,
-          }}
-        >
-          <div>
-            {title && (
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: 18,
-                  fontWeight: 800,
-                  color: 'var(--text-primary)',
-                  letterSpacing: '-0.01em',
-                }}
+        {(title || subtitle || onClose) && (
+          <div className="glass-modal-header">
+            <div>
+              {title && (
+                <h2
+                  id={titleId}
+                  className="glass-modal-title"
+                >
+                  {title}
+                </h2>
+              )}
+              {subtitle && (
+                <p className="glass-modal-subtitle">
+                  {subtitle}
+                </p>
+              )}
+            </div>
+            {onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close dialog"
+                className="glass-modal-close-btn"
               >
-                {title}
-              </h2>
-            )}
-            {subtitle && (
-              <p
-                style={{
-                  margin: '3px 0 0',
-                  fontSize: 12.5,
-                  color: 'var(--text-muted)',
-                }}
-              >
-                {subtitle}
-              </p>
+                <X size={16} />
+              </button>
             )}
           </div>
-          {onClose && (
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close dialog"
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: 8,
-                border: '1px solid var(--border-subtle)',
-                background: 'var(--surface-primary)',
-                color: 'var(--text-muted)',
-                display: 'grid',
-                placeItems: 'center',
-                cursor: 'pointer',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              <X size={16} />
-            </button>
-          )}
-        </div>
+        )}
 
         {/* Content Body */}
-        <div style={{ color: 'var(--text-primary)', fontSize: 13.5 }}>
+        <div className="glass-modal-body">
           {children}
         </div>
 
         {/* Footer */}
         {footer && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'flex-end',
-              gap: 10,
-              paddingTop: 12,
-              borderTop: '1px solid var(--border-subtle)',
-            }}
-          >
+          <div className="glass-modal-footer">
             {footer}
           </div>
         )}

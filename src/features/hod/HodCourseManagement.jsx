@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Users, UserCheck, CheckCircle2, Search, Plus, Edit2, Trash2, Save, X, GraduationCap } from 'lucide-react';
 import { useAcademic } from '../../context/AcademicContext';
 import DeleteConfirmModal from '../../components/common/DeleteConfirmModal';
+import './hod.css';
 
 const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 
@@ -190,28 +191,12 @@ export default function HodCourseManagement() {
     }
   };
 
-  // Shared Style Tokens
-  const surface = {
-    background: 'var(--surface-card)',
-    border: '1px solid var(--border-glass)',
-    borderRadius: 'var(--radius-xl)',
-    backdropFilter: 'var(--glass-blur)',
-    WebkitBackdropFilter: 'var(--glass-webkit-blur)',
-    boxShadow: 'var(--shadow-card)',
-  };
+  const accent = 'var(--brand-primary)';
   const ink = 'var(--text-primary)';
   const muted = 'var(--text-muted)';
-  const accent = 'var(--brand-primary)';
-  const inputStyle = {
-    height: '38px', fontSize: '13px', fontWeight: '500',
-    border: '1px solid var(--border-glass)', borderRadius: '8px',
-    padding: '0 12px', background: 'var(--surface-input)', color: ink,
-    width: '100%', outline: 'none', fontFamily: 'inherit',
-  };
-  const labelStyle = { display: 'block', fontSize: '11.5px', fontWeight: '600', color: muted, marginBottom: '4px' };
 
   return (
-    <div className="animated-page" style={{ paddingBottom: '48px' }}>
+    <div className="animated-page hod-page-container">
 
       {/* ── HEADER BANNER ────────────────────────────────────────────────────── */}
       <div className="banner-dark-gradient" style={{ marginBottom: '20px' }}>
@@ -219,19 +204,14 @@ export default function HodCourseManagement() {
           {/* Left: title block */}
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-              <span style={{
-                background: '#eef2ff', color: accent,
-                fontWeight: '800', fontSize: '10px', borderRadius: '5px',
-                padding: '2px 9px', letterSpacing: '0.07em', textTransform: 'uppercase',
-                border: '1px solid #c7d2fe',
-              }}>
+              <span className="hod-course-badge">
                 HOD Portal · Programme Coordinators
               </span>
             </div>
-            <h2 style={{ margin: '0 0 4px', fontSize: '20px', color: '#0f172a', fontWeight: '800', letterSpacing: '-0.01em' }}>
+            <h2 className="hod-course-title">
               Programme &amp; Course Allocation
             </h2>
-            <p style={{ margin: 0, fontSize: '12.5px', color: '#64748b' }}>
+            <p className="hod-course-desc">
               Assign Programme Coordinator and manage courses for{' '}
               <strong style={{ color: accent }}>{selectedProgramme?.name ?? '—'}</strong>{' '}
               <span style={{ opacity: 0.8 }}>({durationYears} Years → {totalSemesters} Semesters)</span>
@@ -239,7 +219,7 @@ export default function HodCourseManagement() {
           </div>
 
           {/* Right: Programme Selector */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: '280px', maxWidth: '420px', flex: '1 1 280px' }}>
+          <div className="hod-programme-select-box">
             <label style={{ display: 'block', fontSize: '10px', fontWeight: '800', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
               Programme
             </label>
@@ -248,15 +228,7 @@ export default function HodCourseManagement() {
               <select
                 value={programmeId}
                 onChange={(e) => setProgrammeId(e.target.value)}
-                style={{
-                  width: '100%', height: '40px', fontSize: '13px',
-                  fontWeight: '700', color: '#1e293b',
-                  background: 'var(--surface-input)', border: '1.5px solid var(--border-glass)',
-                  borderRadius: '9px', padding: '0 34px 0 32px',
-                  outline: 'none', appearance: 'none', cursor: 'pointer',
-                  fontFamily: 'inherit',
-                  boxShadow: '0 2px 10px rgba(0,0,0,0.15)',
-                }}
+                className="hod-programme-select-control"
               >
                 {masterProgrammes.map((p) => (
                   <option key={p.id} value={p.id}>{p.code} — {p.name} ({p.durationYears || 4} Yrs / {(p.durationYears || 4) * 2} Sems)</option>
@@ -268,19 +240,19 @@ export default function HodCourseManagement() {
       </div>
 
       {/* ── PROGRAMME COORDINATOR ALLOCATION CONTROL (BY HOD) ───────────────── */}
-      <div style={{ ...surface, padding: '16px 20px', marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
+      <div className="hod-alloc-card">
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           {/* Icon tile */}
-          <div style={{ width: '42px', height: '42px', borderRadius: '11px', background: '#eef2ff', color: accent, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+          <div className="hod-alloc-icon-tile">
             <UserCheck size={20} />
           </div>
           <div>
-            <div style={{ fontSize: '10.5px', fontWeight: '800', color: muted, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '2px' }}>
+            <div className="hod-alloc-label">
               Programme Coordinator — Assigned by HOD
             </div>
-            <div style={{ fontSize: '14.5px', fontWeight: '800', color: ink }}>
+            <div className="hod-alloc-title">
               {selectedProgramme?.name ?? '—'}
-              <span style={{ marginLeft: '8px', fontSize: '12px', fontWeight: '600', color: accent, background: '#eef2ff', padding: '1px 8px', borderRadius: '5px', border: '1px solid #c7d2fe' }}>
+              <span className="hod-alloc-pill">
                 {selectedProgramme?.code ?? '—'}
               </span>
             </div>
@@ -290,31 +262,18 @@ export default function HodCourseManagement() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
           {/* Avatar initial of currently assigned coordinator */}
           {selectedProgramme?.coordinator && (
-            <div style={{ width: '34px', height: '34px', borderRadius: '50%', background: accent, color: '#ffffff', display: 'grid', placeItems: 'center', fontSize: '13px', fontWeight: '800', flexShrink: 0, boxShadow: '0 2px 8px rgba(79,70,229,0.3)' }}>
+            <div className="hod-alloc-avatar">
               {(selectedProgramme.coordinator || '').charAt(0).toUpperCase()}
             </div>
           )}
           <div>
-            <label style={{ display: 'block', fontSize: '10.5px', fontWeight: '700', color: muted, marginBottom: '4px' }}>
+            <label className="hod-form-label">
               Assigned Programme Coordinator
             </label>
             <select
               value={selectedProgramme?.coordinator || ''}
               onChange={(e) => handleProgrammeCoordinatorChange(e.target.value)}
-              style={{
-                height: '36px',
-                padding: '0 12px',
-                fontSize: '13px',
-                fontWeight: '700',
-                color: accent,
-                background: 'var(--surface-input)',
-                border: '1.5px solid var(--border-accent)',
-                borderRadius: '8px',
-                outline: 'none',
-                cursor: 'pointer',
-                fontFamily: 'inherit',
-                minWidth: '220px',
-              }}
+              className="hod-alloc-select"
             >
               <option value="">Unassigned</option>
               {programmeCoordinators.map((fac) => {
@@ -334,50 +293,53 @@ export default function HodCourseManagement() {
       {/* ── INLINE ADD COURSE FORM ────────────────────────────────────────────── */}
       <form
         onSubmit={handleAddCourse}
-        style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px 16px', marginBottom: '20px' }}
+        className="hod-add-course-card"
       >
-        <div style={{ fontSize: '12px', fontWeight: '700', color: ink, marginBottom: '10px' }}>
+        <div className="hod-add-course-title">
           Add Course for {selectedProgramme?.code ?? '—'} (Semesters: {totalSemesters} Total)
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr 130px 220px auto', gap: '10px', alignItems: 'flex-end' }}>
+        <div className="hod-add-course-grid">
           <div>
-            <label style={labelStyle}>Code *</label>
+            <label className="hod-form-label">Code *</label>
             <input
               type="text"
               required
               placeholder="CS305"
               value={newCode}
               onChange={(e) => setNewCode(e.target.value)}
-              style={{ ...inputStyle, fontWeight: '700', color: accent }}
+              className="hod-form-input"
+              style={{ fontWeight: '700', color: accent }}
             />
           </div>
           <div>
-            <label style={labelStyle}>Course Name *</label>
+            <label className="hod-form-label">Course Name *</label>
             <input
               type="text"
               required
               placeholder="e.g. Compiler Design"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              style={inputStyle}
+              className="hod-form-input"
             />
           </div>
           <div>
-            <label style={labelStyle}>Semester ({totalSemesters} Sems) *</label>
+            <label className="hod-form-label">Semester ({totalSemesters} Sems) *</label>
             <select
               value={newSem}
               onChange={(e) => setNewSem(e.target.value)}
-              style={{ ...inputStyle, cursor: 'pointer', fontWeight: '700', color: accent }}
+              className="hod-form-input"
+              style={{ cursor: 'pointer', fontWeight: '700', color: accent }}
             >
               {programmeSemesters.map((s, index) => <option key={s} value={index + 1}>{s}</option>)}
             </select>
           </div>
           <div>
-            <label style={labelStyle}>Course Coordinator *</label>
+            <label className="hod-form-label">Course Coordinator *</label>
             <select
               value={newCoordinator}
               onChange={(e) => setNewCoordinator(e.target.value)}
-              style={{ ...inputStyle, cursor: 'pointer', color: accent, fontWeight: '600' }}
+              className="hod-form-input"
+              style={{ cursor: 'pointer', color: accent, fontWeight: '600' }}
             >
               <option value="">Unassigned</option>
               {activeFaculties.map((faculty) => <option key={faculty.id} value={faculty.id}>{faculty.name || faculty.username || faculty.email}</option>)}
@@ -385,7 +347,7 @@ export default function HodCourseManagement() {
           </div>
           <button
             type="submit"
-            style={{ height: '40px', padding: '0 18px', fontSize: '12.5px', fontWeight: '700', background: accent, color: '#fff', border: 'none', borderRadius: '8px', cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'inherit' }}
+            className="hod-add-course-btn"
           >
             <Plus size={14} /> Add
           </button>
@@ -393,7 +355,7 @@ export default function HodCourseManagement() {
       </form>
 
       {/* ── SEARCH + COUNT BAR ───────────────────────────────────────────────── */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', gap: '12px', flexWrap: 'wrap' }}>
+      <div className="hod-search-bar-row">
         <div style={{ position: 'relative', width: '280px' }}>
           <Search size={14} style={{ position: 'absolute', left: '11px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', pointerEvents: 'none' }} />
           <input
@@ -401,7 +363,8 @@ export default function HodCourseManagement() {
             placeholder="Search code, name, faculty..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            style={{ ...inputStyle, paddingLeft: '34px', fontSize: '12.5px' }}
+            className="hod-form-input"
+            style={{ paddingLeft: '34px', fontSize: '12.5px' }}
           />
         </div>
         <span style={{ fontSize: '12px', fontWeight: '600', color: muted }}>
@@ -410,7 +373,7 @@ export default function HodCourseManagement() {
       </div>
 
       {/* ── COURSES TABLE ─────────────────────────────────────────────────────── */}
-      <div style={{ ...surface, overflow: 'hidden', padding: 0, boxShadow: '0 1px 4px rgba(15,23,42,0.06)' }}>
+      <div className="hod-course-table-card">
         <table className="audit-data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr>
@@ -451,7 +414,8 @@ export default function HodCourseManagement() {
                         type="text"
                         value={editCode}
                         onChange={(e) => setEditCode(e.target.value)}
-                        style={{ ...inputStyle, height: '34px', fontWeight: '700', color: accent, fontSize: '12px' }}
+                        className="hod-form-input"
+                        style={{ height: '34px', fontWeight: '700', color: accent, fontSize: '12px' }}
                       />
                     ) : (
                       <span style={{ fontWeight: '700', color: accent }}>{c.code}</span>
@@ -465,7 +429,8 @@ export default function HodCourseManagement() {
                         type="text"
                         value={editName}
                         onChange={(e) => setEditName(e.target.value)}
-                        style={{ ...inputStyle, height: '34px', fontSize: '12px' }}
+                        className="hod-form-input"
+                        style={{ height: '34px', fontSize: '12px' }}
                       />
                     ) : (
                       <span style={{ fontWeight: '600', color: ink }}>{c.name}</span>
@@ -478,7 +443,8 @@ export default function HodCourseManagement() {
                       <select
                         value={editSem}
                         onChange={(e) => setEditSem(e.target.value)}
-                        style={{ ...inputStyle, height: '34px', fontSize: '12px', cursor: 'pointer', fontWeight: '700', color: accent }}
+                        className="hod-form-input"
+                        style={{ height: '34px', fontSize: '12px', cursor: 'pointer', fontWeight: '700', color: accent }}
                       >
                         {programmeSemesters.map((s, index) => <option key={s} value={index + 1}>{s}</option>)}
                       </select>
@@ -495,7 +461,8 @@ export default function HodCourseManagement() {
                       <select
                         value={editCoordinator}
                         onChange={(e) => setEditCoordinator(e.target.value)}
-                        style={{ ...inputStyle, height: '34px', fontSize: '12px', cursor: 'pointer', color: accent, fontWeight: '600' }}
+                        className="hod-form-input"
+                        style={{ height: '34px', fontSize: '12px', cursor: 'pointer', color: accent, fontWeight: '600' }}
                       >
                         <option value="">Unassigned</option>
                         {activeFaculties.map((faculty) => <option key={faculty.id} value={faculty.id}>{faculty.name || faculty.username || faculty.email}</option>)}
@@ -504,7 +471,8 @@ export default function HodCourseManagement() {
                       <select
                         value={offering?.courseCoordinatorId != null ? String(offering.courseCoordinatorId) : ''}
                         onChange={(e) => handleCourseCoordinatorChange(c.id, e.target.value)}
-                        style={{ ...inputStyle, height: '34px', fontSize: '12px', cursor: 'pointer', color: accent, fontWeight: '600' }}
+                        className="hod-form-input"
+                        style={{ height: '34px', fontSize: '12px', cursor: 'pointer', color: accent, fontWeight: '600' }}
                       >
                         <option value="">Unassigned</option>
                         {activeFaculties.map((faculty) => <option key={faculty.id} value={faculty.id}>{faculty.name || faculty.username || faculty.email}</option>)}
@@ -514,7 +482,7 @@ export default function HodCourseManagement() {
 
                   {/* Status */}
                   <td style={{ textAlign: 'center' }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: '600', color: '#16a34a', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '5px', padding: '2px 8px' }}>
+                    <span className="hod-status-allocated">
                       <CheckCircle2 size={11} /> Allocated
                     </span>
                   </td>
@@ -525,14 +493,14 @@ export default function HodCourseManagement() {
                       <div style={{ display: 'flex', gap: '4px', justifyContent: 'center' }}>
                         <button
                           onClick={() => handleSaveEdit(c.id)}
-                          style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid #bbf7d0', background: '#f0fdf4', color: '#16a34a', cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+                          className="hod-btn-icon-save"
                           title="Save"
                         >
                           <Save size={12} />
                         </button>
                         <button
                           onClick={() => setEditingCourseId(null)}
-                          style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid #e2e8f0', background: '#f8fafc', color: muted, cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+                          className="hod-btn-icon-cancel"
                           title="Cancel"
                         >
                           <X size={12} />
@@ -542,14 +510,14 @@ export default function HodCourseManagement() {
                       <div style={{ display: 'flex', gap: '4px', justifyContent: 'center' }}>
                         <button
                           onClick={() => handleStartEdit(c)}
-                          style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid var(--border-glass)', background: 'var(--surface-input)', color: accent, cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+                          className="hod-btn-icon-edit"
                           title="Edit course"
                         >
                           <Edit2 size={12} />
                         </button>
                         <button
                           onClick={() => handleOpenDelete(c)}
-                          style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+                          className="hod-btn-icon-delete"
                           title="Delete course"
                         >
                           <Trash2 size={12} />

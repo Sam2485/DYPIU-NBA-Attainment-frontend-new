@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Plus, UserCheck, Search, Check, X, AlertCircle, Trash2 } from 'lucide-react';
 import { useAcademic } from '../../context/AcademicContext';
 import DeleteConfirmModal from '../../components/common/DeleteConfirmModal';
+import './director.css';
 
 export default function DirectorDepartmentManagement() {
   const {
@@ -27,20 +28,6 @@ export default function DirectorDepartmentManagement() {
   const [deptCode, setDeptCode] = useState('');
   const [selectedHod, setSelectedHod] = useState('');
   const [hodEmail, setHodEmail] = useState('');
-
-  const surface = {
-    background: 'var(--surface-card)',
-    border: '1px solid var(--border-glass)',
-    borderRadius: 'var(--radius-xl)',
-    backdropFilter: 'var(--glass-blur)',
-    WebkitBackdropFilter: 'var(--glass-webkit-blur)',
-    boxShadow: 'var(--shadow-card)',
-  };
-  const ink = 'var(--text-primary)';
-  const muted = 'var(--text-muted)';
-  const accent = 'var(--brand-primary)';
-  const inputStyle = { height: '40px', fontSize: '13px', border: '1px solid var(--border-glass)', borderRadius: '8px', padding: '0 12px', background: 'var(--surface-input)', color: ink, width: '100%', outline: 'none', fontFamily: 'inherit' };
-  const labelStyle = { display: 'block', fontSize: '11.5px', fontWeight: '600', color: muted, marginBottom: '5px' };
 
   useEffect(() => {
     const loadDirectorDepartmentData = async () => {
@@ -120,42 +107,43 @@ export default function DirectorDepartmentManagement() {
   );
 
   return (
-    <div className="animated-page" style={{ paddingBottom: '48px' }}>
+    <div className="animated-page director-page-container">
 
       {/* ── HEADER ──────────────────────────────────────────────────────────── */}
-      <div style={{ ...surface, padding: '20px 24px', marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+      <div className="director-surface-card director-mgmt-header">
         <div>
-          <div style={{ fontSize: '10.5px', fontWeight: '700', color: muted, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '4px' }}>Director Portal</div>
-          <h2 style={{ margin: 0, fontSize: '20px', color: ink, fontWeight: '800', letterSpacing: '-0.01em' }}>Departments & HOD Allocation</h2>
-          <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: muted }}>Create departments and assign Heads of Department.</p>
+          <div className="director-eyebrow">Director Portal</div>
+          <h2 className="director-dashboard-title">Departments & HOD Allocation</h2>
+          <p className="director-dashboard-subtitle">Create departments and assign Heads of Department.</p>
         </div>
         <button
           onClick={handleOpenAdd}
-          style={{ height: '40px', padding: '0 18px', fontSize: '13px', fontWeight: '700', background: accent, color: '#fff', border: 'none', borderRadius: '8px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '7px' }}
+          className="director-btn-primary"
         >
           <Plus size={15} /> Add Department
         </button>
       </div>
 
       {/* ── SEARCH BAR ──────────────────────────────────────────────────────── */}
-      <div style={{ ...surface, padding: '14px 18px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
-        <div style={{ position: 'relative', width: '300px', maxWidth: '100%' }}>
-          <Search size={15} style={{ position: 'absolute', left: '11px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
+      <div className="director-surface-card director-search-bar">
+        <div className="director-search-input-wrap">
+          <Search size={15} className="director-search-icon" />
           <input
             type="text"
             placeholder="Search by name, code or HOD…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            style={{ ...inputStyle, paddingLeft: '34px' }}
+            className="director-form-input"
+            style={{ paddingLeft: '34px' }}
           />
         </div>
-        <span style={{ fontSize: '12px', color: muted }}>
+        <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
           {filteredDepts.length} of {departments.length} departments
         </span>
       </div>
 
       {/* ── TABLE ───────────────────────────────────────────────────────────── */}
-      <div style={{ ...surface, overflow: 'hidden', padding: 0 }}>
+      <div className="director-surface-card director-table-container">
         <table className="audit-data-table">
           <thead>
             <tr>
@@ -180,17 +168,17 @@ export default function DirectorDepartmentManagement() {
                 const initials = (dept.hod || '').split(' ').map((n) => n[0]).join('').slice(0, 2);
                 return (
                   <tr key={dept.id}>
-                    <td style={{ fontWeight: '700', color: accent }}>{dept.code}</td>
-                    <td style={{ fontWeight: '600', color: ink }}>{dept.name}</td>
+                    <td style={{ fontWeight: '700', color: 'var(--brand-primary)' }}>{dept.code}</td>
+                    <td style={{ fontWeight: '600', color: 'var(--text-primary)' }}>{dept.name}</td>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ width: '26px', height: '26px', borderRadius: '50%', background: '#eef2ff', color: accent, display: 'grid', placeItems: 'center', fontSize: '10px', fontWeight: '800', flexShrink: 0 }}>
+                        <div style={{ width: '26px', height: '26px', borderRadius: '50%', background: '#eef2ff', color: 'var(--brand-primary)', display: 'grid', placeItems: 'center', fontSize: '10px', fontWeight: '800', flexShrink: 0 }}>
                           {initials}
                         </div>
-                        <span style={{ fontSize: '12.5px', fontWeight: '600', color: isAssigned ? ink : '#dc2626' }}>{dept.hod}</span>
+                        <span style={{ fontSize: '12.5px', fontWeight: '600', color: isAssigned ? 'var(--text-primary)' : '#dc2626' }}>{dept.hod}</span>
                       </div>
                     </td>
-                    <td style={{ fontSize: '12px', color: muted }}>
+                    <td style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                       {dept.hodEmail || '—'}
                     </td>
                     <td style={{ textAlign: 'center' }}>
@@ -208,7 +196,7 @@ export default function DirectorDepartmentManagement() {
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
                         <button
                           onClick={() => handleOpenEdit(dept)}
-                          style={{ height: '32px', padding: '0 10px', fontSize: '12px', fontWeight: '600', background: '#f8fafc', color: ink, border: '1px solid #cbd5e1', borderRadius: '7px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                          style={{ height: '32px', padding: '0 10px', fontSize: '12px', fontWeight: '600', background: '#f8fafc', color: 'var(--text-primary)', border: '1px solid #cbd5e1', borderRadius: '7px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                         >
                           <UserCheck size={13} /> Edit
                         </button>
@@ -231,48 +219,48 @@ export default function DirectorDepartmentManagement() {
 
       {/* ── EDIT / ADD MODAL ─────────────────────────────────────────────────── */}
       {showModal && createPortal(
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, width: '100vw', height: '100vh', background: 'rgba(15,23,42,0.65)', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 99999, padding: '20px', boxSizing: 'border-box' }}>
-          <div style={{ background: 'var(--surface-card)', borderRadius: '16px', width: '480px', maxWidth: '100%', maxHeight: '90vh', overflowY: 'auto', boxShadow: 'var(--shadow-xl)', overflow: 'hidden', boxSizing: 'border-box', border: '1px solid var(--border-glass)', backdropFilter: 'var(--glass-blur)', WebkitBackdropFilter: 'var(--glass-webkit-blur)' }}>
+        <div className="director-modal-backdrop">
+          <div className="director-modal-card">
 
             {/* Modal header */}
-            <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', background: 'var(--surface-header)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div className="director-modal-header">
               <div>
-                <div style={{ fontSize: '15px', fontWeight: '700', color: ink }}>
+                <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)' }}>
                   {editingDept ? `Edit Department` : 'Add Department'}
                 </div>
-                {editingDept && <div style={{ fontSize: '11.5px', color: muted, marginTop: '1px' }}>{editingDept.code} · {editingDept.name}</div>}
+                {editingDept && <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '1px' }}>{editingDept.code} · {editingDept.name}</div>}
               </div>
-              <button onClick={() => setShowModal(false)} style={{ width: '28px', height: '28px', borderRadius: '7px', border: '1px solid var(--border-glass)', background: 'var(--surface-card)', cursor: 'pointer', display: 'grid', placeItems: 'center', color: muted }}>
+              <button onClick={() => setShowModal(false)} className="director-modal-close-btn">
                 <X size={14} />
               </button>
             </div>
 
             {/* Modal form */}
-            <form onSubmit={handleSave} style={{ padding: '20px', display: 'grid', gap: '14px' }}>
+            <form onSubmit={handleSave} className="director-modal-form">
               <div>
-                <label style={labelStyle}>Department Name *</label>
-                <input type="text" required placeholder="e.g. Dept of Computer Science" value={deptName} onChange={(e) => setDeptName(e.target.value)} style={inputStyle} />
+                <label className="director-form-label">Department Name *</label>
+                <input type="text" required placeholder="e.g. Dept of Computer Science" value={deptName} onChange={(e) => setDeptName(e.target.value)} className="director-form-input" />
               </div>
               <div>
-                <label style={labelStyle}>Department Code *</label>
-                <input type="text" required placeholder="e.g. CSE" value={deptCode} onChange={(e) => setDeptCode(e.target.value)} style={{ ...inputStyle, fontWeight: '700', color: accent }} />
+                <label className="director-form-label">Department Code *</label>
+                <input type="text" required placeholder="e.g. CSE" value={deptCode} onChange={(e) => setDeptCode(e.target.value)} className="director-form-input" style={{ fontWeight: '700', color: 'var(--brand-primary)' }} />
               </div>
               <div>
-                <label style={labelStyle}>Assign HOD *</label>
-                <select value={selectedHod} onChange={(e) => { const hod = hods.find((item) => item.name === e.target.value); setSelectedHod(e.target.value); setHodEmail(hod?.email || ''); }} style={{ ...inputStyle, cursor: 'pointer' }}>
+                <label className="director-form-label">Assign HOD *</label>
+                <select value={selectedHod} onChange={(e) => { const hod = hods.find((item) => item.name === e.target.value); setSelectedHod(e.target.value); setHodEmail(hod?.email || ''); }} className="director-form-input" style={{ cursor: 'pointer' }}>
                   <option value="">Select HOD</option>
                   {hods.map((hod) => <option key={hod.id} value={hod.name}>{hod.name}</option>)}
                 </select>
               </div>
               <div>
-                <label style={labelStyle}>HOD Email</label>
-                <input type="email" placeholder="hod@dypiu.ac.in" value={hodEmail} onChange={(e) => setHodEmail(e.target.value)} style={inputStyle} />
+                <label className="director-form-label">HOD Email</label>
+                <input type="email" placeholder="hod@dypiu.ac.in" value={hodEmail} onChange={(e) => setHodEmail(e.target.value)} className="director-form-input" />
               </div>
-              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', paddingTop: '4px' }}>
-                <button type="button" onClick={() => setShowModal(false)} style={{ height: '38px', padding: '0 16px', fontSize: '13px', fontWeight: '600', background: '#f8fafc', color: ink, border: '1px solid #e2e8f0', borderRadius: '8px', cursor: 'pointer' }}>
+              <div className="director-modal-footer">
+                <button type="button" onClick={() => setShowModal(false)} className="director-modal-btn-cancel">
                   Cancel
                 </button>
-                <button type="submit" style={{ height: '38px', padding: '0 20px', fontSize: '13px', fontWeight: '700', background: accent, color: '#fff', border: 'none', borderRadius: '8px', cursor: 'pointer' }}>
+                <button type="submit" className="director-modal-btn-submit">
                   {editingDept ? 'Save Changes' : 'Add Department'}
                 </button>
               </div>

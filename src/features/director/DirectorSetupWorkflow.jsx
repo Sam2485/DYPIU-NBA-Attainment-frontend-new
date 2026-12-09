@@ -4,6 +4,7 @@ import { Building2, Users, GraduationCap, CheckCircle2, ArrowRight, ArrowLeft, S
 import { useAcademic } from '../../context/AcademicContext';
 import DeleteConfirmModal from '../../components/common/DeleteConfirmModal';
 import ErrorBoundary from '../../components/common/ErrorBoundary';
+import './director.css';
 
 const STEPS = [
   { number: 1, title: 'School Info',     desc: 'Metadata & Director allocation',      path: '/director/school-structure',     icon: Building2,     color: '#4f46e5', bg: '#eef2ff' },
@@ -374,11 +375,10 @@ export default function DirectorSetupWorkflow() {
   const labelStyle = { display: 'block', fontSize: '11.5px', fontWeight: '600', color: muted, marginBottom: '5px', letterSpacing: '0.02em' };
 
   return (
-    <div className="animated-page" style={{ paddingBottom: '60px' }}>
+    <div className="animated-page director-page-container" style={{ paddingBottom: '60px' }}>
 
       {/* ── HEADER ────────────────────────────────────────────────────────────── */}
-      <div style={{
-        ...surface,
+      <div className="director-surface-card" style={{
         padding: '20px 24px',
         marginBottom: '0',
         display: 'flex',
@@ -390,17 +390,15 @@ export default function DirectorSetupWorkflow() {
         borderBottom: '1px solid #f1f5f9',
       }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <h2 style={{ margin: 0, fontSize: '20px', color: ink, fontWeight: '800', letterSpacing: '-0.01em' }}>
+          <h2 className="director-dashboard-title">
             {currentStepMeta.title}
           </h2>
         </div>
         <button
           onClick={() => navigate('/director/dashboard')}
+          className="director-modal-btn-cancel"
           style={{
-            height: '38px', padding: '0 14px', fontSize: '12.5px', fontWeight: '600',
-            background: '#f8fafc', color: ink, border: '1px solid #e2e8f0',
-            borderRadius: '8px', cursor: 'pointer',
-            display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'inherit',
+            display: 'inline-flex', alignItems: 'center', gap: '6px',
             flexShrink: 0, marginLeft: 'auto',
           }}
         >
@@ -409,7 +407,7 @@ export default function DirectorSetupWorkflow() {
       </div>
 
       {/* ── STEP STEPPER (icon circles) ───────────────────────────────────────── */}
-      <div style={{ ...surface, padding: '16px 20px', marginBottom: '20px' }}>
+      <div className="director-surface-card" style={{ padding: '16px 20px', marginBottom: '20px' }}>
         <div style={{ position: 'relative' }}>
           {/* connector line */}
           <div style={{
@@ -468,7 +466,7 @@ export default function DirectorSetupWorkflow() {
 
 
       {/* ── STEP CONTENT ──────────────────────────────────────────────────────── */}
-      <div style={{ ...surface, padding: '24px', marginBottom: '20px' }}>
+      <div className="director-surface-card" style={{ padding: '24px', marginBottom: '20px' }}>
         <ErrorBoundary
           fallbackTitle={`Step ${currentStep} Error (${currentStepMeta.title})`}
           fallbackMessage={`An error occurred while rendering ${currentStepMeta.title}. You can retry or navigate to another step.`}

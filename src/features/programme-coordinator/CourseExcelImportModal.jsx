@@ -14,6 +14,7 @@ import {
   Info
 } from 'lucide-react';
 import { useAcademic } from '../../context/academic';
+import { Button, Badge } from '../../components/ui';
 
 const ink = 'var(--text-primary)';
 const muted = 'var(--text-muted)';
@@ -212,34 +213,17 @@ export default function CourseExcelImportModal({
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={handleDownloadTemplate}
               disabled={isDownloadingTemplate}
-              style={{
-                height: '34px',
-                padding: '0 12px',
-                fontSize: '12px',
-                fontWeight: '600',
-                background: '#f8fafc',
-                color: '#334155',
-                border: '1px solid #cbd5e1',
-                borderRadius: '8px',
-                cursor: isDownloadingTemplate ? 'wait' : 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                fontFamily: 'inherit',
-              }}
+              loading={isDownloadingTemplate}
+              icon={!isDownloadingTemplate ? Download : undefined}
               title="Download Course Addition Excel template (Course Adittion.xlsx)"
             >
-              {isDownloadingTemplate ? (
-                <Loader2 size={13} className="animate-spin" />
-              ) : (
-                <Download size={13} color={accent} />
-              )}
               Download Template
-            </button>
+            </Button>
 
             <button
               type="button"
@@ -718,18 +702,12 @@ export default function CourseExcelImportModal({
                                   )}
                                 </td>
                                 <td style={{ textAlign: 'center' }}>
-                                  <span
-                                    style={{
-                                      fontSize: '10.5px',
-                                      fontWeight: '800',
-                                      padding: '2px 7px',
-                                      borderRadius: '4px',
-                                      background: isErr ? '#fee2e2' : isWarn ? '#fef3c7' : '#dcfce7',
-                                      color: isErr ? '#991b1b' : isWarn ? '#92400e' : '#166534',
-                                    }}
+                                  <Badge
+                                    variant={isErr ? 'danger' : isWarn ? 'warning' : 'success'}
+                                    style={{ fontSize: '10.5px' }}
                                   >
                                     {course.status}
-                                  </span>
+                                  </Badge>
                                 </td>
                               </tr>
                             );
@@ -761,29 +739,19 @@ export default function CourseExcelImportModal({
           </div>
 
           <div style={{ display: 'flex', gap: '10px' }}>
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={handleClose}
               disabled={isImporting}
-              style={{
-                height: '36px',
-                padding: '0 16px',
-                fontSize: '12.5px',
-                fontWeight: '600',
-                background: 'var(--surface-card)',
-                color: muted,
-                border: '1px solid var(--border-glass)',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                fontFamily: 'inherit',
-              }}
             >
               {importResult ? 'Close' : 'Cancel'}
-            </button>
+            </Button>
 
             {!importResult && (
-              <button
-                type="button"
+              <Button
+                variant="primary"
+                size="sm"
                 onClick={handleCommitImport}
                 disabled={
                   isImporting ||
@@ -791,43 +759,12 @@ export default function CourseExcelImportModal({
                   !(previewData.valid ?? previewData.canImport) ||
                   (previewData.validCount ?? previewData.validCoursesCount ?? 0) === 0
                 }
-                style={{
-                  height: '36px',
-                  padding: '0 20px',
-                  fontSize: '12.5px',
-                  fontWeight: '700',
-                  background:
-                    !previewData || !(previewData.valid ?? previewData.canImport) || (previewData.validCount ?? previewData.validCoursesCount ?? 0) === 0
-                      ? '#cbd5e1'
-                      : accent,
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: '8px',
-                  cursor:
-                    isImporting || !previewData || !(previewData.valid ?? previewData.canImport) || (previewData.validCount ?? previewData.validCoursesCount ?? 0) === 0
-                      ? 'not-allowed'
-                      : 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  fontFamily: 'inherit',
-                  boxShadow:
-                    (previewData?.valid ?? previewData?.canImport) && (previewData?.validCount ?? previewData?.validCoursesCount ?? 0) > 0
-                      ? '0 2px 6px rgba(79, 70, 229, 0.25)'
-                      : 'none',
-                }}
+                loading={isImporting}
+                icon={!isImporting ? Check : undefined}
               >
-                {isImporting ? (
-                  <>
-                    <Loader2 size={14} className="animate-spin" /> Importing Courses...
-                  </>
-                ) : (
-                  <>
-                    <Check size={14} /> Confirm &amp; Import{' '}
-                    {(previewData?.validCount ?? previewData?.validCoursesCount) ? `(${previewData.validCount ?? previewData.validCoursesCount})` : ''}
-                  </>
-                )}
-              </button>
+                Confirm &amp; Import{' '}
+                {(previewData?.validCount ?? previewData?.validCoursesCount) ? `(${previewData.validCount ?? previewData.validCoursesCount})` : ''}
+              </Button>
             )}
           </div>
         </div>

@@ -12,57 +12,44 @@ export default function GlassCard({
   className = '',
   style = {},
   padding = 20,
+  interactive = false,
+  onClick,
+  headerStyle = {},
   ...props
 }) {
+  const isInteractive = interactive || typeof onClick === 'function';
+
   return (
     <div
       className={`glass-card ${className}`.trim()}
+      onClick={onClick}
       style={{
         padding,
-        boxSizing: 'border-box',
+        cursor: isInteractive ? 'pointer' : undefined,
+        transition: isInteractive ? 'transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease' : undefined,
         ...style,
       }}
       {...props}
     >
       {(title || subtitle || actions) && (
         <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 14,
-            marginBottom: 16,
-            flexWrap: 'wrap',
-          }}
+          className="glass-card-header"
+          style={headerStyle}
         >
           <div>
             {title && (
-              <h3
-                style={{
-                  margin: 0,
-                  fontSize: 16,
-                  fontWeight: 800,
-                  color: 'var(--text-primary)',
-                  letterSpacing: '-0.01em',
-                }}
-              >
+              <h3 className="glass-card-title">
                 {title}
               </h3>
             )}
             {subtitle && (
-              <p
-                style={{
-                  margin: '3px 0 0',
-                  fontSize: 12,
-                  color: 'var(--text-muted)',
-                }}
-              >
+              <p className="glass-card-subtitle">
                 {subtitle}
               </p>
             )}
           </div>
           {actions && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div className="glass-card-actions">
               {actions}
             </div>
           )}

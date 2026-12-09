@@ -17,38 +17,7 @@ import IndirectAssessmentModal from './IndirectAssessmentModal';
 import CourseExcelImportModal from './CourseExcelImportModal';
 import DeleteConfirmModal from '../../components/common/DeleteConfirmModal';
 import { getErrorMessage } from '../../utils/errorMessage';
-
-// ── Style tokens ─────────────────────────────────────────────────────────────
-const surface    = {
-  background: 'var(--surface-card)',
-  border: '1px solid var(--border-glass)',
-  borderRadius: 'var(--radius-xl)',
-  backdropFilter: 'var(--glass-blur)',
-  WebkitBackdropFilter: 'var(--glass-webkit-blur)',
-  boxShadow: 'var(--shadow-card)',
-};
-const ink        = 'var(--text-primary)';
-const muted      = 'var(--text-muted)';
-const accent     = 'var(--brand-primary)';
-const inputStyle = {
-  height: '40px',
-  fontSize: '13px',
-  border: '1px solid var(--border-subtle)',
-  borderRadius: 'var(--radius-sm)',
-  padding: '0 12px',
-  background: 'var(--surface-input)',
-  color: 'var(--text-primary)',
-  width: '100%',
-  outline: 'none',
-  fontFamily: 'inherit',
-};
-const labelStyle = {
-  display: 'block',
-  fontSize: '11.5px',
-  fontWeight: '600',
-  color: muted,
-  marginBottom: '5px',
-};
+import './programme-coordinator.css';
 
 const TARGET_LEVELS = [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0];
 
@@ -189,14 +158,14 @@ export default function ProgrammeCoordinatorSetupWorkflow({
     loadProgrammeCoordinatorApprovals(programmeId).catch(() => {});
   }, [approvalReadOnly, loadProgrammeCoordinatorApprovals, programmeId]);
 
-  // Setup progress is scoped by the master programme selected in the sidebar.
+  // Setup progress is scoped by the master programme and batch selected in the sidebar.
   useEffect(() => {
     if (approvalReadOnly || !programmeId || !user?.email) return;
-    const scope = `${programmeId}:${user.email}`;
+    const scope = `${programmeId}:${batchId ?? ''}:${user.email}`;
     if (loadedProgressScopeRef.current === scope) return;
     loadedProgressScopeRef.current = scope;
     loadSetupProgress().catch(() => {});
-  }, [approvalReadOnly, loadSetupProgress, programmeId, user?.email]);
+  }, [approvalReadOnly, batchId, loadSetupProgress, programmeId, user?.email]);
 
   // The server should enforce this scope. When assignment metadata is returned
   // with a batch, also keep unrelated batches out of this coordinator's UI.
@@ -811,113 +780,84 @@ export default function ProgrammeCoordinatorSetupWorkflow({
   const currentStepMeta = STEPS[currentStep - 1] || STEPS[0];
 
   return (
-    <div className="animated-page" style={{ paddingBottom: '60px' }}>
+    <div className="animated-page pc-setup-container">
 
       {/* ── HEADER ────────────────────────────────────────────────────────── */}
-      {!approvalViewStep && <div style={{
-        ...surface,
-        padding: '20px 24px',
-        marginBottom: '0',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'nowrap',
-        gap: '16px',
-        borderRadius: '12px 12px 0 0',
-        borderBottom: '1px solid #f1f5f9',
-      }}>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <h2 style={{ margin: 0, fontSize: '20px', color: ink, fontWeight: '800', letterSpacing: '-0.01em' }}>
-              {currentStepMeta.title}
-            </h2>
-            {/* HOD Verification Status Badge */}
-            {(() => {
-              const currentStatus =
-                currentStep === 1 ? allocationStatus :
-                currentStep === 2 ? targetsStatus :
-                currentStep === 4 ? (safeCourseVerificationStore[`prog-atr-${programmeId}`]?.programmeAtrStatus || safeCourseVerificationStore[allocationKey]?.programmeAtrStatus || 'DRAFT') :
-                'DRAFT';
+      {!approvalViewStep && (
+        <div className="pc-setup-header">
+          <div className="pc-setup-header-left">
+            <div className="pc-setup-header-title-row">
+              <h2 className="pc-setup-header-title">
+                {currentStepMeta.title}
+              </h2>
+              {/* HOD Verification Status Badge */}
+              {(() => {
+                const currentStatus =
+                  currentStep === 1 ? allocationStatus :
+                  currentStep === 2 ? targetsStatus :
+                  currentStep === 4 ? (safeCourseVerificationStore[`prog-atr-${programmeId}`]?.programmeAtrStatus || safeCourseVerificationStore[allocationKey]?.programmeAtrStatus || 'DRAFT') :
+                  'DRAFT';
 
-              const isApp = currentStatus === 'APPROVED' || currentStatus === 'VERIFIED';
-              const isRev = currentStatus === 'REVISION_REQUESTED' || currentStatus === 'NEEDS_REVISION';
-              const isSub = currentStatus === 'SUBMITTED' || currentStatus === 'PENDING_APPROVAL';
+                const isApp = currentStatus === 'APPROVED' || currentStatus === 'VERIFIED';
+                const isRev = currentStatus === 'REVISION_REQUESTED' || currentStatus === 'NEEDS_REVISION';
+                const isSub = currentStatus === 'SUBMITTED' || currentStatus === 'PENDING_APPROVAL';
 
-              if (isApp) {
+                if (isApp) {
+                  return (
+                    <span className="pc-setup-header-badge pc-setup-header-badge--approved">
+                      <CheckCircle2 size={12} /> HOD: Verified &amp; Approved
+                    </span>
+                  );
+                }
+                if (isRev) {
+                  return (
+                    <span className="pc-setup-header-badge pc-setup-header-badge--revision">
+                      <AlertCircle size={12} /> HOD: Revision Requested
+                    </span>
+                  );
+                }
+                if (isSub) {
+                  return (
+                    <span className="pc-setup-header-badge pc-setup-header-badge--pending">
+                      <Clock size={12} /> HOD: Pending Review
+                    </span>
+                  );
+                }
                 return (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', background: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0', borderRadius: '6px', padding: '2px 8px', fontSize: '11px', fontWeight: '700' }}>
-                    <CheckCircle2 size={12} /> HOD: Verified &amp; Approved
+                  <span className="pc-setup-header-badge pc-setup-header-badge--draft">
+                    Draft
                   </span>
                 );
-              }
-              if (isRev) {
-                return (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', background: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', borderRadius: '6px', padding: '2px 8px', fontSize: '11px', fontWeight: '700' }}>
-                    <AlertCircle size={12} /> HOD: Revision Requested
-                  </span>
-                );
-              }
-              if (isSub) {
-                return (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', background: '#fffbeb', color: '#b45309', border: '1px solid #fde68a', borderRadius: '6px', padding: '2px 8px', fontSize: '11px', fontWeight: '700' }}>
-                    <Clock size={12} /> HOD: Pending Review
-                  </span>
-                );
-              }
-              return (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', background: '#f1f5f9', color: '#64748b', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '2px 8px', fontSize: '11px', fontWeight: '700' }}>
-                  Draft
-                </span>
-              );
-            })()}
+              })()}
+            </div>
           </div>
-        </div>
 
-        {/* A coordinator is assigned to a programme batch, so this is one
-            combined context selector rather than separate programme/batch inputs. */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0, marginLeft: 'auto' }}>
-          <div style={{ position: 'relative' }}>
-            <select
-              value={batchId ?? ''}
-              onChange={(e) => setBatchId(e.target.value || null)}
-              disabled={!programmeId || assignedBatches.length === 0}
-              style={{
-                height: '38px',
-                fontSize: '13px',
-                fontWeight: '700',
-                color: accent,
-                border: '1.5px solid #c7d2fe',
-                borderRadius: '8px',
-                padding: '0 32px 0 12px',
-                background: '#f5f3ff',
-                minWidth: '280px',
-                outline: 'none',
-                appearance: 'none',
-                cursor: !programmeId || assignedBatches.length === 0 ? 'not-allowed' : 'pointer',
-                fontFamily: 'inherit',
-              }}
+          {/* A coordinator is assigned to a programme batch, so this is one
+              combined context selector rather than separate programme/batch inputs. */}
+          <div className="pc-setup-header-controls">
+            <div style={{ position: 'relative' }}>
+              <select
+                value={batchId ?? ''}
+                onChange={(e) => setBatchId(e.target.value || null)}
+                disabled={!programmeId || assignedBatches.length === 0}
+                className="pc-setup-select-batch"
+              >
+                <option value="">{assignedBatches.length === 0 ? 'No assigned programme batches' : 'Select assigned programme batch'}</option>
+                {assignedBatches.map((batch) => (
+                  <option key={batch.id} value={batch.id}>{batch.name}</option>
+                ))}
+              </select>
+              <ChevronDown size={13} className="pc-setup-select-chevron" />
+            </div>
+            <button
+              onClick={() => navigate('/programme-coordinator/dashboard')}
+              className="pc-setup-btn-exit"
             >
-              <option value="">{assignedBatches.length === 0 ? 'No assigned programme batches' : 'Select assigned programme batch'}</option>
-              {assignedBatches.map((batch) => (
-                <option key={batch.id} value={batch.id}>{batch.name}</option>
-              ))}
-            </select>
-            <ChevronDown size={13} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', color: accent, pointerEvents: 'none' }} />
+              <X size={14} /> Exit
+            </button>
           </div>
-          <button
-            onClick={() => navigate('/programme-coordinator/dashboard')}
-            style={{
-              height: '38px', padding: '0 14px', fontSize: '12.5px', fontWeight: '600',
-              background: '#f8fafc', color: ink, border: '1px solid #e2e8f0',
-              borderRadius: '8px', cursor: 'pointer',
-              display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'inherit',
-              flexShrink: 0,
-            }}
-          >
-            <X size={14} /> Exit
-          </button>
         </div>
-      </div>}
+      )}
 
       {/* ── HOD REVISION ALERT BANNER ────────────────────────────────────────── */}
       {currentStep === 1 && isAllocationRevision && (
@@ -930,65 +870,70 @@ export default function ProgrammeCoordinatorSetupWorkflow({
       )}
 
       {/* ── STEP STEPPER (icon circles) ───────────────────────────────────────── */}
-      {!isStandaloneView && <div style={{ ...surface, padding: '16px 20px', marginBottom: '20px' }}>
-        <div style={{ position: 'relative' }}>
-          {/* connector line */}
-          <div style={{
-            position: 'absolute', top: '18px',
-            left: `${100 / (STEPS.length * 2)}%`,
-            right: `${100 / (STEPS.length * 2)}%`,
-            height: '1px', background: '#e2e8f0', zIndex: 0,
-          }} />
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: `repeat(${STEPS.length}, 1fr)`,
-            gap: '8px', position: 'relative', zIndex: 1,
-          }}>
-            {STEPS.map((s) => {
-              const done   = stepDone[s.number - 1];
-              const active = currentStep === s.number;
-              const Icon   = s.icon;
-              return (
-                <button
-                  key={s.number}
-                  type="button"
-                  onClick={() => goToStep(s.number)}
-                  style={{
-                    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px',
-                    background: 'none', border: 'none', cursor: 'pointer', padding: '4px 2px',
-                    opacity: active || done ? 1 : 0.55, transition: 'opacity .2s',
-                    fontFamily: 'inherit',
-                  }}
-                >
-                  <div style={{
-                    width: '36px', height: '36px', borderRadius: '50%',
-                    background: done ? '#f0fdf4' : active ? s.bg : '#f8fafc',
-                    border: `2px solid ${done ? '#86efac' : active ? s.color : '#e2e8f0'}`,
-                    color: done ? '#16a34a' : active ? s.color : muted,
-                    display: 'grid', placeItems: 'center', transition: 'all .2s',
-                    boxShadow: active ? `0 4px 12px ${s.color}33` : 'none',
-                  }}>
-                    {done ? <Check size={14} style={{ color: '#16a34a' }} /> : <Icon size={14} />}
-                  </div>
-                  <div style={{
-                    fontSize: '11px', fontWeight: active ? '800' : done ? '700' : '600',
-                    color: done ? '#16a34a' : active ? ink : muted,
-                    textAlign: 'center', lineHeight: 1.3,
-                  }}>
-                    {s.title}
-                  </div>
-                  <div style={{ fontSize: '10px', color: '#94a3b8', textAlign: 'center', marginTop: '1px' }}>
-                    {s.desc}
-                  </div>
-                </button>
-              );
-            })}
+      {!isStandaloneView && (
+        <div className="pc-setup-stepper-card">
+          <div style={{ position: 'relative' }}>
+            {/* connector line */}
+            <div
+              className="pc-setup-stepper-connector"
+              style={{
+                left: `${100 / (STEPS.length * 2)}%`,
+                right: `${100 / (STEPS.length * 2)}%`,
+              }}
+            />
+            <div
+              className="pc-setup-stepper-grid"
+              style={{
+                gridTemplateColumns: `repeat(${STEPS.length}, 1fr)`,
+              }}
+            >
+              {STEPS.map((s) => {
+                const done   = stepDone[s.number - 1];
+                const active = currentStep === s.number;
+                const Icon   = s.icon;
+                return (
+                  <button
+                    key={s.number}
+                    type="button"
+                    onClick={() => goToStep(s.number)}
+                    className="pc-setup-step-btn"
+                    style={{
+                      opacity: active || done ? 1 : 0.55,
+                    }}
+                  >
+                    <div
+                      className="pc-setup-step-icon"
+                      style={{
+                        background: done ? '#f0fdf4' : active ? s.bg : '#f8fafc',
+                        border: `2px solid ${done ? '#86efac' : active ? s.color : '#e2e8f0'}`,
+                        color: done ? '#16a34a' : active ? s.color : 'var(--text-muted)',
+                        boxShadow: active ? `0 4px 12px ${s.color}33` : 'none',
+                      }}
+                    >
+                      {done ? <Check size={14} style={{ color: '#16a34a' }} /> : <Icon size={14} />}
+                    </div>
+                    <div
+                      className="pc-setup-step-title"
+                      style={{
+                        fontWeight: active ? '800' : done ? '700' : '600',
+                        color: done ? '#16a34a' : active ? 'var(--text-primary)' : 'var(--text-muted)',
+                      }}
+                    >
+                      {s.title}
+                    </div>
+                    <div className="pc-setup-step-desc">
+                      {s.desc}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
-      </div>}
+      )}
 
       {/* ── STEP CONTENT ──────────────────────────────────────────────────── */}
-      <div style={{ ...surface, padding: '24px', marginBottom: '20px', pointerEvents: approvalReadOnly ? 'none' : 'auto' }}>
+      <div className="pc-setup-content-card" style={{ pointerEvents: approvalReadOnly ? 'none' : 'auto' }}>
         <ErrorBoundary
           fallbackTitle={`Step ${currentStep} Error (${STEPS[currentStep - 1]?.title || 'Setup Step'})`}
           fallbackMessage={`An error occurred while loading this setup step. You can retry or switch to another step.`}
@@ -997,16 +942,16 @@ export default function ProgrammeCoordinatorSetupWorkflow({
         {/* ── STEP 1: PROGRAMME SETUP (ADD COURSES) ──────────────────────── */}
         {currentStep === 1 && (
           <div>
-            <div style={{ marginBottom: '16px', paddingBottom: '14px', borderBottom: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+            <div className="pc-setup-card-header">
               <div>
-                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: ink }}>
+                <h3 className="pc-setup-card-title">
                   {standaloneCourseManagement ? 'Manage Courses' : 'Programme Setup — Course & Coordinator Roster'}
                 </h3>
-                <p style={{ margin: '3px 0 0', fontSize: '12px', color: muted }}>
+                <p className="pc-setup-card-desc">
                   Create programme-batch courses and assign their Course Coordinators.
                 </p>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <div className="pc-setup-card-actions">
                 {!isReadOnly && (
                   <button
                     type="button"
@@ -1032,7 +977,7 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                     {isDownloadingCourseTemplate ? (
                       <Loader2 size={13} className="animate-spin" />
                     ) : (
-                      <Download size={13} color={accent} />
+                      <Download size={13} color="var(--brand-primary)" />
                     )}
                     Download Sample Template
                   </button>
@@ -1049,8 +994,8 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                       fontSize: '12px',
                       fontWeight: '700',
                       background: '#f8fafc',
-                      color: accent,
-                      border: `1.5px solid ${accent}`,
+                      color: 'var(--brand-primary)',
+                      border: '1.5px solid var(--brand-primary)',
                       borderRadius: '8px',
                       cursor: 'pointer',
                       display: 'inline-flex',
@@ -1060,7 +1005,7 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                     }}
                     title="Import courses for all semesters from an Excel file"
                   >
-                    <FileSpreadsheet size={15} color={accent} />
+                    <FileSpreadsheet size={15} color="var(--brand-primary)" />
                     Import Excel
                   </button>
                 )}
@@ -1076,7 +1021,7 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                       fontSize: '12px',
                       fontWeight: '700',
                       background: '#ffffff',
-                      color: accent,
+                      color: 'var(--brand-primary)',
                       border: '1.5px solid #c7d2fe',
                       borderRadius: '8px',
                       cursor: isDownloadingCourseTemplate ? 'wait' : 'pointer',
@@ -1090,7 +1035,7 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                     {isDownloadingCourseTemplate ? (
                       <Loader2 size={14} className="animate-spin" />
                     ) : (
-                      <Download size={14} color={accent} />
+                      <Download size={14} color="var(--brand-primary)" />
                     )}
                     Download Template
                   </button>
@@ -1117,36 +1062,51 @@ export default function ProgrammeCoordinatorSetupWorkflow({
               </div>
             </div>
 
-            <div style={{ marginBottom: '16px', padding: '12px 14px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-              <div style={{ fontSize: '11px', fontWeight: '800', color: muted, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '8px' }}>Semester Allocation</div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '7px' }}>
+            <div className="pc-setup-sem-alloc-box">
+              <div className="pc-setup-sem-alloc-title">Semester Allocation</div>
+              <div className="pc-setup-sem-strip">
                 {Array.from({ length: totalSemesters }, (_, index) => index + 1).map((semester) => {
                   const item = semesterOverview.find((entry) => Number(entry.semester) === semester);
                   const status = isLocallySubmitted && semester === Number(activeSemester) ? 'SUBMITTED_FOR_VERIFICATION' : String(item?.status ?? 'EMPTY').toUpperCase();
                   const active = Number(activeSemester) === semester;
                   const color = status === 'COMPLETED' ? '#64748b' : status === 'ALLOCATION_APPROVED' ? '#15803d' : ['SUBMITTED_FOR_VERIFICATION', 'SUBMITTED'].includes(status) ? '#b45309' : status === 'DRAFT' ? '#7c3aed' : '#64748b';
                   const background = active ? '#eef2ff' : '#ffffff';
-                  return <button key={semester} type="button" onClick={() => { setActiveSemester(semester); setNewCourseSem(`Sem ${ROMAN_NUMERALS[semester - 1] || semester}`); }} style={{ minWidth: '78px', height: '39px', padding: '0 9px', borderRadius: '8px', border: `1px solid ${active ? '#818cf8' : '#e2e8f0'}`, background, color, fontSize: '11px', fontWeight: '800', cursor: 'pointer', fontFamily: 'inherit' }}>Sem {semester}<br /><span style={{ fontSize: '9px' }}>{status.replaceAll('_', ' ')}</span></button>;
+                  return (
+                    <button
+                      key={semester}
+                      type="button"
+                      onClick={() => { setActiveSemester(semester); setNewCourseSem(`Sem ${ROMAN_NUMERALS[semester - 1] || semester}`); }}
+                      className="pc-setup-sem-btn"
+                      style={{
+                        border: `1px solid ${active ? '#818cf8' : '#e2e8f0'}`,
+                        background,
+                        color,
+                      }}
+                    >
+                      Sem {semester}<br />
+                      <span className="pc-setup-sem-btn-status">{status.replaceAll('_', ' ')}</span>
+                    </button>
+                  );
                 })}
               </div>
-              <p style={{ margin: '9px 0 0', color: muted, fontSize: '11.5px' }}>You are editing Semester {activeSemester} independently. Approved or completed semesters are read-only.</p>
+              <p className="pc-setup-sem-note">You are editing Semester {activeSemester} independently. Approved or completed semesters are read-only.</p>
             </div>
 
             {isAllocationRevision && (
-              <div style={{ marginBottom: '16px', padding: '12px 14px', borderRadius: '9px', background: '#fffbeb', border: '1px solid #fde68a', color: '#92400e', fontSize: '12.5px', lineHeight: 1.45 }}>
+              <div className="pc-setup-banner-revision">
                 <strong>Revision requested for Semester {activeSemester}.</strong>{allocationRevisionRemarks ? ` HOD remarks: ${allocationRevisionRemarks}` : ' Update the allocations and submit this semester again for HOD review.'}
               </div>
             )}
 
             {/* Approved Banner */}
             {isAllocationApproved && (
-              <div style={{ background: '#f0fdf4', border: '1.5px solid #a7f3d0', padding: '14px 18px', marginBottom: '18px', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div className="pc-setup-banner-approved">
                 <CheckCircle2 size={20} style={{ color: '#10b981', flexShrink: 0 }} />
                 <div>
-                  <strong style={{ fontSize: '13.5px', color: '#15803d', fontWeight: '800' }}>
+                  <strong className="pc-setup-banner-approved-text">
                     ✓ ALL COURSE &amp; COORDINATOR ALLOCATIONS VERIFIED &amp; APPROVED BY {allocationApprovedBy}
                   </strong>
-                  <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#166534' }}>
+                  <p className="pc-setup-banner-approved-desc">
                     Course list and coordinator assignments for {selectedProgramme.name} are verified and locked.
                   </p>
                 </div>
@@ -1155,13 +1115,13 @@ export default function ProgrammeCoordinatorSetupWorkflow({
 
             {/* Submitted Banner */}
             {isAllocationSubmitted && !isAllocationApproved && !isAllocationRevision && (
-              <div style={{ background: '#fffbeb', border: '1.5px solid #fde68a', padding: '14px 18px', marginBottom: '18px', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div className="pc-setup-banner-submitted">
                 <Clock size={20} style={{ color: '#d97706', flexShrink: 0 }} />
                 <div>
-                  <strong style={{ fontSize: '13.5px', color: '#92400e', fontWeight: '800', display: 'block' }}>
+                  <strong className="pc-setup-banner-submitted-text">
                     Submitted — Pending HOD Verification
                   </strong>
-                  <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#b45309' }}>
+                  <p className="pc-setup-banner-submitted-desc">
                     Course Coordinator allocations for {selectedProgramme.name} have been submitted and are awaiting HOD review.
                   </p>
                 </div>
@@ -1169,54 +1129,55 @@ export default function ProgrammeCoordinatorSetupWorkflow({
             )}
 
             {/* Inline add form */}
-              {!isBatchFrozen && !isActiveSemesterLocked && !isReadOnly && (
-              <form onSubmit={handleAddCourse} style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px 16px', marginBottom: '18px' }}>
-                <div style={{ fontSize: '12px', fontWeight: '700', color: ink, marginBottom: '3px' }}>{editingCourseId ? 'Edit Programme-Batch Course' : 'Add Programme-Batch Course'}</div>
-                <p style={{ margin: '0 0 10px', fontSize: '11.5px', color: muted }}>
+            {!isBatchFrozen && !isActiveSemesterLocked && !isReadOnly && (
+              <form onSubmit={handleAddCourse} className="pc-setup-course-form">
+                <div className="pc-setup-course-form-title">{editingCourseId ? 'Edit Programme-Batch Course' : 'Add Programme-Batch Course'}</div>
+                <p className="pc-setup-course-form-desc">
                   {editingCourseId ? 'Update the selected course details and coordinator.' : 'Add this course directly to the selected programme batch.'}
                 </p>
-                <div style={{ display: 'grid', gridTemplateColumns: '110px minmax(170px, 1fr) 85px 110px 110px 190px auto', gap: '10px', alignItems: 'flex-end' }}>
+                <div className="pc-setup-course-form-grid">
                   <div>
-                    <label style={labelStyle}>Course Code *</label>
+                    <label className="pc-form-label">Course Code *</label>
                     <input
                       type="text"
                       required
                       placeholder="CS305"
                       value={newCourseCode}
                       onChange={(e) => setNewCourseCode(e.target.value)}
-                      style={{ ...inputStyle, fontWeight: '700', color: accent }}
+                      className="pc-form-input"
+                      style={{ fontWeight: '700', color: 'var(--brand-primary)' }}
                     />
                   </div>
                   <div>
-                    <label style={labelStyle}>Course Name *</label>
+                    <label className="pc-form-label">Course Name *</label>
                     <input
                       type="text"
                       required
                       placeholder="e.g. DBMS"
                       value={newCourseName}
                       onChange={(e) => setNewCourseName(e.target.value)}
-                      style={inputStyle}
+                      className="pc-form-input"
                     />
                   </div>
                   <div>
-                    <label style={labelStyle}>Credits *</label>
-                    <input type="number" required min="0" step="0.5" value={newCourseCredits} onChange={(e) => setNewCourseCredits(e.target.value)} style={inputStyle} />
+                    <label className="pc-form-label">Credits *</label>
+                    <input type="number" required min="0" step="0.5" value={newCourseCredits} onChange={(e) => setNewCourseCredits(e.target.value)} className="pc-form-input" />
                   </div>
                   <div>
-                    <label style={labelStyle}>Course Type *</label>
-                    <select value={newCourseType} onChange={(e) => setNewCourseType(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }}>
+                    <label className="pc-form-label">Course Type *</label>
+                    <select value={newCourseType} onChange={(e) => setNewCourseType(e.target.value)} className="pc-form-input" style={{ cursor: 'pointer' }}>
                       <option value="THEORY">Theory</option>
                       <option value="LAB">Lab</option>
                       <option value="ELECTIVE">Elective</option>
                     </select>
                   </div>
                   <div>
-                    <label style={labelStyle}>Semester</label>
-                    <input value={`Semester ${activeSemester}`} readOnly style={{ ...inputStyle, color: accent, fontWeight: '700', background: '#f8fafc' }} />
+                    <label className="pc-form-label">Semester</label>
+                    <input value={`Semester ${activeSemester}`} readOnly className="pc-form-input" style={{ color: 'var(--brand-primary)', fontWeight: '700', background: '#f8fafc' }} />
                   </div>
                   <div>
-                    <label style={labelStyle}>Course Coordinator</label>
-                    <select value={newCourseCoord} onChange={(e) => setNewCourseCoord(e.target.value)} style={{ ...inputStyle, cursor: 'pointer', fontWeight: '600', color: accent }}>
+                    <label className="pc-form-label">Course Coordinator</label>
+                    <select value={newCourseCoord} onChange={(e) => setNewCourseCoord(e.target.value)} className="pc-form-input" style={{ cursor: 'pointer', fontWeight: '600', color: 'var(--brand-primary)' }}>
                       <option value="">Select FACULTY</option>
                       {coordinatorOptions.map((faculty) => (
                         <option key={faculty.id} value={faculty.id}>{faculty.name || faculty.username || faculty.email}</option>
@@ -1224,17 +1185,17 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                     </select>
                   </div>
                   <div style={{ display: 'flex', gap: 6 }}>
-                    <button type="submit" style={{ height: '40px', padding: '0 18px', fontSize: '12.5px', fontWeight: '700', background: accent, color: '#fff', border: 'none', borderRadius: '8px', cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'inherit' }}>
+                    <button type="submit" style={{ height: '40px', padding: '0 18px', fontSize: '12.5px', fontWeight: '700', background: 'var(--brand-primary)', color: '#fff', border: 'none', borderRadius: '8px', cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'inherit' }}>
                       <Plus size={14} /> {editingCourseId ? 'Update' : 'Add Course'}
                     </button>
-                    {editingCourseId && <button type="button" onClick={() => { setEditingCourseId(null); setNewCourseCode(''); setNewCourseName(''); setNewCourseCredits(3); setNewCourseType('THEORY'); setNewCourseCoord(''); }} style={{ height: '40px', padding: '0 11px', fontSize: '12px', fontWeight: '700', background: '#fff', color: muted, border: '1px solid #cbd5e1', borderRadius: '8px', cursor: 'pointer', fontFamily: 'inherit' }}>Cancel</button>}
+                    {editingCourseId && <button type="button" onClick={() => { setEditingCourseId(null); setNewCourseCode(''); setNewCourseName(''); setNewCourseCredits(3); setNewCourseType('THEORY'); setNewCourseCoord(''); }} style={{ height: '40px', padding: '0 11px', fontSize: '12px', fontWeight: '700', background: '#fff', color: 'var(--text-muted)', border: '1px solid #cbd5e1', borderRadius: '8px', cursor: 'pointer', fontFamily: 'inherit' }}>Cancel</button>}
                   </div>
                 </div>
               </form>
             )}
 
             {/* Courses table */}
-            <div style={{ ...surface, overflow: 'hidden', padding: 0 }}>
+            <div className="pc-setup-course-table-card">
               <table className="audit-data-table">
                 <thead>
                   <tr>
@@ -1247,7 +1208,7 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                 </thead>
                 <tbody>
                   {programmeBatchCourses.length === 0 && (
-                    <tr><td colSpan={5} style={{ textAlign: 'center', padding: '28px', color: muted, fontSize: '12.5px' }}>No programme-batch courses yet — add one above.</td></tr>
+                    <tr><td colSpan={5} style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)', fontSize: '12.5px' }}>No programme-batch courses yet — add one above.</td></tr>
                   )}
                   {programmeBatchCourses.map((offering) => {
                     const assignedCoordinator = coordinatorOptions.find(
@@ -1258,21 +1219,17 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                     const coordinatorId = assignedCoordinator?.id ?? offering.courseCoordinatorId ?? '';
                     return (
                       <tr key={offering.id}>
-                        <td style={{ fontWeight: '700', color: accent }}>{offering.courseCode ?? offering.code ?? offering.courseCodeOverride ?? '—'}</td>
-                        <td style={{ fontWeight: '600', color: ink }}>{offering.courseName ?? offering.name ?? offering.courseNameOverride ?? '—'}</td>
-                        <td style={{ textAlign: 'center', color: muted, fontSize: '12px' }}>{offering.semester ? `Sem ${offering.semester}` : '—'}</td>
+                        <td className="pc-setup-course-code-cell">{offering.courseCode ?? offering.code ?? offering.courseCodeOverride ?? '—'}</td>
+                        <td className="pc-setup-course-name-cell">{offering.courseName ?? offering.name ?? offering.courseNameOverride ?? '—'}</td>
+                        <td className="pc-setup-course-sem-cell">{offering.semester ? `Sem ${offering.semester}` : '—'}</td>
                         <td>
                           <select
                             value={coordinatorId}
                             disabled={isAllocationReviewLocked || isBatchFrozen || isReadOnly}
                             onChange={(e) => handleCoordinatorChange(offering, e.target.value)}
+                            className="pc-setup-course-select-coord"
                             style={{
-                              ...inputStyle,
-                              height: '34px',
-                              fontSize: '12px',
                               cursor: isAllocationReviewLocked || isBatchFrozen || isReadOnly ? 'not-allowed' : 'pointer',
-                              color: accent,
-                              fontWeight: '600',
                               background: isAllocationReviewLocked || isReadOnly ? '#f8fafc' : '#ffffff',
                             }}
                           >
@@ -1285,11 +1242,11 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                         <td style={{ textAlign: 'center' }}>
                           {!isReadOnly ? (
                             <div style={{ display: 'inline-flex', gap: 6 }}>
-                              <button type="button" disabled={isAllocationReviewLocked || isBatchFrozen} onClick={() => handleStartCourseEdit(offering)} style={{ height: 29, padding: '0 9px', borderRadius: 6, border: '1px solid #c7d2fe', color: accent, background: '#fff', fontSize: 11, fontWeight: 750, cursor: isAllocationReviewLocked || isBatchFrozen ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}>Edit</button>
-                              <button type="button" disabled={isAllocationReviewLocked || isBatchFrozen} onClick={() => handleDeleteCourse(offering)} style={{ height: 29, padding: '0 9px', borderRadius: 6, border: '1px solid #fecaca', color: '#b91c1c', background: '#fff', fontSize: 11, fontWeight: 750, cursor: isAllocationReviewLocked || isBatchFrozen ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}>Delete</button>
+                              <button type="button" disabled={isAllocationReviewLocked || isBatchFrozen} onClick={() => handleStartCourseEdit(offering)} className="pc-setup-course-btn-edit" style={{ cursor: isAllocationReviewLocked || isBatchFrozen ? 'not-allowed' : 'pointer' }}>Edit</button>
+                              <button type="button" disabled={isAllocationReviewLocked || isBatchFrozen} onClick={() => handleDeleteCourse(offering)} className="pc-setup-course-btn-delete" style={{ cursor: isAllocationReviewLocked || isBatchFrozen ? 'not-allowed' : 'pointer' }}>Delete</button>
                             </div>
                           ) : (
-                            <span style={{ fontSize: 11, color: muted }}>—</span>
+                            <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>—</span>
                           )}
                         </td>
                       </tr>
@@ -1300,7 +1257,7 @@ export default function ProgrammeCoordinatorSetupWorkflow({
             </div>
 
             {!standaloneCourseManagement && !approvalReadOnly && programmeBatchCourses.length > 0 && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '10px', padding: '12px 16px', marginTop: '16px' }}>
+              <div className="pc-setup-course-success-banner">
                 <CheckCircle2 size={16} style={{ color: '#16a34a', flexShrink: 0 }} />
                 <span style={{ fontSize: '13px', fontWeight: '600', color: '#15803d' }}>{programmeBatchCourses.length} programme-batch course(s) added — click Next to set PO &amp; PSO targets.</span>
               </div>
@@ -1311,18 +1268,18 @@ export default function ProgrammeCoordinatorSetupWorkflow({
         {/* ── STEP 2: PO / PSO TARGETS ────────────────────────────────────── */}
         {currentStep === 2 && (
           <div>
-            <div style={{ marginBottom: '16px', paddingBottom: '14px', borderBottom: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+            <div className="pc-setup-card-header">
               <div>
-                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: ink }}>PO &amp; PSO Target Levels</h3>
-                <p style={{ margin: '3px 0 0', fontSize: '12px', color: muted }}>
+                <h3 className="pc-setup-card-title">PO &amp; PSO Target Levels</h3>
+                <p className="pc-setup-card-desc">
                   Set benchmark target levels (0.0 – 3.0 scale) for each PO and PSO.
                 </p>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div className="pc-setup-card-actions">
                 {!isReadOnly && (!isBatchFrozen && !isTargetsReviewLocked ? (
                   <>
                     <button
-                      className="btn btn-primary"
+                      className="btn pc-setup-btn-save-targets"
                       type="button"
                       onClick={async () => {
                         try {
@@ -1333,32 +1290,20 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                         }
 
                       }}
-                      style={{
-                        height: '36px', padding: '0 14px', fontSize: '12.5px', fontWeight: '700',
-                        background: '#ffffff', color: '#2563eb', border: '1px solid #2563eb',
-                        borderRadius: '8px', cursor: 'pointer',
-                        opacity: 1,
-                        display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'inherit',
-                      }}
                     >
                       {targetsAreSaved ? <Check size={14} /> : <Save size={14} />}
                       {isSavingTargets ? 'Saving…' : targetsAreSaved ? 'Saved' : 'Save Targets'}
                     </button>
                     <button
-                      className="btn btn-primary"
+                      className="btn btn-primary pc-setup-btn-submit-targets"
                       type="button"
                       onClick={handleSubmitTargets}
-                      style={{
-                        height: '36px', padding: '0 16px', fontSize: '12.5px', fontWeight: '700',
-                        cursor: 'pointer',
-                        display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'inherit'
-                      }}
                     >
                       <Send size={14} /> Submit Target for HOD Review
                     </button>
                   </>
                 ) : (
-                  <span style={{ height: '36px', padding: '0 14px', fontSize: '12px', fontWeight: '700', background: '#f1f5f9', color: '#475569', border: '1px solid #cbd5e1', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <span className="pc-setup-badge-locked">
                     <Lock size={13} /> {isTargetsApproved ? 'Targets Locked' : 'Submitted — Pending HOD Review'}
                   </span>
                 ))}
@@ -1377,13 +1322,13 @@ export default function ProgrammeCoordinatorSetupWorkflow({
 
             {/* Approved Banner */}
             {isTargetsApproved && (
-              <div style={{ background: '#f0fdf4', border: '1.5px solid #a7f3d0', padding: '14px 18px', marginBottom: '18px', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div className="pc-setup-banner-approved">
                 <CheckCircle2 size={20} style={{ color: '#10b981', flexShrink: 0 }} />
                 <div>
-                  <strong style={{ fontSize: '13.5px', color: '#15803d', fontWeight: '800' }}>
+                  <strong className="pc-setup-banner-approved-text">
                     ✓ ALL PO &amp; PSO TARGET LEVELS VERIFIED &amp; APPROVED BY {targetsApprovedBy}
                   </strong>
-                  <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#166534' }}>
+                  <p className="pc-setup-banner-approved-desc">
                     Benchmark target levels for {selectedProgramme.name} have been approved and are now locked.
                   </p>
                 </div>
@@ -1393,10 +1338,10 @@ export default function ProgrammeCoordinatorSetupWorkflow({
             {/* PO Targets */}
             {activePOs.length > 0 && (
               <div style={{ marginBottom: '20px' }}>
-                <div style={{ fontSize: '11px', fontWeight: '700', color: muted, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>
+                <div className="pc-setup-section-title">
                   Programme Outcomes — Target Levels ({activePOs.length} POs)
                 </div>
-                <div style={{ ...surface, overflow: 'hidden', padding: 0 }}>
+                <div className="pc-setup-course-table-card">
                   <table className="audit-data-table">
                     <thead>
                       <tr>
@@ -1408,8 +1353,8 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                     <tbody>
                       {activePOs.map((po) => (
                         <tr key={po.code}>
-                          <td style={{ textAlign: 'center', fontWeight: '700', color: accent }}>{po.code}</td>
-                          <td style={{ fontSize: '12.5px', color: ink }}>{po.statement}</td>
+                          <td className="pc-setup-course-code-cell" style={{ textAlign: 'center' }}>{po.code}</td>
+                          <td className="pc-setup-course-name-cell" style={{ fontSize: '12.5px' }}>{po.statement}</td>
                           <td style={{ textAlign: 'center' }}>
                             <input
                               type="number" min={0} max={3} step={0.1}
@@ -1418,7 +1363,12 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                               onChange={(e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) setPoTargetDraft((prev) => ({ ...prev, [po.code]: v })); }}
                               onBlur={(e) => { const num = parseFloat(e.target.value); const v = isNaN(num) ? 2.0 : Math.min(3, Math.max(0, num)); setPoTargetDraft((prev) => ({ ...prev, [po.code]: Math.round(v * 10) / 10 })); }}
                               onKeyDown={(e) => { if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault(); }}
-                              style={{ height: '36px', width: '90px', fontSize: '13.5px', fontWeight: '700', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '0 10px', outline: 'none', fontFamily: 'inherit', textAlign: 'center', color: accent, background: isTargetsReviewLocked || isBatchFrozen || isReadOnly ? '#f8fafc' : '#ffffff', cursor: isTargetsReviewLocked || isBatchFrozen || isReadOnly ? 'not-allowed' : 'text' }}
+                              className="pc-setup-target-input"
+                              style={{
+                                color: 'var(--brand-primary)',
+                                background: isTargetsReviewLocked || isBatchFrozen || isReadOnly ? '#f8fafc' : '#ffffff',
+                                cursor: isTargetsReviewLocked || isBatchFrozen || isReadOnly ? 'not-allowed' : 'text'
+                              }}
                             />
                           </td>
                         </tr>
@@ -1432,10 +1382,10 @@ export default function ProgrammeCoordinatorSetupWorkflow({
             {/* PSO Targets */}
             {normPSOs.length > 0 && (
               <div>
-                <div style={{ fontSize: '11px', fontWeight: '700', color: '#059669', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>
+                <div className="pc-setup-section-title pc-setup-section-title--pso">
                   Programme Specific Outcomes — Target Levels ({normPSOs.length} PSOs)
                 </div>
-                <div style={{ ...surface, overflow: 'hidden', padding: 0 }}>
+                <div className="pc-setup-course-table-card">
                   <table className="audit-data-table">
                     <thead>
                       <tr>
@@ -1448,7 +1398,7 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                       {normPSOs.map((pso) => (
                         <tr key={pso.code}>
                           <td style={{ textAlign: 'center', fontWeight: '700', color: '#059669' }}>{pso.code}</td>
-                          <td style={{ fontSize: '12.5px', color: ink }}>{pso.statement}</td>
+                          <td className="pc-setup-course-name-cell" style={{ fontSize: '12.5px' }}>{pso.statement}</td>
                           <td style={{ textAlign: 'center' }}>
                             <input
                               type="number" min={0} max={3} step={0.1}
@@ -1457,7 +1407,12 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                               onChange={(e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) setPsoTargetDraft((prev) => ({ ...prev, [pso.code]: v })); }}
                               onBlur={(e) => { const num = parseFloat(e.target.value); const v = isNaN(num) ? 2.0 : Math.min(3, Math.max(0, num)); setPsoTargetDraft((prev) => ({ ...prev, [pso.code]: Math.round(v * 10) / 10 })); }}
                               onKeyDown={(e) => { if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault(); }}
-                              style={{ height: '36px', width: '90px', fontSize: '13.5px', fontWeight: '700', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '0 10px', outline: 'none', fontFamily: 'inherit', textAlign: 'center', color: '#059669', background: isTargetsReviewLocked || isBatchFrozen || isReadOnly ? '#f8fafc' : '#ffffff', cursor: isTargetsReviewLocked || isBatchFrozen || isReadOnly ? 'not-allowed' : 'text' }}
+                              className="pc-setup-target-input"
+                              style={{
+                                color: '#059669',
+                                background: isTargetsReviewLocked || isBatchFrozen || isReadOnly ? '#f8fafc' : '#ffffff',
+                                cursor: isTargetsReviewLocked || isBatchFrozen || isReadOnly ? 'not-allowed' : 'text'
+                              }}
                             />
                           </td>
                         </tr>
@@ -1574,12 +1529,12 @@ export default function ProgrammeCoordinatorSetupWorkflow({
               return null;
             }
             return (
-              <div style={{ ...surface, overflow: 'hidden', padding: 0, marginTop: '8px' }}>
-                <div style={{ padding: '12px 16px', borderBottom: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: '13px', fontWeight: '800', color: ink }}>
+              <div className="pc-setup-course-table-card" style={{ marginTop: '8px' }}>
+                <div className="pc-setup-card-header-sub">
+                  <span style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-primary)' }}>
                     Indirect Attainment Table
                   </span>
-                  <span style={{ fontSize: '11px', color: muted }}>Values range from 1.00 to 3.00</span>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Values range from 1.00 to 3.00</span>
                 </div>
 
                 <div className="report-table-scroll">
@@ -1599,14 +1554,14 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                       {/* 1. Programme End Survey Row (if exists) */}
                       {hasSurveyData && (
                         <tr>
-                          <td style={{ fontWeight: '700', color: ink }}>Programme End Survey (Excel)</td>
+                          <td style={{ fontWeight: '700', color: 'var(--text-primary)' }}>Programme End Survey (Excel)</td>
                           <td style={{ textAlign: 'center' }}>
                             <span style={{ fontSize: '10.5px', background: '#f0fdf4', color: '#166534', padding: '1px 6px', borderRadius: '4px', fontWeight: '700' }}>SURVEY</span>
                           </td>
                           {allOutcomes.map((out) => {
                             const row = resultRows.find((r) => r.code === out.code);
                             return (
-                              <td key={out.code} style={{ textAlign: 'center', fontWeight: row ? '700' : 'normal', color: row ? ink : '#94a3b8' }}>
+                              <td key={out.code} style={{ textAlign: 'center', fontWeight: row ? '700' : 'normal', color: row ? 'var(--text-primary)' : '#94a3b8' }}>
                                 {row ? Number(row.score).toFixed(2) : '—'}
                               </td>
                             );
@@ -1617,9 +1572,9 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                       {/* 2. Individual Events and Surveys */}
                       {indirectAssessments.map((a) => (
                         <tr key={a.id}>
-                          <td style={{ fontWeight: '600', color: ink }}>{a.name}</td>
+                          <td style={{ fontWeight: '600', color: 'var(--text-primary)' }}>{a.name}</td>
                           <td style={{ textAlign: 'center' }}>
-                            <span style={{ fontSize: '10.5px', background: a.type === 'EVENT' ? '#eef2ff' : '#f5f3ff', color: a.type === 'EVENT' ? accent : '#7c3aed', padding: '1px 6px', borderRadius: '4px', fontWeight: '700' }}>
+                            <span style={{ fontSize: '10.5px', background: a.type === 'EVENT' ? '#eef2ff' : '#f5f3ff', color: a.type === 'EVENT' ? 'var(--brand-primary)' : '#7c3aed', padding: '1px 6px', borderRadius: '4px', fontWeight: '700' }}>
                               {a.type}
                             </span>
                           </td>
@@ -1627,7 +1582,7 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                             const score = a.scores?.[out.code];
                             const has = score !== undefined && score !== null;
                             return (
-                              <td key={out.code} style={{ textAlign: 'center', fontWeight: has ? '700' : 'normal', color: has ? ink : '#94a3b8' }}>
+                              <td key={out.code} style={{ textAlign: 'center', fontWeight: has ? '700' : 'normal', color: has ? 'var(--text-primary)' : '#94a3b8' }}>
                                 {has ? Number(score).toFixed(2) : '—'}
                               </td>
                             );
@@ -1647,7 +1602,7 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                           const score = consolidatedScores[out.code];
                           const has = score !== undefined && score !== null;
                           return (
-                            <td key={out.code} style={{ textAlign: 'center', fontWeight: '800', color: has ? accent : '#94a3b8', background: '#eef2ff' }}>
+                            <td key={out.code} style={{ textAlign: 'center', fontWeight: '800', color: has ? 'var(--brand-primary)' : '#94a3b8', background: '#eef2ff' }}>
                               {has ? Number(score).toFixed(2) : '—'}
                             </td>
                           );
@@ -1663,35 +1618,21 @@ export default function ProgrammeCoordinatorSetupWorkflow({
           return (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {/* Top Step Header */}
-            <div style={{ paddingBottom: '14px', borderBottom: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+            <div className="pc-setup-card-header" style={{ marginBottom: 0 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: ink }}>Indirect Programme Attainment</h3>
+                <h3 className="pc-setup-card-title">Indirect Programme Attainment</h3>
               </div>
 
               {/* Sub-Tab Navigation Switcher */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#f1f5f9', padding: '4px', borderRadius: '10px' }}>
+              <div className="pc-setup-indirect-nav-strip">
                 <button
                   type="button"
                   onClick={() => setIndirectTab('events')}
-                  style={{
-                    padding: '7px 16px',
-                    borderRadius: '7px',
-                    border: 'none',
-                    fontSize: '12.5px',
-                    fontWeight: '700',
-                    cursor: 'pointer',
-                    background: indirectTab === 'events' ? '#ffffff' : 'transparent',
-                    color: indirectTab === 'events' ? accent : muted,
-                    boxShadow: indirectTab === 'events' ? '0 1px 4px rgba(0,0,0,0.08)' : 'none',
-                    fontFamily: 'inherit',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                  }}
+                  className={`pc-setup-indirect-nav-btn ${indirectTab === 'events' ? 'pc-setup-indirect-nav-btn--active' : ''}`}
                 >
                   <Award size={14} /> Surveys &amp; Co-Curricular Events
                   {indirectAssessments.length > 0 && (
-                    <span style={{ fontSize: '10px', background: indirectTab === 'events' ? '#eef2ff' : '#e2e8f0', color: indirectTab === 'events' ? accent : ink, padding: '1px 6px', borderRadius: '10px', fontWeight: '800' }}>
+                    <span style={{ fontSize: '10px', background: indirectTab === 'events' ? '#eef2ff' : '#e2e8f0', color: indirectTab === 'events' ? 'var(--brand-primary)' : 'var(--text-primary)', padding: '1px 6px', borderRadius: '10px', fontWeight: '800' }}>
                       {indirectAssessments.length}
                     </span>
                   )}
@@ -1699,21 +1640,7 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                 <button
                   type="button"
                   onClick={() => setIndirectTab('exit_survey')}
-                  style={{
-                    padding: '7px 16px',
-                    borderRadius: '7px',
-                    border: 'none',
-                    fontSize: '12.5px',
-                    fontWeight: '700',
-                    cursor: 'pointer',
-                    background: indirectTab === 'exit_survey' ? '#ffffff' : 'transparent',
-                    color: indirectTab === 'exit_survey' ? accent : muted,
-                    boxShadow: indirectTab === 'exit_survey' ? '0 1px 4px rgba(0,0,0,0.08)' : 'none',
-                    fontFamily: 'inherit',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                  }}
+                  className={`pc-setup-indirect-nav-btn ${indirectTab === 'exit_survey' ? 'pc-setup-indirect-nav-btn--active' : ''}`}
                 >
                   <ClipboardList size={14} /> Programme End Survey
                   {hasSurveyData ? (
@@ -1749,8 +1676,8 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                 {/* Section Header */}
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
                   <div>
-                    <h4 style={{ margin: 0, fontSize: '14.5px', fontWeight: '800', color: ink }}>Surveys &amp; Co-Curricular Events List</h4>
-                    <p style={{ margin: '2px 0 0', fontSize: '12px', color: muted }}>
+                    <h4 style={{ margin: 0, fontSize: '14.5px', fontWeight: '800', color: 'var(--text-primary)' }}>Surveys &amp; Co-Curricular Events List</h4>
+                    <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
                       Add hackathons, seminars, alumni surveys, or employer feedback with direct outcome ratings (0.00 – 3.00).
                     </p>
                   </div>
@@ -1764,7 +1691,7 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                         padding: '0 16px',
                         fontSize: '12.5px',
                         fontWeight: '700',
-                        background: accent,
+                        background: 'var(--brand-primary)',
                         color: '#ffffff',
                         border: 'none',
                         borderRadius: '8px',
@@ -1784,10 +1711,10 @@ export default function ProgrammeCoordinatorSetupWorkflow({
 
                 {/* Empty State */}
                 {indirectAssessments.length === 0 ? (
-                  <div style={{ ...surface, padding: '40px 24px', textAlign: 'center', background: '#ffffff', border: '1.5px dashed #cbd5e1', borderRadius: '12px' }}>
+                  <div className="pc-setup-empty-card">
                     <Award size={36} style={{ color: '#94a3b8', margin: '0 auto 10px' }} />
-                    <h4 style={{ margin: '0 0 6px', fontSize: '15px', fontWeight: '800', color: ink }}>No Surveys or Co-Curricular Events Added</h4>
-                    <p style={{ margin: '0 auto 16px', fontSize: '12.5px', color: muted, maxWidth: '540px', lineHeight: 1.5 }}>
+                    <h4 style={{ margin: '0 0 6px', fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)' }}>No Surveys or Co-Curricular Events Added</h4>
+                    <p style={{ margin: '0 auto 16px', fontSize: '12.5px', color: 'var(--text-muted)', maxWidth: '540px', lineHeight: 1.5 }}>
                       You can add co-curricular events (e.g. Smart India Hackathon, Technical Symposiums) or stakeholder surveys (e.g. Alumni Exit Survey, Employer Feedback). The system will compute the consolidated indirect attainment average across all entries.
                     </p>
                     {!isReadOnly && (
@@ -1800,7 +1727,7 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                           padding: '0 18px',
                           fontSize: '12.5px',
                           fontWeight: '700',
-                          background: accent,
+                          background: 'var(--brand-primary)',
                           color: '#ffffff',
                           border: 'none',
                           borderRadius: '8px',
@@ -1821,7 +1748,7 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                       const isEvent = item.type === 'EVENT';
                       const scoreEntries = Object.entries(item.scores || {});
                       return (
-                        <div key={item.id} style={{ ...surface, padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                        <div key={item.id} className="pc-setup-event-card">
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                               <span style={{
@@ -1830,14 +1757,14 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                                 fontSize: '11px',
                                 fontWeight: '800',
                                 background: isEvent ? '#eef2ff' : '#f5f3ff',
-                                color: isEvent ? accent : '#7c3aed',
+                                color: isEvent ? 'var(--brand-primary)' : '#7c3aed',
                                 border: isEvent ? '1px solid #c7d2fe' : '1px solid #ddd6fe',
                               }}>
                                 {isEvent ? 'EVENT' : 'SURVEY'}
                               </span>
-                              <strong style={{ fontSize: '14.5px', color: ink }}>{item.name}</strong>
+                              <strong style={{ fontSize: '14.5px', color: 'var(--text-primary)' }}>{item.name}</strong>
                               {item.createdAt && (
-                                <span style={{ fontSize: '11px', color: muted }}>
+                                <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                                   Added on {new Date(item.createdAt).toLocaleDateString()}
                                 </span>
                               )}
@@ -1855,7 +1782,7 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                                     fontSize: '12px',
                                     fontWeight: '700',
                                     background: '#ffffff',
-                                    color: accent,
+                                    color: 'var(--brand-primary)',
                                     border: '1px solid #c7d2fe',
                                     borderRadius: '6px',
                                     cursor: isBatchFrozen ? 'not-allowed' : 'pointer',
@@ -1894,12 +1821,12 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                           </div>
 
                           {item.description && (
-                            <p style={{ margin: 0, fontSize: '12px', color: muted }}>{item.description}</p>
+                            <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>{item.description}</p>
                           )}
 
                           {/* Outcome Scores Row */}
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center', paddingTop: '4px' }}>
-                            <span style={{ fontSize: '11px', fontWeight: '700', color: muted, marginRight: '4px' }}>Attainment Scores:</span>
+                            <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', marginRight: '4px' }}>Attainment Scores:</span>
                             {scoreEntries.length === 0 ? (
                               <span style={{ fontSize: '11.5px', color: '#94a3b8', fontStyle: 'italic' }}>No outcome scores specified</span>
                             ) : (
@@ -1910,7 +1837,7 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                                   fontSize: '11.5px',
                                   fontWeight: '700',
                                   background: code.startsWith('PSO') ? '#ecfdf5' : '#f8fafc',
-                                  color: code.startsWith('PSO') ? '#059669' : accent,
+                                  color: code.startsWith('PSO') ? '#059669' : 'var(--brand-primary)',
                                   border: code.startsWith('PSO') ? '1px solid #a7f3d0' : '1px solid #e2e8f0',
                                   display: 'inline-flex',
                                   alignItems: 'center',
@@ -1918,7 +1845,7 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                                   fontFamily: 'inherit',
                                 }}>
                                   <span>{code}:</span>
-                                  <strong style={{ color: ink }}>{Number(score).toFixed(2)}</strong>
+                                  <strong style={{ color: 'var(--text-primary)' }}>{Number(score).toFixed(2)}</strong>
                                 </span>
                               ))
                             )}
@@ -1939,8 +1866,8 @@ export default function ProgrammeCoordinatorSetupWorkflow({
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div style={{ paddingBottom: '12px', borderBottom: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
                   <div>
-                    <h4 style={{ margin: 0, fontSize: '14.5px', fontWeight: '800', color: ink }}>Programme End Survey Excel Upload</h4>
-                    <p style={{ margin: '2px 0 0', fontSize: '12px', color: muted }}>
+                    <h4 style={{ margin: 0, fontSize: '14.5px', fontWeight: '800', color: 'var(--text-primary)' }}>Programme End Survey Excel Upload</h4>
+                    <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
                       Upload the student exit survey spreadsheet to calculate indirect attainment based on graduate responses.
                     </p>
                   </div>
@@ -1960,31 +1887,31 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                 {hasSurveyData && !programmeSurveyError && <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '8px', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '8px', color: '#166534', fontSize: '13px' }}><CheckCircle2 size={18} />Programme end survey processed successfully.</div>}
 
                 {!isReadOnly ? (
-                  <div style={{ ...surface, padding: '24px', textAlign: 'center', background: '#ffffff' }}>
+                  <div className="pc-setup-upload-dropzone" style={{ background: '#ffffff', textAlign: 'center' }}>
                     <div style={{ border: '2px dashed #cbd5e1', borderRadius: '12px', padding: '28px', background: '#f8fafc', maxWidth: '720px', margin: '0 auto' }}>
                       {programmeSurveyUploading ? (
-                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}><Loader2 size={36} className="animate-spin" style={{ color: accent }} /><strong style={{ color: ink }}>Uploading and calculating programme attainment...</strong></div>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}><Loader2 size={36} className="animate-spin" style={{ color: 'var(--brand-primary)' }} /><strong style={{ color: 'var(--text-primary)' }}>Uploading and calculating programme attainment...</strong></div>
                       ) : <>
-                        <Upload size={36} style={{ color: accent, marginBottom: '8px' }} />
-                        <strong style={{ display: 'block', fontSize: '15px', color: ink }}>Upload Programme End Survey Excel File (.xlsx, .xls)</strong>
-                        <p style={{ margin: '4px 0 14px', fontSize: '12px', color: muted }}>Excel survey ratings mapped to the programme batch PO and PSO outcomes.</p>
+                        <Upload size={36} style={{ color: 'var(--brand-primary)', marginBottom: '8px' }} />
+                        <strong style={{ display: 'block', fontSize: '15px', color: 'var(--text-primary)' }}>Upload Programme End Survey Excel File (.xlsx, .xls)</strong>
+                        <p style={{ margin: '4px 0 14px', fontSize: '12px', color: 'var(--text-muted)' }}>Excel survey ratings mapped to the programme batch PO and PSO outcomes.</p>
                         <input type="file" accept=".xlsx,.xls" id="programme-survey-file-input" style={{ display: 'none' }} onChange={handleProgrammeSurveyUpload} disabled={programmeSurveyUploading || !programmeId || !batchId || isBatchFrozen} />
-                        <label htmlFor="programme-survey-file-input" style={{ height: '38px', padding: '0 16px', background: accent, color: '#ffffff', borderRadius: '8px', fontWeight: '700', fontSize: '12.5px', cursor: programmeId && batchId && !isBatchFrozen ? 'pointer' : 'not-allowed', opacity: programmeId && batchId && !isBatchFrozen ? 1 : 0.5, display: 'inline-flex', alignItems: 'center', gap: '6px' }}><Upload size={15} /> Select Survey Excel</label>
+                        <label htmlFor="programme-survey-file-input" style={{ height: '38px', padding: '0 16px', background: 'var(--brand-primary)', color: '#ffffff', borderRadius: '8px', fontWeight: '700', fontSize: '12.5px', cursor: programmeId && batchId && !isBatchFrozen ? 'pointer' : 'not-allowed', opacity: programmeId && batchId && !isBatchFrozen ? 1 : 0.5, display: 'inline-flex', alignItems: 'center', gap: '6px' }}><Upload size={15} /> Select Survey Excel</label>
                       </>}
                     </div>
                   </div>
                 ) : !hasSurveyData ? (
-                  <div style={{ ...surface, padding: '20px', textAlign: 'center', background: '#f8fafc', color: muted, fontSize: '13px' }}>
+                  <div className="pc-setup-empty-card" style={{ padding: '20px', color: 'var(--text-muted)', fontSize: '13px' }}>
                     No programme end survey Excel spreadsheet uploaded for this batch.
                   </div>
                 ) : null}
 
                 {/* Student Response Matrix Table (matching Reports Hub Indirect Attainment) */}
-                <div style={{ ...surface, overflow: 'hidden', padding: 0 }}>
-                  <div style={{ padding: '14px 16px', borderBottom: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <h4 style={{ margin: 0, fontSize: '14px', fontWeight: '800', color: ink }}>Programme End Survey Student Responses</h4>
+                <div className="pc-setup-course-table-card">
+                  <div className="pc-setup-card-header-sub">
+                    <h4 style={{ margin: 0, fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)' }}>Programme End Survey Student Responses</h4>
                     {hasSurveyData && indirectStudents.length > 0 && (
-                      <span style={{ fontSize: '11px', color: muted, fontWeight: '600' }}>
+                      <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>
                         {indirectStudents.length} Students Processed
                       </span>
                     )}
@@ -2017,7 +1944,7 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                               <tr key={`${student.prn ?? student.studentPrn ?? 'student'}-${student.srNo ?? index}`}>
                                 <td style={{ textAlign: 'center', fontWeight: '600' }}>{student.srNo ?? index + 1}</td>
                                 <td style={{ fontWeight: '600' }}>{student.prn ?? student.studentPrn ?? '—'}</td>
-                                <td style={{ fontSize: '12.5px', color: ink }}>{student.studentName ?? student.name ?? '—'}</td>
+                                <td style={{ fontSize: '12.5px', color: 'var(--text-primary)' }}>{student.studentName ?? student.name ?? '—'}</td>
                                 {effectivePOs.map((po) => (
                                   <td key={po.code} style={{ textAlign: 'center', fontWeight: '700' }}>
                                     {valueOrDash(responseValue(student, po.code))}
@@ -2031,9 +1958,9 @@ export default function ProgrammeCoordinatorSetupWorkflow({
                               </tr>
                             ))}
                             <tr style={{ background: '#f1f5f9', fontWeight: '800' }}>
-                              <td colSpan={3} style={{ textAlign: 'right', paddingRight: '16px', color: ink }}>Average Attainment (Indirect)</td>
+                              <td colSpan={3} style={{ textAlign: 'right', paddingRight: '16px', color: 'var(--text-primary)' }}>Average Attainment (Indirect)</td>
                               {effectivePOs.map((po) => (
-                                <td key={po.code} style={{ textAlign: 'center', color: accent, fontWeight: '800' }}>
+                                <td key={po.code} style={{ textAlign: 'center', color: 'var(--brand-primary)', fontWeight: '800' }}>
                                   {valueOrDash(surveyPoMap[po.code])}
                                 </td>
                               ))}
@@ -2061,11 +1988,13 @@ export default function ProgrammeCoordinatorSetupWorkflow({
         {/* ── STEP 4: PROGRAMME ATR ───────────────────────────────────────── */}
         {currentStep === 4 && (
           <div>
-            <div style={{ marginBottom: '16px', paddingBottom: '14px', borderBottom: '1px solid #f1f5f9' }}>
-              <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: ink }}>Programme Action Taken Report (ATR)</h3>
-              <p style={{ margin: '3px 0 0', fontSize: '12px', color: muted }}>
-                Fill and review the PO/PSO Action Taken Report for <strong>{selectedProgramme.name}</strong> ({selectedProgramme.code}) before final review.
-              </p>
+            <div className="pc-setup-card-header">
+              <div>
+                <h3 className="pc-setup-card-title">Programme Action Taken Report (ATR)</h3>
+                <p className="pc-setup-card-desc">
+                  Fill and review the PO/PSO Action Taken Report for <strong>{selectedProgramme.name}</strong> ({selectedProgramme.code}) before final review.
+                </p>
+              </div>
             </div>
             <div style={{ padding: '4px 0' }}>
               <ProgrammeATR
@@ -2084,11 +2013,13 @@ export default function ProgrammeCoordinatorSetupWorkflow({
         {/* ── STEP 5: REVIEW & CONFIRM ────────────────────────────────────── */}
         {currentStep === 5 && (
           <div>
-            <div style={{ marginBottom: '16px', paddingBottom: '14px', borderBottom: '1px solid #f1f5f9' }}>
-              <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: ink }}>Review &amp; Confirm</h3>
-              <p style={{ margin: '3px 0 0', fontSize: '12px', color: muted }}>
-                Verify the programme setup and ATR reports for <strong>{selectedProgramme.name}</strong> before finishing.
-              </p>
+            <div className="pc-setup-card-header">
+              <div>
+                <h3 className="pc-setup-card-title">Review &amp; Confirm</h3>
+                <p className="pc-setup-card-desc">
+                  Verify the programme setup and ATR reports for <strong>{selectedProgramme.name}</strong> before finishing.
+                </p>
+              </div>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '10px', padding: '14px 16px', marginBottom: '18px' }}>
@@ -2102,15 +2033,15 @@ export default function ProgrammeCoordinatorSetupWorkflow({
             </div>
 
             {/* Summary cards */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px', marginBottom: '24px' }}>
+            <div className="pc-setup-review-grid">
               {[
-                { label: 'Programme',     value: selectedProgramme.code,           color: accent    },
-                { label: 'Courses Added', value: `${programmeBatchCourses.length} courses`, color: accent },
-                { label: 'POs Targeted',  value: `${activePOs.length} POs`,        color: accent    },
+                { label: 'Programme',     value: selectedProgramme.code,           color: 'var(--brand-primary)' },
+                { label: 'Courses Added', value: `${programmeBatchCourses.length} courses`, color: 'var(--brand-primary)' },
+                { label: 'POs Targeted',  value: `${activePOs.length} POs`,        color: 'var(--brand-primary)' },
                 { label: 'PSOs Targeted', value: `${normPSOs.length} PSOs`,        color: '#059669' },
               ].map((item) => (
-                <div key={item.label} style={{ ...surface, padding: '14px 16px' }}>
-                  <div style={{ fontSize: '11px', fontWeight: '700', color: muted, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>{item.label}</div>
+                <div key={item.label} className="pc-setup-review-card">
+                  <div className="pc-setup-section-title" style={{ marginBottom: '6px' }}>{item.label}</div>
                   <div style={{ fontSize: '18px', fontWeight: '800', color: item.color }}>{item.value}</div>
                 </div>
               ))}
@@ -2119,12 +2050,12 @@ export default function ProgrammeCoordinatorSetupWorkflow({
             {/* Target summary tables */}
             {activePOs.length > 0 && (
               <div style={{ marginBottom: '16px' }}>
-                <div style={{ fontSize: '11px', fontWeight: '700', color: muted, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>PO Target Summary</div>
+                <div className="pc-setup-section-title">PO Target Summary</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                   {activePOs.map((po) => (
-                    <div key={po.code} style={{ ...surface, padding: '8px 14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ fontSize: '12px', fontWeight: '700', color: accent }}>{po.code}</span>
-                      <span style={{ fontSize: '13px', fontWeight: '800', color: ink }}>{(poTargetDraft[po.code] ?? 2.0).toFixed(1)}</span>
+                    <div key={po.code} className="pc-setup-review-target-chip">
+                      <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--brand-primary)' }}>{po.code}</span>
+                      <span style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-primary)' }}>{(poTargetDraft[po.code] ?? 2.0).toFixed(1)}</span>
                     </div>
                   ))}
                 </div>
@@ -2133,12 +2064,12 @@ export default function ProgrammeCoordinatorSetupWorkflow({
 
             {normPSOs.length > 0 && (
               <div>
-                <div style={{ fontSize: '11px', fontWeight: '700', color: muted, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>PSO Target Summary</div>
+                <div className="pc-setup-section-title pc-setup-section-title--pso">PSO Target Summary</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                   {normPSOs.map((pso) => (
-                    <div key={pso.code} style={{ ...surface, padding: '8px 14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div key={pso.code} className="pc-setup-review-target-chip">
                       <span style={{ fontSize: '12px', fontWeight: '700', color: '#059669' }}>{pso.code}</span>
-                      <span style={{ fontSize: '13px', fontWeight: '800', color: ink }}>{(psoTargetDraft[pso.code] ?? 2.0).toFixed(1)}</span>
+                      <span style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-primary)' }}>{(psoTargetDraft[pso.code] ?? 2.0).toFixed(1)}</span>
                     </div>
                   ))}
                 </div>
@@ -2151,25 +2082,14 @@ export default function ProgrammeCoordinatorSetupWorkflow({
       </div>{/* end step content */}
 
       {/* ── FOOTER NAV ────────────────────────────────────────────────────── */}
-      {!isStandaloneView && <div style={{
-        ...surface,
-        padding: '14px 20px',
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        marginTop: '20px',
-      }}>
+      {!isStandaloneView && <div className="pc-setup-footer-nav">
         {/* Extreme Left: Previous */}
-        <div style={{ minWidth: '160px', display: 'flex', justifyContent: 'flex-start' }}>
+        <div className="pc-setup-footer-left">
           {currentStep > 1 && (
             <button
-              className="btn btn-primary"
+              className="btn pc-setup-btn-prev"
               type="button"
               onClick={handlePrevStep}
-              style={{
-                height: '40px', padding: '0 18px', fontSize: '13px', fontWeight: '600',
-                background: '#f8fafc', color: ink, border: '1px solid #e2e8f0',
-                borderRadius: '8px', cursor: 'pointer',
-                display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'inherit',
-              }}
             >
               <ArrowLeft size={14} /> Previous Step
             </button>
@@ -2177,17 +2097,16 @@ export default function ProgrammeCoordinatorSetupWorkflow({
         </div>
 
         {/* Middle: Step dots & steps remaining */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ display: 'flex', gap: '4px' }}>
+        <div className="pc-setup-footer-center">
+          <div className="pc-setup-footer-dots">
             {STEPS.map((s) => (
               <div
                 key={s.number}
                 onClick={() => goToStep(s.number)}
+                className="pc-setup-footer-dot"
                 style={{
                   width: currentStep === s.number ? '20px' : '6px',
-                  height: '6px', borderRadius: '3px',
-                  background: stepDone[s.number - 1] ? '#16a34a' : currentStep === s.number ? accent : '#e2e8f0',
-                  transition: 'all .2s', cursor: 'pointer',
+                  background: stepDone[s.number - 1] ? '#16a34a' : currentStep === s.number ? 'var(--brand-primary)' : '#e2e8f0',
                 }}
               />
             ))}
@@ -2204,7 +2123,7 @@ export default function ProgrammeCoordinatorSetupWorkflow({
             </span>
           ) : (
             <span style={{
-              fontSize: '11.5px', fontWeight: '600', color: muted,
+              fontSize: '11.5px', fontWeight: '600', color: 'var(--text-muted)',
               background: '#f8fafc', border: '1px solid #e2e8f0',
               borderRadius: '6px', padding: '3px 10px',
             }}>
@@ -2214,18 +2133,13 @@ export default function ProgrammeCoordinatorSetupWorkflow({
         </div>
 
         {/* Extreme Right: Save & Continue / Finish */}
-        <div style={{ minWidth: '160px', display: 'flex', justifyContent: 'flex-end' }}>
+        <div className="pc-setup-footer-right">
           {currentStep < STEPS.length ? (
             <button
               type="button"
               onClick={handleSaveAndNext}
               disabled={isSavingStep}
-              style={{
-                height: '40px', padding: '0 22px', fontSize: '13.5px', fontWeight: '800',
-                background: '#ffffff', color: accent, border: `1px solid ${accent}`, borderRadius: '8px',
-                cursor: isSavingStep ? 'wait' : 'pointer', opacity: isSavingStep ? 0.65 : 1,
-                display: 'inline-flex', alignItems: 'center', gap: '7px', fontFamily: 'inherit',
-              }}
+              className="pc-setup-btn-next"
             >
               {isSavingStep ? 'Saving…' : isReadOnly ? 'Next Step' : 'Save & Continue'} <ArrowRight size={14} />
             </button>
@@ -2233,13 +2147,7 @@ export default function ProgrammeCoordinatorSetupWorkflow({
             <button
               type="button"
               onClick={handleFinish}
-              style={{
-                height: '40px', padding: '0 22px', fontSize: '13.5px', fontWeight: '800',
-                background: 'linear-gradient(135deg, #059669 0%, #10b981 100%)',
-                color: '#fff', border: 'none', borderRadius: '8px', cursor: 'pointer',
-                display: 'inline-flex', alignItems: 'center', gap: '7px', fontFamily: 'inherit',
-                boxShadow: '0 4px 14px rgba(16,185,129,0.3)',
-              }}
+              className="pc-setup-btn-finish"
             >
               <CheckCircle2 size={15} /> {isReadOnly ? 'Return to Dashboard' : 'Finish Setup & Go to Dashboard'}
             </button>

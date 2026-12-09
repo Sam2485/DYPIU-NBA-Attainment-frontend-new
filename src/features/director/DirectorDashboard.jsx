@@ -17,6 +17,8 @@ import {
 import { useAcademic } from '../../context/AcademicContext';
 import { useAuth } from '../../context/AuthContext';
 import { ScreenLoadingState, ScreenErrorState } from '../../components/common/ScreenState';
+import { GlassCard, StatCard, Button, Badge } from '../../components/ui';
+import './director.css';
 
 // ── Director 4-Step Setup Workflow Definition ────────────────────────────────
 const DIRECTOR_STEPS = [
@@ -158,130 +160,96 @@ export default function DirectorDashboard() {
   const schoolDisplayCode = directorDashboard?.school?.code ?? '—';
 
   return (
-    <div className="animated-page" style={{ paddingBottom: '48px' }}>
+    <div className="animated-page director-page-container">
 
       {/* ── HEADER ──────────────────────────────────────────────────────────── */}
-      <div style={{
-        ...surface,
-        padding: '20px 24px',
-        marginBottom: '20px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '16px',
-      }}>
-        <div style={{ flex: 1, minWidth: '240px' }}>
-          <div style={{ fontSize: '10.5px', fontWeight: '700', color: muted, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '4px' }}>
+      <GlassCard
+        padding="20px 24px"
+        className="director-dashboard-header"
+      >
+        <div className="director-dashboard-header-text">
+          <div className="director-eyebrow">
             Director Dashboard
           </div>
-          <h1 style={{ margin: 0, fontSize: '20px', color: ink, fontWeight: '800', letterSpacing: '-0.01em' }}>
+          <h1 className="director-dashboard-title">
             Welcome, {user?.name || 'School Director'}
           </h1>
-          <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: muted }}>
+          <p className="director-dashboard-subtitle">
             <strong style={{ color: ink }}>{schoolDisplayName}</strong> &nbsp;·&nbsp; {schoolDisplayCode}
           </p>
         </div>
         <div style={{ marginLeft: 'auto' }}>
-          <button
+          <Button
+            variant="primary"
             onClick={() => navigate(`/director/setup-workflow?step=${targetStepNum}`)}
-            style={{
-              height: '40px', padding: '0 20px', fontSize: '13px', fontWeight: '800',
-              background: accent, color: '#fff', border: 'none', borderRadius: '8px',
-              cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '7px',
-              fontFamily: 'inherit', flexShrink: 0,
-              boxShadow: '0 4px 14px rgba(79,70,229,0.28)',
-            }}
+            icon={PlayCircle}
           >
-            <PlayCircle size={15} />
             {targetStepNum === 1 && completedCount === 0
               ? 'Start School Setup Workflow (Step 1)'
               : completedCount === DIRECTOR_STEPS.length
               ? 'Manage School Structure'
               : `Continue Workflow (Step ${targetStepNum}: ${nextStep?.label || ''})`}
-            <ArrowRight size={14} />
-          </button>
+            <ArrowRight size={14} style={{ marginLeft: 4 }} />
+          </Button>
         </div>
-      </div>
+      </GlassCard>
 
       {/* ── STAT CARDS ──────────────────────────────────────────────────────── */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '14px', marginBottom: '20px' }}>
+      <div className="director-dashboard-kpi-grid">
+        <StatCard
+          label="Departments"
+          value={totalDepts ?? '—'}
+          subtitle={`In ${schoolDisplayCode}`}
+          icon={Building2}
+          variant="primary"
+        />
 
-        {/* Departments */}
-        <div style={{ ...surface, padding: '18px 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <span style={{ fontSize: '11.5px', fontWeight: '600', color: muted }}>Departments</span>
-            <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#eef2ff', display: 'grid', placeItems: 'center', color: accent }}>
-              <Building2 size={15} />
-            </div>
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', color: ink, lineHeight: 1 }}>{totalDepts ?? '—'}</div>
-          <div style={{ fontSize: '11.5px', color: muted, marginTop: '5px' }}>In {schoolDisplayCode}</div>
-        </div>
-
-        {/* HODs */}
-        <div style={{ ...surface, padding: '18px 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <span style={{ fontSize: '11.5px', fontWeight: '600', color: muted }}>HODs Assigned</span>
-            <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#f0fdf4', display: 'grid', placeItems: 'center', color: '#16a34a' }}>
-              <Users size={15} />
-            </div>
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', color: ink, lineHeight: 1 }}>
-            {assignedHODs ?? '—'}<span style={{ fontSize: '14px', fontWeight: '600', color: muted }}>/{totalDepts ?? '—'}</span>
-          </div>
-          <div style={{ fontSize: '11.5px', marginTop: '5px', fontWeight: '600', color: muted }}>
-            {assignedHODs !== null && totalDepts !== null && assignedHODs === totalDepts
+        <StatCard
+          label="HODs Assigned"
+          value={`${assignedHODs ?? '—'}/${totalDepts ?? '—'}`}
+          subtitle={
+            assignedHODs !== null && totalDepts !== null && assignedHODs === totalDepts
               ? 'All HODs Assigned'
               : assignedHODs !== null
                 ? `${assignedHODs} of ${totalDepts ?? 0} Assigned`
-                : 'Not provided by dashboard'}
-          </div>
-        </div>
+                : 'Not provided by dashboard'
+          }
+          icon={Users}
+          variant="success"
+        />
 
-        {/* Programmes */}
-        <div style={{ ...surface, padding: '18px 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <span style={{ fontSize: '11.5px', fontWeight: '600', color: muted }}>Programmes</span>
-            <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#f0f9ff', display: 'grid', placeItems: 'center', color: '#0284c7' }}>
-              <GraduationCap size={15} />
-            </div>
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', color: ink, lineHeight: 1 }}>{totalProgrammes ?? '—'}</div>
-          <div style={{ fontSize: '11.5px', color: muted, marginTop: '5px' }}>Degree programmes</div>
-        </div>
+        <StatCard
+          label="Programmes"
+          value={totalProgrammes ?? '—'}
+          subtitle="Degree programmes"
+          icon={GraduationCap}
+          variant="info"
+        />
 
-        {/* Workflow progress */}
-        <div style={{ ...surface, padding: '18px 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <span style={{ fontSize: '11.5px', fontWeight: '600', color: muted }}>Workflow Progress</span>
-            <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: progressPct === 100 ? '#f0fdf4' : '#fffbeb', display: 'grid', placeItems: 'center', color: progressPct === 100 ? '#16a34a' : '#d97706' }}>
-              <TrendingUp size={15} />
-            </div>
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: '800', color: progressPct === 100 ? '#16a34a' : ink, lineHeight: 1 }}>{progressPct}%</div>
-          <div style={{ marginTop: '8px', height: '5px', background: '#f1f5f9', borderRadius: '3px', overflow: 'hidden' }}>
-            <div style={{ width: `${progressPct}%`, height: '100%', background: progressPct === 100 ? '#10b981' : accent, borderRadius: '3px', transition: 'width .4s ease' }} />
-          </div>
-        </div>
-
+        <StatCard
+          label="Workflow Progress"
+          value={`${progressPct}%`}
+          subtitle={`${completedCount} of ${DIRECTOR_STEPS.length} Completed`}
+          icon={TrendingUp}
+          variant={progressPct === 100 ? 'success' : 'warning'}
+        />
       </div>
 
       {/* ── QUICK ACTIONS ───────────────────────────────────────────────────── */}
-      <div style={{ marginBottom: '20px' }}>
-        <div style={{ fontSize: '12px', fontWeight: '700', color: muted, letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '12px' }}>
+      <div className="director-quick-actions-section">
+        <div className="director-section-heading">
           Quick Actions
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
+        <div className="director-quick-actions-grid">
           {quickActions.map((action) => {
             const Icon = action.icon;
             return (
-              <div
+              <GlassCard
                 key={action.id}
+                interactive
                 onClick={() => navigate(action.path)}
-                style={{ ...surface, padding: '16px 18px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '14px', transition: 'box-shadow .15s ease, border-color .15s ease' }}
-                onMouseEnter={(e) => { e.currentTarget.style.boxShadow = '0 4px 16px rgba(0,0,0,0.06)'; e.currentTarget.style.borderColor = '#c7d2fe'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.borderColor = '#e2e8f0'; }}
+                padding="16px 18px"
+                style={{ display: 'flex', alignItems: 'center', gap: '14px' }}
               >
                 <div style={{ width: '38px', height: '38px', borderRadius: '9px', background: action.iconBg, color: action.iconColor, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                   <Icon size={18} />
@@ -290,28 +258,23 @@ export default function DirectorDashboard() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
                     <span style={{ fontSize: '13.5px', fontWeight: '700', color: ink }}>{action.title}</span>
                     {action.badge && (
-                      <span style={{
-                        fontSize: '10.5px', fontWeight: '700', borderRadius: '5px', padding: '1px 7px',
-                        background: action.badgeWarn ? '#fffbeb' : '#f0fdf4',
-                        color: action.badgeWarn ? '#b45309' : '#16a34a',
-                        border: `1px solid ${action.badgeWarn ? '#fde68a' : '#bbf7d0'}`,
-                      }}>
+                      <Badge status={action.badgeWarn ? 'warning' : 'success'}>
                         {action.badge}
-                      </span>
+                      </Badge>
                     )}
                   </div>
                   <p style={{ margin: 0, fontSize: '12px', color: muted, lineHeight: 1.4 }}>{action.desc}</p>
                 </div>
                 <ChevronRight size={16} style={{ color: '#cbd5e1', flexShrink: 0 }} />
-              </div>
+              </GlassCard>
             );
           })}
         </div>
       </div>
 
       {/* ── 4-STEP WORKFLOW PROGRESS ────────────────────────────────────────── */}
-      <div style={{ ...surface, padding: '20px 24px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px', flexWrap: 'wrap', gap: '10px' }}>
+      <GlassCard padding="20px 24px">
+        <div className="director-workflow-header">
           <div>
             <div style={{ fontSize: '14px', fontWeight: '700', color: ink }}>School Structure Setup Workflow</div>
             <div style={{ fontSize: '12px', color: muted, marginTop: '2px' }}>
@@ -320,7 +283,7 @@ export default function DirectorDashboard() {
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <span style={{ fontSize: '12.5px', fontWeight: '700', color: accent }}>{progressPct}%</span>
-            <div style={{ width: '120px', height: '6px', background: '#f1f5f9', borderRadius: '3px', overflow: 'hidden' }}>
+            <div className="director-progress-track">
               <div style={{ width: `${progressPct}%`, height: '100%', background: accent, borderRadius: '3px', transition: 'width .3s ease' }} />
             </div>
           </div>
@@ -393,7 +356,7 @@ export default function DirectorDashboard() {
             );
           })}
         </div>
-      </div>
+      </GlassCard>
 
     </div>
   );

@@ -6,17 +6,22 @@ import React from 'react';
  */
 export default function StatCard({
   label,
+  title, // alias for label
   value,
   trend,
   trendDirection = 'neutral', // 'up' | 'down' | 'neutral'
   subtitle,
+  description, // alias for subtitle
   icon: IconComponent,
-  variant = 'primary', // 'primary' | 'success' | 'warning' | 'danger'
+  variant = 'primary', // 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'purple'
   className = '',
   style = {},
   onClick,
   ...props
 }) {
+  const displayLabel = label || title || '';
+  const displaySubtitle = subtitle || description || '';
+
   const variantColors = {
     primary: {
       bg: 'var(--brand-subtle)',
@@ -38,9 +43,26 @@ export default function StatCard({
       color: 'var(--status-danger)',
       border: 'var(--status-danger-border)',
     },
+    info: {
+      bg: 'var(--status-info-bg)',
+      color: 'var(--status-info)',
+      border: 'var(--status-info-border)',
+    },
+    purple: {
+      bg: 'rgba(147, 51, 234, 0.12)',
+      color: '#9333ea',
+      border: 'rgba(147, 51, 234, 0.25)',
+    },
   };
 
   const currentVariant = variantColors[variant] || variantColors.primary;
+
+  const trendClass =
+    trendDirection === 'up'
+      ? 'stat-card-trend-up'
+      : trendDirection === 'down'
+      ? 'stat-card-trend-down'
+      : 'stat-card-trend-neutral';
 
   return (
     <div
@@ -52,64 +74,30 @@ export default function StatCard({
       }}
       {...props}
     >
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div
-          style={{
-            fontSize: 11,
-            fontWeight: 800,
-            color: 'var(--text-muted)',
-            textTransform: 'uppercase',
-            letterSpacing: '0.06em',
-          }}
-        >
-          {label}
-        </div>
-        <div
-          style={{
-            margin: '4px 0 0',
-            fontSize: 24,
-            fontWeight: 900,
-            color: 'var(--text-primary)',
-            lineHeight: 1.2,
-          }}
-        >
+      <div className="stat-card-content">
+        {displayLabel && (
+          <div className="stat-card-label">
+            {displayLabel}
+          </div>
+        )}
+        <div className="stat-card-value">
           {value}
         </div>
-        {(trend || subtitle) && (
-          <div
-            style={{
-              marginTop: 4,
-              fontSize: 11.5,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              color:
-                trendDirection === 'up'
-                  ? 'var(--status-success)'
-                  : trendDirection === 'down'
-                  ? 'var(--status-danger)'
-                  : 'var(--text-muted)',
-            }}
-          >
+        {(trend || displaySubtitle) && (
+          <div className={`stat-card-meta ${trendClass}`.trim()}>
             {trend && <span style={{ fontWeight: 800 }}>{trend}</span>}
-            {subtitle && <span style={{ color: 'var(--text-muted)' }}>{subtitle}</span>}
+            {displaySubtitle && <span style={{ color: 'var(--text-muted)' }}>{displaySubtitle}</span>}
           </div>
         )}
       </div>
 
       {IconComponent && (
         <div
+          className="stat-card-icon-box"
           style={{
-            width: 44,
-            height: 44,
-            borderRadius: 12,
             background: currentVariant.bg,
             border: `1px solid ${currentVariant.border}`,
             color: currentVariant.color,
-            display: 'grid',
-            placeItems: 'center',
-            flexShrink: 0,
-            boxShadow: 'var(--shadow-glass)',
           }}
         >
           {typeof IconComponent === 'function' ? (

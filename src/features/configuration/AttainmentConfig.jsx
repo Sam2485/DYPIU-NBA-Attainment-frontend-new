@@ -5,16 +5,9 @@ import { useAcademic } from '../../context/AcademicContext';
 import { useAttainment } from '../../context/attainment';
 import { useApproval } from '../../context/approval';
 import SectionSaveFooter from '../../components/layout/SectionSaveFooter';
+import './configuration.css';
 
 // ── Style tokens ───────────────────────────────────────────────────────────
-const surface = {
-  background: 'var(--surface-card)',
-  border: '1px solid var(--border-glass)',
-  borderRadius: 'var(--radius-xl)',
-  backdropFilter: 'var(--glass-blur)',
-  WebkitBackdropFilter: 'var(--glass-webkit-blur)',
-  boxShadow: 'var(--shadow-card)',
-};
 const ink = 'var(--text-primary)';
 const muted = 'var(--text-muted)';
 const accent = 'var(--brand-primary)';
@@ -340,105 +333,89 @@ export default function AttainmentConfig({
   return (
     <div className="animated-page">
       {/* Standard Header Banner */}
-      {!hideHeader && <div className="banner-dark-gradient" style={{ marginBottom: '20px' }}>
-        <div className="banner-content-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
-          <div>
-            <h2 style={{ margin: 0, fontSize: '20px', color: '#0f172a', fontWeight: '800' }}>
-              Attainment Settings
-            </h2>
-          </div>
+      {!hideHeader && (
+        <div className="banner-dark-gradient config-header-banner">
+          <div className="banner-content-row config-banner-row">
+            <div>
+              <h2 className="config-banner-title">
+                Attainment Settings
+              </h2>
+            </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            {isCourseCoordinator && <select
-              value={selectedCourseOffering?.id ?? ''}
-              onChange={(event) => {
-                const offering = assignedOfferings.find((item) => String(item.id) === event.target.value);
-                if (offering) selectCourseOffering(offering);
-              }}
-              disabled={!batchId || assignedOfferings.length === 0}
-              style={{ height: '38px', minWidth: '270px', padding: '0 10px', border: '1px solid var(--border-glass)', borderRadius: '8px', color: 'var(--text-primary)', background: 'var(--surface-input)', fontWeight: 700, fontFamily: 'inherit' }}
-            >
-              {assignedOfferings.length === 0 ? <option value="">No assigned courses for this programme batch</option> : assignedOfferings.map((offering) => <option key={offering.id} value={offering.id}>{offering.courseCode ?? offering.code ?? 'Course'} — {offering.courseName ?? offering.name ?? 'Programme-Batch Course'} · Sem {offering.semester ?? '—'}</option>)}
-            </select>}
-            {/* Course Selector Dropdown */}
-            {!isCourseCoordinator && <div style={{ position: 'relative' }}>
-              <select
-                value={activeCourseId}
-                onChange={(e) => setActiveCourseId(e.target.value)}
-                style={{
-                  height: '38px',
-                  fontSize: '13px',
-                  fontWeight: '700',
-                  color: '#4f46e5',
-                  border: '1.5px solid #c7d2fe',
-                  borderRadius: '8px',
-                  padding: '0 34px 0 14px',
-                  background: '#f5f3ff',
-                  minWidth: '250px',
-                  outline: 'none',
-                  appearance: 'none',
-                  cursor: 'pointer',
-                  fontFamily: 'inherit',
-                  boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
-                }}
-              >
-                {courseList.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.code} — {c.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                size={14}
-                style={{
-                  position: 'absolute',
-                  right: '12px',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  color: '#4f46e5',
-                  pointerEvents: 'none',
-                }}
-              />
-            </div>}
-
-            {!isLocked ? (
-              isCourseCoordinator ? (
-                <>
-                  <button className="btn btn-primary" onClick={handleSaveConfig} disabled={isSavingConfig || isConfigSaved} style={{ height: '38px', opacity: isSavingConfig || isConfigSaved ? 0.6 : 1, cursor: isSavingConfig || isConfigSaved ? 'not-allowed' : 'pointer' }}>
-                    <Save size={15} /> {isSavingConfig ? 'Saving…' : isConfigSaved ? 'Saved' : 'Save Attainment Settings'}
-                  </button>
-                  <button
-                    className="btn btn-primary"
-                    onClick={handleSubmitForReview}
-                    disabled={isSubmittingForReview || isSavingConfig || isPendingReview}
-                    style={{ height: '38px', background: 'var(--surface-card)', color: 'var(--brand-primary)', border: '1px solid var(--border-glass)', opacity: isSubmittingForReview || isSavingConfig || isPendingReview ? 0.5 : 1, cursor: isSubmittingForReview || isSavingConfig || isPendingReview ? 'not-allowed' : 'pointer' }}
+            <div className="config-banner-controls">
+              {isCourseCoordinator && (
+                <select
+                  value={selectedCourseOffering?.id ?? ''}
+                  onChange={(event) => {
+                    const offering = assignedOfferings.find((item) => String(item.id) === event.target.value);
+                    if (offering) selectCourseOffering(offering);
+                  }}
+                  disabled={!batchId || assignedOfferings.length === 0}
+                  className="config-coordinator-select"
+                >
+                  {assignedOfferings.length === 0 ? <option value="">No assigned courses for this programme batch</option> : assignedOfferings.map((offering) => <option key={offering.id} value={offering.id}>{offering.courseCode ?? offering.code ?? 'Course'} — {offering.courseName ?? offering.name ?? 'Programme-Batch Course'} · Sem {offering.semester ?? '—'}</option>)}
+                </select>
+              )}
+              {/* Course Selector Dropdown */}
+              {!isCourseCoordinator && (
+                <div className="config-course-select-wrapper">
+                  <select
+                    value={activeCourseId}
+                    onChange={(e) => setActiveCourseId(e.target.value)}
+                    className="config-course-select"
                   >
-                    <Send size={15} /> {isSubmittingForReview ? 'Submitting…' : isPendingReview ? 'Submitted' : 'Submit for Review'}
+                    {courseList.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.code} — {c.name}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    size={14}
+                    className="config-course-select-icon"
+                  />
+                </div>
+              )}
+
+              {!isLocked ? (
+                isCourseCoordinator ? (
+                  <>
+                    <button className="btn btn-primary" onClick={handleSaveConfig} disabled={isSavingConfig || isConfigSaved} style={{ height: '38px', opacity: isSavingConfig || isConfigSaved ? 0.6 : 1, cursor: isSavingConfig || isConfigSaved ? 'not-allowed' : 'pointer' }}>
+                      <Save size={15} /> {isSavingConfig ? 'Saving…' : isConfigSaved ? 'Saved' : 'Save Attainment Settings'}
+                    </button>
+                    <button
+                      className="btn btn-primary"
+                      onClick={handleSubmitForReview}
+                      disabled={isSubmittingForReview || isSavingConfig || isPendingReview}
+                      style={{ height: '38px', background: 'var(--surface-card)', color: 'var(--brand-primary)', border: '1px solid var(--border-glass)', opacity: isSubmittingForReview || isSavingConfig || isPendingReview ? 0.5 : 1, cursor: isSubmittingForReview || isSavingConfig || isPendingReview ? 'not-allowed' : 'pointer' }}
+                    >
+                      <Send size={15} /> {isSubmittingForReview ? 'Submitting…' : isPendingReview ? 'Submitted' : 'Submit for Review'}
+                    </button>
+                  </>
+                ) : (
+                  <button className="btn btn-primary" onClick={handleSaveConfig} style={{ height: '38px' }}>
+                    <Save size={15} /> {!isCoordinator ? 'Submit Configuration Proposal for Review' : 'Save Attainment Configurations'}
                   </button>
-                </>
+                )
               ) : (
-                <button className="btn btn-primary" onClick={handleSaveConfig} style={{ height: '38px' }}>
-                  <Save size={15} /> {!isCoordinator ? 'Submit Configuration Proposal for Review' : 'Save Attainment Configurations'}
-                </button>
-              )
-            ) : (
-              <span style={{ height: '38px', padding: '0 14px', fontSize: '12px', fontWeight: '700', background: '#f1f5f9', color: '#475569', border: '1px solid #cbd5e1', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                <Lock size={13} /> {isApproved ? 'Settings Locked' : 'Submitted — Pending Review'}
-              </span>
-            )}
+                <span className="config-locked-badge">
+                  <Lock size={13} /> {isApproved ? 'Settings Locked' : 'Submitted — Pending Review'}
+                </span>
+              )}
+            </div>
           </div>
         </div>
-      </div>}
+      )}
 
       {/* Verification / Rejection Status Banner */}
       {isApproved && (
-        <div style={{ background: '#f0fdf4', border: '1.5px solid #bbf7d0', borderRadius: '10px', padding: '14px 18px', display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
+        <div className="config-alert-approved">
           <CheckCircle2 size={20} style={{ color: '#16a34a', flexShrink: 0 }} />
           <div>
-            <span style={{ fontSize: '13.5px', fontWeight: '800', color: '#15803d' }}>
+            <span className="config-alert-approved-title">
               ✓ Approved & Locked by Programme Coordinator
             </span>
-            <span style={{ fontSize: '12px', color: '#166534', display: 'block', marginTop: '2px' }}>
+            <span className="config-alert-approved-desc">
               Attainment configuration has been verified and approved by {safeVerificationStore[activeCourseId]?.configReviewer || currentConfig.reviewedBy || 'Programme Coordinator'}. Settings are now locked.
             </span>
           </div>
@@ -446,13 +423,13 @@ export default function AttainmentConfig({
       )}
 
       {(currentVerificationStatus === 'REJECTED' || currentVerificationStatus === 'REVISION_REQUESTED' || currentVerificationStatus === 'NEEDS_REVISION') && (
-        <div style={{ background: '#fef2f2', border: '1.5px solid #fecaca', borderRadius: '10px', padding: '14px 18px', display: 'flex', alignItems: 'flex-start', gap: '12px', marginBottom: '20px' }}>
+        <div className="config-alert-revision">
           <AlertCircle size={20} style={{ color: '#dc2626', flexShrink: 0, marginTop: '2px' }} />
           <div>
-            <span style={{ fontSize: '13.5px', fontWeight: '800', color: '#991b1b' }}>
+            <span className="config-alert-revision-title">
               ⚠️ Action Required — Sent Back for Revisions by Programme Coordinator
             </span>
-            <span style={{ fontSize: '12.5px', color: '#b91c1c', display: 'block', marginTop: '3px', fontWeight: '600' }}>
+            <span className="config-alert-revision-desc">
               <strong>Remarks Forwarded:</strong> "{safeVerificationStore[activeCourseId]?.configRemarks || currentConfig.revisionReason || 'Please review threshold settings and revise target parameters before resubmission.'}"
             </span>
           </div>
@@ -460,69 +437,72 @@ export default function AttainmentConfig({
       )}
 
       {!suppressPendingMessage && isPendingReview && (
-        <div style={{ background: '#fffbeb', border: '1.5px solid #fde68a', borderRadius: '10px', padding: '14px 18px', display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
+        <div className="config-alert-pending">
           <Clock size={20} style={{ color: '#d97706', flexShrink: 0 }} />
-          <div><span style={{ fontSize: '13.5px', fontWeight: '800', color: '#92400e' }}>Submitted — Pending Programme Coordinator Review</span><span style={{ fontSize: '12px', color: '#b45309', display: 'block', marginTop: '2px' }}>Attainment settings are awaiting review by the Programme Coordinator.</span></div>
+          <div>
+            <span className="config-alert-pending-title">Submitted — Pending Programme Coordinator Review</span>
+            <span className="config-alert-pending-desc">Attainment settings are awaiting review by the Programme Coordinator.</span>
+          </div>
         </div>
       )}
 
       {/* Active Course Attainment Configuration Settings */}
-      <div className="card" style={{ marginBottom: '20px' }}>
-        <div className="card-header" style={{ marginBottom: '16px' }}>
+      <div className="card config-card">
+        <div className="card-header config-card-header">
           <div>
-            <h3 style={{ margin: 0, fontSize: '16px', color: '#0f172a', fontWeight: '800' }}>
+            <h3 className="config-card-title">
               Course Attainment Settings ({displayedCourseCode} - {displayedCourseName})
             </h3>
           </div>
 
           {isApproved ? (
-            <span className="badge badge-active" style={{ background: '#dcfce7', color: '#15803d', padding: '6px 14px', fontSize: '12px', fontWeight: '800' }}>
+            <span className="badge badge-active config-badge-approved">
               ✓ VERIFIED & APPROVED BY PROGRAMME COORDINATOR
             </span>
           ) : currentVerificationStatus === 'SUBMITTED' ? (
-            <span className="badge badge-pending" style={{ background: '#fef3c7', color: '#b45309', border: '1px solid #fde68a', padding: '6px 14px', fontSize: '12px', fontWeight: '800' }}>
+            <span className="badge badge-pending config-badge-pending">
               ⏳ SUBMITTED FOR PROGRAMME COORDINATOR REVIEW
             </span>
           ) : (
-            <span className="badge" style={{ background: '#f1f5f9', color: '#64748b', border: '1px solid #cbd5e1', padding: '6px 14px', fontSize: '12px', fontWeight: '700' }}>
+            <span className="badge config-badge-draft">
               DRAFT CONFIGURATION
             </span>
           )}
         </div>
 
         {/* ── ENHANCED FORM FIELDS FOR WEIGHTAGES AND THRESHOLD ────────────────── */}
-        <div className="grid-cards-2" style={{ gap: '20px', marginBottom: '24px' }}>
+        <div className="grid-cards-2 config-weightage-grid">
           {/* Direct & Indirect Assessment Weightage Field */}
-          <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '18px 20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '14px' }}>
+          <div className="config-param-card">
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div className="config-param-header">
+                <div className="config-param-label-row">
                   <Sliders size={16} style={{ color: '#4f46e5' }} />
-                  <label style={{ fontSize: '13.5px', fontWeight: '800', color: '#0f172a', margin: 0 }}>
+                  <label className="config-param-label">
                     Direct Assessment Weightage (%)
                   </label>
                 </div>
-                <span style={{ fontSize: '11px', fontWeight: '700', color: '#4f46e5', background: '#eef2ff', padding: '2px 8px', borderRadius: '6px' }}>
+                <span className="config-param-pill-blue">
                   Direct : Indirect Split
                 </span>
               </div>
-              <p style={{ margin: '0 0 12px', fontSize: '11.5px', color: '#64748b' }}>
+              <p className="config-param-desc">
                 Proportion of final CO attainment derived from Direct Examination vs. Indirect Course Exit Survey.
               </p>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px', background: isApproved ? 'var(--surface-input)' : 'var(--surface-card)', border: '1px solid var(--border-glass)', borderRadius: '10px', padding: '12px 16px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div className="config-param-input-box" style={{ background: isApproved ? 'var(--surface-input)' : 'var(--surface-card)' }}>
+              <div className="config-param-input-group">
                 <div style={{ position: 'relative' }}>
                   <input
                     type="number"
-                    className="form-input"
+                    className="form-input config-input-direct"
                     value={currentConfig.directWeight}
                     onChange={(e) => handleDirectWeightChange(e.target.value)}
                     disabled={isLocked}
                     min="0"
                     max="100"
-                    style={{ width: '84px', fontWeight: '900', fontSize: '16px', color: '#4f46e5', textAlign: 'center', padding: '6px 10px', border: '1.5px solid #c7d2fe', borderRadius: '8px', background: isApproved ? 'var(--surface-input)' : 'var(--surface-card)', cursor: isApproved ? 'not-allowed' : 'text' }}
+                    style={{ background: isApproved ? 'var(--surface-input)' : 'var(--surface-card)', cursor: isApproved ? 'not-allowed' : 'text' }}
                   />
                 </div>
                 <span style={{ fontSize: '13px', fontWeight: '800', color: '#475569' }}>% Direct Weight</span>
@@ -539,76 +519,76 @@ export default function AttainmentConfig({
             </div>
 
             {/* Visual ratio bar */}
-            <div style={{ display: 'flex', height: '8px', borderRadius: '4px', overflow: 'hidden', background: '#e2e8f0' }}>
-              <div style={{ width: `${currentConfig.directWeight}%`, background: '#4f46e5', transition: 'width 0.3s' }} title={`Direct: ${currentConfig.directWeight}%`} />
-              <div style={{ width: `${100 - currentConfig.directWeight}%`, background: '#38bdf8', transition: 'width 0.3s' }} title={`Indirect: ${100 - currentConfig.directWeight}%`} />
+            <div className="config-ratio-bar-track">
+              <div className="config-ratio-direct-fill" style={{ width: `${currentConfig.directWeight}%` }} title={`Direct: ${currentConfig.directWeight}%`} />
+              <div className="config-ratio-indirect-fill" style={{ width: `${100 - currentConfig.directWeight}%` }} title={`Indirect: ${100 - currentConfig.directWeight}%`} />
             </div>
           </div>
 
           {/* Direct Exam Threshold Marks Field */}
-          <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '18px 20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '14px' }}>
+          <div className="config-param-card">
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div className="config-param-header">
+                <div className="config-param-label-row">
                   <Target size={16} style={{ color: '#059669' }} />
-                  <label style={{ fontSize: '13.5px', fontWeight: '800', color: '#0f172a', margin: 0 }}>
+                  <label className="config-param-label">
                     Direct Exam Threshold Marks (%)
                   </label>
                 </div>
-                <span style={{ fontSize: '11px', fontWeight: '700', color: '#059669', background: '#d1fae5', padding: '2px 8px', borderRadius: '6px' }}>
+                <span className="config-param-pill-green">
                   Benchmark Criteria
                 </span>
               </div>
-              <p style={{ margin: '0 0 12px', fontSize: '11.5px', color: '#64748b' }}>
+              <p className="config-param-desc">
                 Minimum % score in direct assessments required for a student to be counted towards CO target attainment.
               </p>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px', background: isApproved ? 'var(--surface-input)' : 'var(--surface-card)', border: '1px solid var(--border-glass)', borderRadius: '10px', padding: '12px 16px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div className="config-param-input-box" style={{ background: isApproved ? 'var(--surface-input)' : 'var(--surface-card)' }}>
+              <div className="config-param-input-group">
                 <div style={{ position: 'relative' }}>
                   <input
                     type="number"
-                    className="form-input"
+                    className="form-input config-input-threshold"
                     value={currentConfig.directThreshold}
                     onChange={(e) => handleThresholdChange(e.target.value)}
                     disabled={isLocked}
                     min="0"
                     max="100"
-                    style={{ width: '84px', fontWeight: '900', fontSize: '16px', color: '#059669', textAlign: 'center', padding: '6px 10px', border: '1.5px solid #a7f3d0', borderRadius: '8px', background: isApproved ? 'var(--surface-input)' : 'var(--surface-card)', cursor: isApproved ? 'not-allowed' : 'text' }}
+                    style={{ background: isApproved ? 'var(--surface-input)' : 'var(--surface-card)', cursor: isApproved ? 'not-allowed' : 'text' }}
                   />
                 </div>
                 <span style={{ fontSize: '13px', fontWeight: '800', color: '#475569' }}>% Threshold Marks</span>
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ fontSize: '11px', color: '#047857', background: '#ecfdf5', border: '1px solid #a7f3d0', padding: '4px 10px', borderRadius: '6px', fontWeight: '700' }}>
+                <span className="config-threshold-badge">
                   Standard NBA: 60%
                 </span>
               </div>
             </div>
 
-            <div style={{ fontSize: '11.5px', color: '#475569', lineHeight: 1.4 }}>
+            <div className="config-threshold-note">
               Students scoring <strong style={{ color: '#059669' }}>≥ {currentConfig.directThreshold}%</strong> marks are marked as having achieved CO competency.
             </div>
           </div>
         </div>
 
         {/* ── DYNAMIC EDITABLE MIN-MAX LEVEL 1-3 MAPPING BANDS TABLES ─────────────────── */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <div className="config-tables-stack">
           {/* Direct Assessment Level 1-3 Percentage Bands Table */}
-          <div style={{ ...surface, overflow: 'hidden', padding: 0 }}>
-            <div style={{ padding: '12px 16px', borderBottom: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', background: '#f8fafc' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="config-surface-card config-table-card">
+            <div className="config-table-header">
+              <div className="config-table-header-title">
                 <Layers size={16} style={{ color: accent }} />
-                <span style={{ fontSize: '13px', fontWeight: '800', color: ink }}>Direct Assessment Level Percentage Bands (Configured by Course Coordinator)</span>
+                <span className="config-table-title-text">Direct Assessment Level Percentage Bands (Configured by Course Coordinator)</span>
               </div>
-              <span style={{ fontSize: '11.5px', color: muted, fontWeight: '600' }}>
+              <span className="config-table-header-subtext">
                 Specify Min % &amp; Max % benchmark for each attainment level
               </span>
             </div>
 
-            <div style={{ overflowX: 'auto', width: '100%' }}>
+            <div className="config-table-wrapper">
               <table className="audit-data-table">
                 <thead>
                   <tr>
@@ -626,7 +606,7 @@ export default function AttainmentConfig({
                         Level {lvl.level}
                       </td>
                       <td style={{ textAlign: 'center' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                        <div className="config-level-input-cell">
                           <input
                             type="number"
                             min="0"
@@ -634,14 +614,14 @@ export default function AttainmentConfig({
                             disabled={isLocked}
                             value={lvl.minPercentage}
                             onChange={(e) => handleDirectLevelChange(index, 'minPercentage', e.target.value)}
-                            className="form-input"
-                            style={{ width: '70px', padding: '4px 8px', fontSize: '13px', fontWeight: '800', textAlign: 'center', border: '1px solid #c7d2fe', borderRadius: '6px', background: isApproved ? 'var(--surface-input)' : 'var(--surface-card)', cursor: isApproved ? 'not-allowed' : 'text' }}
+                            className="form-input config-level-input-direct"
+                            style={{ background: isApproved ? 'var(--surface-input)' : 'var(--surface-card)', cursor: isApproved ? 'not-allowed' : 'text' }}
                           />
                           <span style={{ fontSize: '12px', fontWeight: '700', color: '#64748b' }}>%</span>
                         </div>
                       </td>
                       <td style={{ textAlign: 'center' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                        <div className="config-level-input-cell">
                           <input
                             type="number"
                             min="0"
@@ -649,14 +629,14 @@ export default function AttainmentConfig({
                             disabled={isLocked}
                             value={lvl.maxPercentage}
                             onChange={(e) => handleDirectLevelChange(index, 'maxPercentage', e.target.value)}
-                            className="form-input"
-                            style={{ width: '70px', padding: '4px 8px', fontSize: '13px', fontWeight: '800', textAlign: 'center', border: '1px solid #c7d2fe', borderRadius: '6px', background: isApproved ? 'var(--surface-input)' : 'var(--surface-card)', cursor: isApproved ? 'not-allowed' : 'text' }}
+                            className="form-input config-level-input-direct"
+                            style={{ background: isApproved ? 'var(--surface-input)' : 'var(--surface-card)', cursor: isApproved ? 'not-allowed' : 'text' }}
                           />
                           <span style={{ fontSize: '12px', fontWeight: '700', color: '#64748b' }}>%</span>
                         </div>
                       </td>
                       <td style={{ textAlign: 'center' }}>
-                        <span style={{ fontWeight: '800', color: '#16a34a', background: '#f0fdf4', border: '1px solid #bbf7d0', padding: '3px 10px', borderRadius: '6px', fontSize: '12px', display: 'inline-block' }}>
+                        <span className="config-score-pill-direct">
                           {lvl.level}.0 / 3.0
                         </span>
                       </td>
@@ -671,18 +651,18 @@ export default function AttainmentConfig({
           </div>
 
           {/* Indirect Assessment Level 1-3 Percentage Bands Table */}
-          <div style={{ ...surface, overflow: 'hidden', padding: 0 }}>
-            <div style={{ padding: '12px 16px', borderBottom: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', background: '#f8fafc' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="config-surface-card config-table-card">
+            <div className="config-table-header">
+              <div className="config-table-header-title">
                 <Layers size={16} style={{ color: '#0284c7' }} />
-                <span style={{ fontSize: '13px', fontWeight: '800', color: ink }}>Indirect Assessment Level Percentage Bands (Configured by Course Coordinator)</span>
+                <span className="config-table-title-text">Indirect Assessment Level Percentage Bands (Configured by Course Coordinator)</span>
               </div>
-              <span style={{ fontSize: '11.5px', color: muted, fontWeight: '600' }}>
+              <span className="config-table-header-subtext">
                 Specify Min % &amp; Max % benchmark for indirect survey feedback
               </span>
             </div>
 
-            <div style={{ overflowX: 'auto', width: '100%' }}>
+            <div className="config-table-wrapper">
               <table className="audit-data-table">
                 <thead>
                   <tr>
@@ -700,7 +680,7 @@ export default function AttainmentConfig({
                         Level {lvl.level}
                       </td>
                       <td style={{ textAlign: 'center' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                        <div className="config-level-input-cell">
                           <input
                             type="number"
                             min="0"
@@ -708,14 +688,14 @@ export default function AttainmentConfig({
                             disabled={isLocked}
                             value={lvl.minPercentage}
                             onChange={(e) => handleIndirectLevelChange(index, 'minPercentage', e.target.value)}
-                            className="form-input"
-                            style={{ width: '70px', padding: '4px 8px', fontSize: '13px', fontWeight: '800', textAlign: 'center', border: '1px solid #7dd3fc', borderRadius: '6px', background: isApproved ? 'var(--surface-input)' : 'var(--surface-card)', cursor: isApproved ? 'not-allowed' : 'text' }}
+                            className="form-input config-level-input-indirect"
+                            style={{ background: isApproved ? 'var(--surface-input)' : 'var(--surface-card)', cursor: isApproved ? 'not-allowed' : 'text' }}
                           />
                           <span style={{ fontSize: '12px', fontWeight: '700', color: '#64748b' }}>%</span>
                         </div>
                       </td>
                       <td style={{ textAlign: 'center' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                        <div className="config-level-input-cell">
                           <input
                             type="number"
                             min="0"
@@ -723,14 +703,14 @@ export default function AttainmentConfig({
                             disabled={isLocked}
                             value={lvl.maxPercentage}
                             onChange={(e) => handleIndirectLevelChange(index, 'maxPercentage', e.target.value)}
-                            className="form-input"
-                            style={{ width: '70px', padding: '4px 8px', fontSize: '13px', fontWeight: '800', textAlign: 'center', border: '1px solid #7dd3fc', borderRadius: '6px', background: isApproved ? 'var(--surface-input)' : 'var(--surface-card)', cursor: isApproved ? 'not-allowed' : 'text' }}
+                            className="form-input config-level-input-indirect"
+                            style={{ background: isApproved ? 'var(--surface-input)' : 'var(--surface-card)', cursor: isApproved ? 'not-allowed' : 'text' }}
                           />
                           <span style={{ fontSize: '12px', fontWeight: '700', color: '#64748b' }}>%</span>
                         </div>
                       </td>
                       <td style={{ textAlign: 'center' }}>
-                        <span style={{ fontWeight: '800', color: '#0369a1', background: '#f0f9ff', border: '1px solid #bae6fd', padding: '3px 10px', borderRadius: '6px', fontSize: '12px', display: 'inline-block' }}>
+                        <span className="config-score-pill-indirect">
                           {lvl.level}.0 / 3.0
                         </span>
                       </td>

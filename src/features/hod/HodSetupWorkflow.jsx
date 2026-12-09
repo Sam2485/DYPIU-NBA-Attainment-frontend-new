@@ -7,6 +7,7 @@ import DeleteConfirmModal from '../../components/common/DeleteConfirmModal';
 import ErrorBoundary from '../../components/common/ErrorBoundary';
 import OutcomeExcelImportModal from './OutcomeExcelImportModal';
 import { getErrorMessage } from '../../utils/errorMessage';
+import './hod.css';
 
 const STEPS = [
   { number: 1, title: 'Course Ownership',      desc: 'Courses are managed per programme batch', path: '/hod/setup-workflow?step=1', icon: BookOpen, color: '#4f46e5', bg: '#eef2ff' },
@@ -758,215 +759,149 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
 
   const activeBatchObj = batches.find((b) => b.id === batchId) || batches[0];
 
-  const surface = {
-    background: 'var(--surface-card)',
-    border: '1px solid var(--border-glass)',
-    borderRadius: 'var(--radius-xl)',
-    backdropFilter: 'var(--glass-blur)',
-    WebkitBackdropFilter: 'var(--glass-webkit-blur)',
-    boxShadow: 'var(--shadow-card)',
-  };
-  const ink = 'var(--text-primary)';
-  const muted = 'var(--text-muted)';
-  const accent = 'var(--brand-primary)';
-  const inputStyle = {
-    height: '38px',
-    fontSize: '13px',
-    border: '1px solid var(--border-subtle)',
-    borderRadius: 'var(--radius-sm)',
-    padding: '0 12px',
-    background: 'var(--surface-input)',
-    color: 'var(--text-primary)',
-    width: '100%',
-    outline: 'none',
-    fontFamily: 'inherit',
-  };
-  const labelStyle = { display: 'block', fontSize: '11.5px', fontWeight: '600', color: muted, marginBottom: '4px' };
-
   return (
-    <div className="animated-page" style={{ paddingBottom: '60px' }}>
+    <div className="animated-page hod-setup-container">
       {/* ── HEADER ──────────────────────────────────────────────────────────── */}
-      {standaloneCoordinatorAllocation && <div
-        style={{
-          ...surface,
-          padding: '20px 24px',
-          marginBottom: '20px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '14px',
-        }}
-      >
-        <div>
-          <h2 style={{ margin: 0, fontSize: '20px', color: ink, fontWeight: '800', letterSpacing: '-0.01em' }}>
-            Programme Coordinator Allocation
-          </h2>
-          <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: muted }}>
-            Assign Programme Coordinators to each batch in the selected master programme.
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginLeft: 'auto' }}>
-          <div style={{ position: 'relative' }}>
-            <select
-              aria-label="Master programme selector"
-              value={programmeId}
-              onChange={(event) => setProgrammeId(event.target.value)}
-              style={{
-                height: '38px', minWidth: '240px', padding: '0 32px 0 12px',
-                fontSize: '13px', fontWeight: '700', color: accent,
-                border: '1.5px solid #c7d2fe', borderRadius: '8px',
-                background: '#f5f3ff', outline: 'none', appearance: 'none',
-                cursor: 'pointer', fontFamily: 'inherit',
-              }}
-            >
-              {masterProgrammes.map((programme) => (
-                <option key={programme.id} value={programme.id}>
-                  {programme.code} — {programme.name}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={13} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', color: accent, pointerEvents: 'none' }} />
-          </div>
-          <button
-            type="button"
-            onClick={handleBulkSaveCoordinatorAssignments}
-            disabled={assignmentSaveState === 'saving' || assignmentsAreSaved || programmeBatches.length === 0}
-            className="btn btn-primary"
-            style={{ height: '38px', padding: '0 18px', fontSize: '12.5px', fontWeight: '800', opacity: assignmentSaveState === 'saving' || assignmentsAreSaved || programmeBatches.length === 0 ? 0.6 : 1, cursor: assignmentSaveState === 'saving' || assignmentsAreSaved || programmeBatches.length === 0 ? 'not-allowed' : 'pointer', whiteSpace: 'nowrap' }}
-          >
-            <Save size={14} /> {assignmentSaveState === 'saving' ? 'Saving Assignments…' : assignmentsAreSaved ? 'Saved' : 'Save Assignments'}
-          </button>
-        </div>
-      </div>}
-
-      {!standaloneCoordinatorAllocation && <div
-        style={{
-          ...surface,
-          padding: '20px 24px',
-          marginBottom: '0',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'nowrap',
-          gap: '16px',
-          borderRadius: '12px 12px 0 0',
-          borderBottom: '1px solid #f1f5f9',
-        }}
-      >
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <h2 style={{ margin: 0, fontSize: '20px', color: ink, fontWeight: '800', letterSpacing: '-0.01em' }}>
-            {currentStepMeta.title}
-          </h2>
-        </div>
-
-        {/* Target Programme Selector & Exit */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0, marginLeft: 'auto' }}>
-          <div style={{ position: 'relative' }}>
-            <select
-              value={programmeId}
-              onChange={(e) => {
-                const nextProgId = e.target.value;
-                setProgrammeId(nextProgId);
-              }}
-              style={{
-                height: '38px',
-                fontSize: '13px',
-                fontWeight: '700',
-                color: accent,
-                border: '1.5px solid #c7d2fe',
-                borderRadius: '8px',
-                padding: '0 32px 0 12px',
-                background: '#f5f3ff',
-                minWidth: '240px',
-                outline: 'none',
-                appearance: 'none',
-                cursor: 'pointer',
-                fontFamily: 'inherit',
-              }}
-            >
-              {masterProgrammes.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.code} — {p.name}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={13} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', color: accent, pointerEvents: 'none' }} />
+      {standaloneCoordinatorAllocation && (
+        <div className="hod-setup-header">
+          <div>
+            <h2 className="hod-setup-header-title">
+              Programme Coordinator Allocation
+            </h2>
+            <p className="hod-setup-header-subtitle">
+              Assign Programme Coordinators to each batch in the selected master programme.
+            </p>
           </div>
 
-          <button
-            onClick={() => navigate('/hod/dashboard')}
-            style={{
-              height: '38px', padding: '0 14px', fontSize: '12.5px', fontWeight: '600',
-              background: '#f8fafc', color: ink, border: '1px solid #e2e8f0',
-              borderRadius: '8px', cursor: 'pointer',
-              display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'inherit',
-              flexShrink: 0,
-            }}
-          >
-            <X size={14} /> Exit
-          </button>
+          <div className="hod-setup-header-controls">
+            <div style={{ position: 'relative' }}>
+              <select
+                aria-label="Master programme selector"
+                value={programmeId}
+                onChange={(event) => setProgrammeId(event.target.value)}
+                className="hod-setup-select-prog"
+              >
+                {masterProgrammes.map((programme) => (
+                  <option key={programme.id} value={programme.id}>
+                    {programme.code} — {programme.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={13} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--brand-primary)', pointerEvents: 'none' }} />
+            </div>
+            <button
+              type="button"
+              onClick={handleBulkSaveCoordinatorAssignments}
+              disabled={assignmentSaveState === 'saving' || assignmentsAreSaved || programmeBatches.length === 0}
+              className="btn btn-primary"
+              style={{ height: '38px', padding: '0 18px', fontSize: '12.5px', fontWeight: '800', opacity: assignmentSaveState === 'saving' || assignmentsAreSaved || programmeBatches.length === 0 ? 0.6 : 1, cursor: assignmentSaveState === 'saving' || assignmentsAreSaved || programmeBatches.length === 0 ? 'not-allowed' : 'pointer', whiteSpace: 'nowrap' }}
+            >
+              <Save size={14} /> {assignmentSaveState === 'saving' ? 'Saving Assignments…' : assignmentsAreSaved ? 'Saved' : 'Save Assignments'}
+            </button>
+          </div>
         </div>
-      </div>}
+      )}
+
+      {!standaloneCoordinatorAllocation && (
+        <div className="hod-setup-header hod-setup-header--workflow">
+          <div className="hod-setup-header-left">
+            <h2 className="hod-setup-header-title">
+              {currentStepMeta.title}
+            </h2>
+          </div>
+
+          {/* Target Programme Selector & Exit */}
+          <div className="hod-setup-header-controls hod-setup-header-controls--fixed">
+            <div style={{ position: 'relative' }}>
+              <select
+                value={programmeId}
+                onChange={(e) => {
+                  const nextProgId = e.target.value;
+                  setProgrammeId(nextProgId);
+                }}
+                className="hod-setup-select-prog"
+              >
+                {masterProgrammes.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.code} — {p.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={13} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--brand-primary)', pointerEvents: 'none' }} />
+            </div>
+
+            <button
+              onClick={() => navigate('/hod/dashboard')}
+              className="hod-setup-btn-exit"
+            >
+              <X size={14} /> Exit
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ── STEP STEPPER (icon circles) ───────────────────────────────────────── */}
-      {!standaloneCoordinatorAllocation && <div style={{ ...surface, padding: '16px 20px', marginBottom: '20px' }}>
-        <div style={{ position: 'relative' }}>
-          {/* connector line */}
-          <div style={{
-            position: 'absolute', top: '18px',
-            left: `${100 / (STEPS.length * 2)}%`,
-            right: `${100 / (STEPS.length * 2)}%`,
-            height: '1px', background: '#e2e8f0', zIndex: 0,
-          }} />
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: `repeat(${STEPS.length}, 1fr)`,
-            gap: '8px', position: 'relative', zIndex: 1,
-          }}>
-            {STEPS.map((s) => {
-              const done   = stepDone[s.number - 1];
-              const active = currentStep === s.number;
-              const Icon   = s.icon;
-              return (
-                <button
-                  key={s.number}
-                  type="button"
-                  onClick={() => goToStep(s.number)}
-                  style={{
-                    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px',
-                    background: 'none', border: 'none', cursor: 'pointer', padding: '4px 2px',
-                    opacity: active || done ? 1 : 0.55, transition: 'opacity .2s',
-                    fontFamily: 'inherit',
-                  }}
-                >
-                  <div style={{
-                    width: '36px', height: '36px', borderRadius: '50%',
-                    background: done ? '#f0fdf4' : active ? s.bg : '#f8fafc',
-                    border: `2px solid ${done ? '#86efac' : active ? s.color : '#e2e8f0'}`,
-                    color: done ? '#16a34a' : active ? s.color : muted,
-                    display: 'grid', placeItems: 'center', transition: 'all .2s',
-                    boxShadow: active ? `0 4px 12px ${s.color}33` : 'none',
-                  }}>
-                    {done ? <Check size={14} style={{ color: '#16a34a' }} /> : <Icon size={14} />}
-                  </div>
-                  <div style={{
-                    fontSize: '11px', fontWeight: active ? '800' : done ? '700' : '600',
-                    color: done ? '#16a34a' : active ? ink : muted,
-                    textAlign: 'center', lineHeight: 1.3,
-                  }}>
-                    {s.title}
-                  </div>
-                  <div style={{ fontSize: '10px', color: '#94a3b8', textAlign: 'center', marginTop: '1px' }}>
-                    {s.desc}
-                  </div>
-                </button>
-              );
-            })}
+      {!standaloneCoordinatorAllocation && (
+        <div className="hod-setup-stepper-card">
+          <div style={{ position: 'relative' }}>
+            {/* connector line */}
+            <div
+              className="hod-setup-stepper-connector"
+              style={{
+                left: `${100 / (STEPS.length * 2)}%`,
+                right: `${100 / (STEPS.length * 2)}%`,
+              }}
+            />
+            <div
+              className="hod-setup-stepper-grid"
+              style={{
+                gridTemplateColumns: `repeat(${STEPS.length}, 1fr)`,
+              }}
+            >
+              {STEPS.map((s) => {
+                const done   = stepDone[s.number - 1];
+                const active = currentStep === s.number;
+                const Icon   = s.icon;
+                return (
+                  <button
+                    key={s.number}
+                    type="button"
+                    onClick={() => goToStep(s.number)}
+                    className="hod-setup-step-btn"
+                    style={{
+                      opacity: active || done ? 1 : 0.55,
+                    }}
+                  >
+                    <div
+                      className="hod-setup-step-icon"
+                      style={{
+                        background: done ? '#f0fdf4' : active ? s.bg : '#f8fafc',
+                        border: `2px solid ${done ? '#86efac' : active ? s.color : '#e2e8f0'}`,
+                        color: done ? '#16a34a' : active ? s.color : 'var(--text-muted)',
+                        boxShadow: active ? `0 4px 12px ${s.color}33` : 'none',
+                      }}
+                    >
+                      {done ? <Check size={14} style={{ color: '#16a34a' }} /> : <Icon size={14} />}
+                    </div>
+                    <div
+                      className="hod-setup-step-title"
+                      style={{
+                        fontWeight: active ? '800' : done ? '700' : '600',
+                        color: done ? '#16a34a' : active ? 'var(--text-primary)' : 'var(--text-muted)',
+                      }}
+                    >
+                      {s.title}
+                    </div>
+                    <div className="hod-setup-step-desc">
+                      {s.desc}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
-      </div>}
+      )}
 
       {/* ── STEP CONTENT WITH ISOLATED ERROR BOUNDARY ────────────────────────── */}
       <ErrorBoundary
@@ -975,16 +910,16 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
       >
       {/* ── STEP 1: COURSE OWNERSHIP ───────────────────────────────────────── */}
       {currentStep === 1 && (
-        <div style={{ ...surface, padding: '24px' }}>
-          <div style={{ marginBottom: '20px', paddingBottom: '14px', borderBottom: '1px solid #f1f5f9' }}>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: ink }}>
+        <div className="hod-setup-card">
+          <div className="hod-setup-card-header">
+            <h3 className="hod-setup-card-title">
               Step 1: Programme-Batch Courses
             </h3>
-            <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: muted }}>
+            <p className="hod-setup-card-desc">
               Courses are no longer maintained as master courses by the HOD.
             </p>
           </div>
-          <div style={{ background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: '10px', padding: '16px 18px', color: '#0c4a6e', fontSize: '13px', lineHeight: 1.55 }}>
+          <div className="hod-setup-info-box">
             The Programme Coordinator adds and manages each course directly within its selected programme batch, including code, name, credits, type, semester, and Course Coordinator. Continue with Batch Setup to create or manage batches.
           </div>
         </div>
@@ -992,30 +927,30 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
 
       {/* ── STEP 2: BATCH SETUP ───────────────────────────────────────────── */}
       {currentStep === 2 && (
-        <div style={{ ...surface, padding: '24px' }}>
-          <div style={{ marginBottom: '20px', paddingBottom: '14px', borderBottom: '1px solid #f1f5f9' }}>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: ink }}>
+        <div className="hod-setup-card">
+          <div className="hod-setup-card-header">
+            <h3 className="hod-setup-card-title">
               Step 2: Active Student Batch Setup
             </h3>
-            <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: muted }}>
+            <p className="hod-setup-card-desc">
               Initialize 4-year student batches for {selectedProgramme.name} ({durationYears} Years duration).
             </p>
           </div>
 
-          <form onSubmit={handleCreateBatch} style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '16px', marginBottom: '20px' }}>
-            <div style={{ fontSize: '13px', fontWeight: '800', color: ink, marginBottom: '12px' }}>Create New Student Batch</div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr minmax(210px, 1.2fr) auto', gap: '12px', alignItems: 'flex-end' }}>
+          <form onSubmit={handleCreateBatch} className="hod-setup-batch-form">
+            <div className="hod-setup-batch-form-title">Create New Student Batch</div>
+            <div className="hod-setup-batch-form-grid">
               <div>
-                <label style={labelStyle}>Start Academic Year *</label>
-                <input type="text" placeholder="2025" value={startYearInput} onChange={(e) => handleStartYearChange(e.target.value)} style={inputStyle} />
+                <label className="hod-form-label">Start Academic Year *</label>
+                <input type="text" placeholder="2025" value={startYearInput} onChange={(e) => handleStartYearChange(e.target.value)} className="hod-form-input" />
               </div>
               <div>
-                <label style={labelStyle}>Graduation Year *</label>
-                <input type="text" placeholder="2029" value={endYearInput} onChange={(e) => handleEndYearChange(e.target.value)} style={inputStyle} />
+                <label className="hod-form-label">Graduation Year *</label>
+                <input type="text" placeholder="2029" value={endYearInput} onChange={(e) => handleEndYearChange(e.target.value)} className="hod-form-input" />
               </div>
               <div>
-                <label style={labelStyle}>Programme Coordinator</label>
-                <select value={newBatchCoordinatorValue} onChange={(event) => setNewBatchCoordinatorValue(event.target.value)} style={{ ...inputStyle, cursor: 'pointer', fontSize: '12px' }}>
+                <label className="hod-form-label">Programme Coordinator</label>
+                <select value={newBatchCoordinatorValue} onChange={(event) => setNewBatchCoordinatorValue(event.target.value)} className="hod-form-input" style={{ cursor: 'pointer', fontSize: '12px' }}>
                   <option value="">Assign later in Step 3</option>
                   {coordinatorOptions.map((coordinator) => (
                     <option key={coordinatorValue(coordinator)} value={coordinatorValue(coordinator)}>
@@ -1028,7 +963,7 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                 <Plus size={15} /> Add Batch
               </button>
             </div>
-            {batchValidationError && <div style={{ fontSize: '12px', color: '#dc2626', marginTop: '6px', fontWeight: '600' }}>{batchValidationError}</div>}
+            {batchValidationError && <div className="hod-setup-batch-form-error">{batchValidationError}</div>}
           </form>
 
           <table className="audit-data-table" style={{ marginBottom: '24px' }}>
@@ -1045,7 +980,7 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
             <tbody>
               {programmeBatches.length === 0 && (
                 <tr>
-                  <td colSpan={6} style={{ textAlign: 'center', padding: '24px', color: muted, fontSize: '12.5px' }}>
+                  <td colSpan={6} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '12.5px' }}>
                     No active batches found for {selectedProgramme.name}. Create one above to get started.
                   </td>
                 </tr>
@@ -1060,10 +995,11 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                           type="text"
                           value={editBatchName}
                           onChange={(e) => setEditBatchName(e.target.value)}
-                          style={{ ...inputStyle, height: '34px', fontSize: '12px' }}
+                          className="hod-form-input"
+                          style={{ height: '34px', fontSize: '12px' }}
                         />
                       ) : (
-                        <span style={{ fontWeight: '700', color: ink }}>{b.name}</span>
+                        <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{b.name}</span>
                       )}
                     </td>
                     <td>
@@ -1072,10 +1008,11 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                           type="text"
                           value={editStartYear}
                           onChange={(e) => setEditStartYear(e.target.value)}
-                          style={{ ...inputStyle, height: '34px', fontSize: '12px' }}
+                          className="hod-form-input"
+                          style={{ height: '34px', fontSize: '12px' }}
                         />
                       ) : (
-                        <span style={{ color: muted }}>{b.startYear}</span>
+                        <span style={{ color: 'var(--text-muted)' }}>{b.startYear}</span>
                       )}
                     </td>
                     <td>
@@ -1084,10 +1021,11 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                           type="text"
                           value={editEndYear}
                           onChange={(e) => setEditEndYear(e.target.value)}
-                          style={{ ...inputStyle, height: '34px', fontSize: '12px' }}
+                          className="hod-form-input"
+                          style={{ height: '34px', fontSize: '12px' }}
                         />
                       ) : (
-                        <span style={{ color: muted }}>{b.endYear}</span>
+                        <span style={{ color: 'var(--text-muted)' }}>{b.endYear}</span>
                       )}
                     </td>
                     <td>
@@ -1095,7 +1033,8 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                         <select
                           value={editCoordinatorValue}
                           onChange={(event) => setEditCoordinatorValue(event.target.value)}
-                          style={{ ...inputStyle, height: '34px', fontSize: '11.5px' }}
+                          className="hod-form-input"
+                          style={{ height: '34px', fontSize: '11.5px' }}
                         >
                           <option value="">Unassigned</option>
                           {coordinatorOptions.map((coordinator) => (
@@ -1105,7 +1044,7 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                           ))}
                         </select>
                       ) : (
-                        <span style={{ color: b.coordinatorName || b.coordinatorEmail ? ink : muted, fontSize: '12px', fontWeight: '600' }}>
+                        <span style={{ color: b.coordinatorName || b.coordinatorEmail ? 'var(--text-primary)' : 'var(--text-muted)', fontSize: '12px', fontWeight: '600' }}>
                           {b.coordinatorName || b.coordinator || b.coordinatorEmail || 'Unassigned'}
                         </span>
                       )}
@@ -1115,14 +1054,15 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                         <select
                           value={editStatus}
                           onChange={(e) => setEditStatus(e.target.value)}
-                          style={{ ...inputStyle, height: '34px', fontSize: '11.5px', padding: '0 6px' }}
+                          className="hod-form-input"
+                          style={{ height: '34px', fontSize: '11.5px', padding: '0 6px' }}
                         >
                           <option value="ACTIVE">ACTIVE</option>
                           <option value="INACTIVE">INACTIVE</option>
                           <option value="GRADUATED">GRADUATED</option>
                         </select>
                       ) : (
-                        <span style={{ fontSize: '11px', fontWeight: '800', background: b.status === 'ACTIVE' ? '#dcfce7' : '#f1f5f9', color: b.status === 'ACTIVE' ? '#15803d' : '#475569', borderRadius: '5px', padding: '2px 8px' }}>
+                        <span className={`hod-setup-batch-status-badge ${b.status === 'ACTIVE' ? 'hod-setup-batch-status-badge--active' : 'hod-setup-batch-status-badge--default'}`}>
                           {b.status}
                         </span>
                       )}
@@ -1133,7 +1073,7 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                           <button
                             type="button"
                             onClick={() => handleSaveEditBatch(b)}
-                            style={{ width: '28px', height: '28px', borderRadius: '6px', border: 'none', background: '#16a34a', color: '#fff', cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+                            className="hod-btn-icon-save"
                             title="Save Batch"
                           >
                             <Check size={14} />
@@ -1141,7 +1081,7 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                           <button
                             type="button"
                             onClick={() => setEditingBatchId(null)}
-                            style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#f8fafc', color: muted, cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+                            className="hod-btn-icon-cancel"
                             title="Cancel"
                           >
                             <X size={14} />
@@ -1152,7 +1092,7 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                           <button
                             type="button"
                             onClick={() => handleStartEditBatch(b)}
-                            style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid #c7d2fe', background: '#eef2ff', color: accent, cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+                            className="hod-btn-icon-edit"
                             title="Edit Batch"
                           >
                             <Edit3 size={13} />
@@ -1160,7 +1100,7 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                           <button
                             type="button"
                             onClick={() => handleDeleteBatchItem(b)}
-                            style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+                            className="hod-btn-icon-delete"
                             title="Delete Batch"
                           >
                             <Trash2 size={13} />
@@ -1178,28 +1118,30 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
 
       {/* ── STEP 3: PROGRAMME COORDINATOR ALLOCATION ───────────────────────── */}
       {currentStep === 3 && (
-        <div style={{ ...surface, padding: '24px' }}>
-          {!standaloneCoordinatorAllocation && <div style={{ marginBottom: '20px', paddingBottom: '14px', borderBottom: '1px solid #f1f5f9', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
-            <div>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: ink }}>
-                Step 3: Programme Coordinator Allocation
-              </h3>
-              <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: muted }}>
-                Assign a Programme Coordinator to each Programme Batch under {selectedProgramme.name}.
-              </p>
+        <div className="hod-setup-card">
+          {!standaloneCoordinatorAllocation && (
+            <div className="hod-setup-card-header hod-setup-card-header--row">
+              <div>
+                <h3 className="hod-setup-card-title">
+                  Step 3: Programme Coordinator Allocation
+                </h3>
+                <p className="hod-setup-card-desc">
+                  Assign a Programme Coordinator to each Programme Batch under {selectedProgramme.name}.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleBulkSaveCoordinatorAssignments}
+                disabled={assignmentSaveState === 'saving' || assignmentsAreSaved || programmeBatches.length === 0}
+                className="btn btn-primary"
+                style={{ height: '38px', padding: '0 18px', fontSize: '12.5px', fontWeight: '800', opacity: assignmentSaveState === 'saving' || assignmentsAreSaved || programmeBatches.length === 0 ? 0.6 : 1, cursor: assignmentSaveState === 'saving' || assignmentsAreSaved || programmeBatches.length === 0 ? 'not-allowed' : 'pointer', whiteSpace: 'nowrap' }}
+              >
+                <Save size={14} /> {assignmentSaveState === 'saving' ? 'Saving Assignments…' : assignmentsAreSaved ? 'Saved' : 'Save Assignments'}
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={handleBulkSaveCoordinatorAssignments}
-              disabled={assignmentSaveState === 'saving' || assignmentsAreSaved || programmeBatches.length === 0}
-              className="btn btn-primary"
-              style={{ height: '38px', padding: '0 18px', fontSize: '12.5px', fontWeight: '800', opacity: assignmentSaveState === 'saving' || assignmentsAreSaved || programmeBatches.length === 0 ? 0.6 : 1, cursor: assignmentSaveState === 'saving' || assignmentsAreSaved || programmeBatches.length === 0 ? 'not-allowed' : 'pointer', whiteSpace: 'nowrap' }}
-            >
-              <Save size={14} /> {assignmentSaveState === 'saving' ? 'Saving Assignments…' : assignmentsAreSaved ? 'Saved' : 'Save Assignments'}
-            </button>
-          </div>}
+          )}
 
-          <div style={{ ...surface, overflow: 'hidden', padding: 0 }}>
+          <div className="hod-setup-alloc-table-card">
             <table className="audit-data-table">
               <thead>
                 <tr>
@@ -1212,16 +1154,16 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
               <tbody>
                 {programmeBatches.length === 0 ? (
                   <tr>
-                    <td colSpan={4} style={{ textAlign: 'center', padding: '28px', color: muted, fontSize: '12.5px' }}>
+                    <td colSpan={4} style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)', fontSize: '12.5px' }}>
                       No Programme Batches found for {selectedProgramme.name}. Create a batch in Step 2 before assigning a coordinator.
                     </td>
                   </tr>
                 ) : programmeBatches.map((batch) => (
                   <tr key={batch.id}>
-                    <td style={{ fontWeight: '700', color: accent }}>{selectedProgramme.code}</td>
-                    <td style={{ fontWeight: '600', color: ink }}>{selectedProgramme.name}</td>
+                    <td style={{ fontWeight: '700', color: 'var(--brand-primary)' }}>{selectedProgramme.code}</td>
+                    <td style={{ fontWeight: '600', color: 'var(--text-primary)' }}>{selectedProgramme.name}</td>
                     <td>
-                      <span style={{ fontSize: '11.5px', fontWeight: '700', color: '#0369a1', background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: '5px', padding: '3px 8px' }}>
+                      <span className="hod-setup-alloc-batch-badge">
                         {batch.name}
                       </span>
                     </td>
@@ -1231,24 +1173,24 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                         const hasSavedCoordinatorOnly = selectedValue.startsWith('existing:');
                         const savedCoordinatorLabel = batch.coordinatorName || batch.coordinator || batch.coordinatorEmail;
                         return (
-                      <select
-                        value={selectedValue}
-                        onChange={(event) => {
-                          setAssignmentSaveState('idle');
-                          setBatchCoordinatorSelections((current) => ({ ...current, [batch.id]: event.target.value }));
-                        }}
-                        style={{ ...inputStyle, height: '34px', fontSize: '12px', cursor: 'pointer', color: accent, fontWeight: '600' }}
-                      >
-                        <option value="">Select Programme Coordinator</option>
-                        {hasSavedCoordinatorOnly && (
-                          <option value={selectedValue}>{savedCoordinatorLabel}</option>
-                        )}
-                        {coordinatorOptions.map((coordinator) => (
-                          <option key={coordinatorValue(coordinator)} value={coordinatorValue(coordinator)}>
-                            {coordinatorLabel(coordinator)}
-                          </option>
-                        ))}
-                      </select>
+                          <select
+                            value={selectedValue}
+                            onChange={(event) => {
+                              setAssignmentSaveState('idle');
+                              setBatchCoordinatorSelections((current) => ({ ...current, [batch.id]: event.target.value }));
+                            }}
+                            className="hod-setup-alloc-select"
+                          >
+                            <option value="">Select Programme Coordinator</option>
+                            {hasSavedCoordinatorOnly && (
+                              <option value={selectedValue}>{savedCoordinatorLabel}</option>
+                            )}
+                            {coordinatorOptions.map((coordinator) => (
+                              <option key={coordinatorValue(coordinator)} value={coordinatorValue(coordinator)}>
+                                {coordinatorLabel(coordinator)}
+                              </option>
+                            ))}
+                          </select>
                         );
                       })()}
                     </td>
@@ -1259,35 +1201,35 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
           </div>
 
           {assignmentSaveState === 'saved' && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '10px', padding: '12px 16px', marginTop: '16px' }}>
+            <div className="hod-setup-alloc-toast-saved">
               <CheckCircle2 size={16} style={{ color: '#16a34a', flexShrink: 0 }} />
-              <span style={{ fontSize: '13px', fontWeight: '600', color: '#15803d' }}>Programme Coordinator assignments saved successfully.</span>
+              <span className="hod-setup-alloc-toast-saved-text">Programme Coordinator assignments saved successfully.</span>
             </div>
           )}
           {assignmentSaveState === 'empty' && (
-            <div style={{ fontSize: '12px', color: '#b45309', marginTop: '12px', fontWeight: '600' }}>Select at least one Programme Coordinator before saving.</div>
+            <div className="hod-setup-alloc-toast-empty">Select at least one Programme Coordinator before saving.</div>
           )}
           {assignmentSaveState === 'error' && (
-            <div style={{ fontSize: '12px', color: '#dc2626', marginTop: '12px', fontWeight: '600' }}>Unable to save the assignments. Please try again.</div>
+            <div className="hod-setup-alloc-toast-error">Unable to save the assignments. Please try again.</div>
           )}
         </div>
       )}
 
       {/* ── STEP 4: PO / PSO / PEO OUTCOME FRAMEWORK ───────────────────────── */}
       {currentStep === 4 && (
-        <div style={{ ...surface, padding: '24px' }}>
+        <div className="hod-setup-card">
           {/* Header & Sub-tabs */}
-          <div style={{ marginBottom: '20px', paddingBottom: '14px', borderBottom: '1px solid #f1f5f9' }}>
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
+          <div className="hod-setup-card-header">
+            <div className="hod-setup-card-header--row">
               <div>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: ink }}>
+                <h3 className="hod-setup-card-title">
                   Step 4: Outcome Framework Configuration (PO / PSO / PEO)
                 </h3>
-                <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: muted }}>
+                <p className="hod-setup-card-desc">
                   Define outcome statements and competency breakdowns for a specific Programme Batch under {selectedProgramme.name}.
                 </p>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <div className="hod-outcomes-actions">
                 <div style={{ position: 'relative' }}>
                   <select
                     value={outcomesBatchId}
@@ -1308,25 +1250,12 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                   onClick={handleOpenImportPreviousModal}
                   disabled={!outcomesBatchId || availableBatchSources.length === 0 || outcomesSaveState === 'saving' || importLoading}
                   title={availableBatchSources.length === 0 ? "No previous batches with outcomes found" : "Import POs, PSOs & PEOs from a previous batch"}
-                  style={{
-                    height: '38px',
-                    padding: '0 14px',
-                    fontSize: '12.5px',
-                    fontWeight: '700',
-                    background: '#f8fafc',
-                    color: availableBatchSources.length > 0 ? '#4338ca' : '#94a3b8',
-                    border: availableBatchSources.length > 0 ? '1px solid #c7d2fe' : '1px solid #e2e8f0',
-                    borderRadius: '8px',
-                    cursor: availableBatchSources.length === 0 || importLoading ? 'not-allowed' : 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    fontFamily: 'inherit',
-                  }}
+                  className={`hod-outcomes-btn-import ${availableBatchSources.length > 0 ? 'hod-outcomes-btn-import--active' : ''}`}
+                  style={{ height: '38px' }}
                 >
                   <Download size={14} /> Import from Previous Batch
                   {availableBatchSources.length > 0 && (
-                    <span style={{ background: '#e0e7ff', color: '#4338ca', fontSize: '10px', padding: '1px 6px', borderRadius: '10px', fontWeight: '800' }}>
+                    <span className="hod-outcomes-btn-import-badge">
                       {availableBatchSources.length}
                     </span>
                   )}
@@ -1342,44 +1271,14 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                     }}
                     disabled={!outcomesBatchId}
                     title="Download Excel templates (.xlsx)"
-                    style={{
-                      height: '38px',
-                      padding: '0 12px',
-                      fontSize: '12px',
-                      fontWeight: '700',
-                      background: '#ffffff',
-                      color: '#4338ca',
-                      border: '1px solid #c7d2fe',
-                      borderRadius: '8px',
-                      cursor: !outcomesBatchId ? 'not-allowed' : 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      fontFamily: 'inherit',
-                    }}
+                    className="hod-outcomes-btn-dropdown-trigger"
+                    style={{ height: '38px' }}
                   >
                     <Download size={13} /> Sample Template <ChevronDown size={13} />
                   </button>
 
                   {isTemplateMenuOpen && (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        top: '100%',
-                        right: 0,
-                        marginTop: '4px',
-                        background: '#ffffff',
-                        border: '1px solid #e2e8f0',
-                        borderRadius: '10px',
-                        boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
-                        zIndex: 50,
-                        minWidth: '240px',
-                        padding: '6px',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '2px',
-                      }}
-                    >
+                    <div className="hod-outcomes-dropdown-panel">
                       <button
                         type="button"
                         onClick={async () => {
@@ -1390,27 +1289,12 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                             alert(err?.response?.data?.message || err.message || 'Failed to download template.');
                           }
                         }}
-                        style={{
-                          padding: '8px 12px',
-                          textAlign: 'left',
-                          background: 'transparent',
-                          border: 'none',
-                          borderRadius: '6px',
-                          fontSize: '12px',
-                          fontWeight: '600',
-                          color: '#1e293b',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                        }}
-                        onMouseEnter={(e) => (e.currentTarget.style.background = '#f1f5f9')}
-                        onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                        className="hod-outcomes-dropdown-item"
                       >
                         <FileSpreadsheet size={14} color="#4338ca" />
                         <div>
-                          <div style={{ fontWeight: '700' }}>PO &amp; PSO Template</div>
-                          <div style={{ fontSize: '10.5px', color: '#64748b' }}>Combined (2 Sheets)</div>
+                          <div className="hod-outcomes-dropdown-item-title">PO &amp; PSO Template</div>
+                          <div className="hod-outcomes-dropdown-item-desc">Combined (2 Sheets)</div>
                         </div>
                       </button>
 
@@ -1424,27 +1308,12 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                             alert(err?.response?.data?.message || err.message || 'Failed to download template.');
                           }
                         }}
-                        style={{
-                          padding: '8px 12px',
-                          textAlign: 'left',
-                          background: 'transparent',
-                          border: 'none',
-                          borderRadius: '6px',
-                          fontSize: '12px',
-                          fontWeight: '600',
-                          color: '#1e293b',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                        }}
-                        onMouseEnter={(e) => (e.currentTarget.style.background = '#f1f5f9')}
-                        onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                        className="hod-outcomes-dropdown-item"
                       >
                         <CheckCircle2 size={14} color="#4338ca" />
                         <div>
-                          <div style={{ fontWeight: '700' }}>PO Template Only</div>
-                          <div style={{ fontSize: '10.5px', color: '#64748b' }}>Single Sheet (.xlsx)</div>
+                          <div className="hod-outcomes-dropdown-item-title">PO Template Only</div>
+                          <div className="hod-outcomes-dropdown-item-desc">Single Sheet (.xlsx)</div>
                         </div>
                       </button>
 
@@ -1458,27 +1327,12 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                             alert(err?.response?.data?.message || err.message || 'Failed to download template.');
                           }
                         }}
-                        style={{
-                          padding: '8px 12px',
-                          textAlign: 'left',
-                          background: 'transparent',
-                          border: 'none',
-                          borderRadius: '6px',
-                          fontSize: '12px',
-                          fontWeight: '600',
-                          color: '#1e293b',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                        }}
-                        onMouseEnter={(e) => (e.currentTarget.style.background = '#f1f5f9')}
-                        onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                        className="hod-outcomes-dropdown-item"
                       >
                         <Sparkles size={14} color="#0891b2" />
                         <div>
-                          <div style={{ fontWeight: '700' }}>PSO Template Only</div>
-                          <div style={{ fontSize: '10.5px', color: '#64748b' }}>Single Sheet (.xlsx)</div>
+                          <div className="hod-outcomes-dropdown-item-title">PSO Template Only</div>
+                          <div className="hod-outcomes-dropdown-item-desc">Single Sheet (.xlsx)</div>
                         </div>
                       </button>
                     </div>
@@ -1495,44 +1349,14 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                     }}
                     disabled={!outcomesBatchId}
                     title="Import POs, PSOs & Competencies from Excel workbook"
-                    style={{
-                      height: '38px',
-                      padding: '0 13px',
-                      fontSize: '12px',
-                      fontWeight: '700',
-                      background: '#f5f3ff',
-                      color: '#6d28d9',
-                      border: '1px solid #ddd6fe',
-                      borderRadius: '8px',
-                      cursor: !outcomesBatchId ? 'not-allowed' : 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      fontFamily: 'inherit',
-                    }}
+                    className="hod-outcomes-btn-excel-trigger"
+                    style={{ height: '38px' }}
                   >
                     <Upload size={13} /> Import Excel <ChevronDown size={13} />
                   </button>
 
                   {isImportMenuOpen && (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        top: '100%',
-                        right: 0,
-                        marginTop: '4px',
-                        background: '#ffffff',
-                        border: '1px solid #e2e8f0',
-                        borderRadius: '10px',
-                        boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
-                        zIndex: 50,
-                        minWidth: '250px',
-                        padding: '6px',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '2px',
-                      }}
-                    >
+                    <div className="hod-outcomes-dropdown-panel hod-outcomes-dropdown-panel--excel">
                       <button
                         type="button"
                         onClick={() => {
@@ -1540,27 +1364,12 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                           setExcelImportScope('ALL');
                           setIsExcelImportModalOpen(true);
                         }}
-                        style={{
-                          padding: '8px 12px',
-                          textAlign: 'left',
-                          background: 'transparent',
-                          border: 'none',
-                          borderRadius: '6px',
-                          fontSize: '12px',
-                          fontWeight: '600',
-                          color: '#1e293b',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                        }}
-                        onMouseEnter={(e) => (e.currentTarget.style.background = '#f5f3ff')}
-                        onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                        className="hod-outcomes-dropdown-item hod-outcomes-dropdown-item--purple"
                       >
                         <FileSpreadsheet size={14} color="#6d28d9" />
                         <div>
-                          <div style={{ fontWeight: '700' }}>Import PO &amp; PSO</div>
-                          <div style={{ fontSize: '10.5px', color: '#64748b' }}>Combined (2 Sheets)</div>
+                          <div className="hod-outcomes-dropdown-item-title">Import PO &amp; PSO</div>
+                          <div className="hod-outcomes-dropdown-item-desc">Combined (2 Sheets)</div>
                         </div>
                       </button>
 
@@ -1571,27 +1380,12 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                           setExcelImportScope('PO');
                           setIsExcelImportModalOpen(true);
                         }}
-                        style={{
-                          padding: '8px 12px',
-                          textAlign: 'left',
-                          background: 'transparent',
-                          border: 'none',
-                          borderRadius: '6px',
-                          fontSize: '12px',
-                          fontWeight: '600',
-                          color: '#1e293b',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                        }}
-                        onMouseEnter={(e) => (e.currentTarget.style.background = '#f5f3ff')}
-                        onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                        className="hod-outcomes-dropdown-item hod-outcomes-dropdown-item--purple"
                       >
                         <CheckCircle2 size={14} color="#4338ca" />
                         <div>
-                          <div style={{ fontWeight: '700' }}>Import PO Only</div>
-                          <div style={{ fontSize: '10.5px', color: '#64748b' }}>Single Sheet · Preserves PSOs</div>
+                          <div className="hod-outcomes-dropdown-item-title">Import PO Only</div>
+                          <div className="hod-outcomes-dropdown-item-desc">Single Sheet · Preserves PSOs</div>
                         </div>
                       </button>
 
@@ -1602,27 +1396,12 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                           setExcelImportScope('PSO');
                           setIsExcelImportModalOpen(true);
                         }}
-                        style={{
-                          padding: '8px 12px',
-                          textAlign: 'left',
-                          background: 'transparent',
-                          border: 'none',
-                          borderRadius: '6px',
-                          fontSize: '12px',
-                          fontWeight: '600',
-                          color: '#1e293b',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                        }}
-                        onMouseEnter={(e) => (e.currentTarget.style.background = '#f5f3ff')}
-                        onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                        className="hod-outcomes-dropdown-item hod-outcomes-dropdown-item--purple"
                       >
                         <Sparkles size={14} color="#0891b2" />
                         <div>
-                          <div style={{ fontWeight: '700' }}>Import PSO Only</div>
-                          <div style={{ fontSize: '10.5px', color: '#64748b' }}>Single Sheet · Preserves POs</div>
+                          <div className="hod-outcomes-dropdown-item-title">Import PSO Only</div>
+                          <div className="hod-outcomes-dropdown-item-desc">Single Sheet · Preserves POs</div>
                         </div>
                       </button>
                     </div>
@@ -1643,7 +1422,7 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '16px', flexWrap: 'wrap', marginTop: '18px' }}>
               {/* Tab strip */}
-              <div style={{ display: 'flex', gap: '6px', background: '#f1f5f9', padding: '4px', borderRadius: '9px' }}>
+              <div className="hod-outcomes-tab-strip">
                 {[
                   ['PO',  `POs (${activePOs.length})`],
                   ['PSO', `PSOs (${normalisedPSOs.length})`],
@@ -1653,18 +1432,7 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                     key={tab}
                     type="button"
                     onClick={() => setOutcomeTab(tab)}
-                    style={{
-                      padding: '7px 18px',
-                      borderRadius: '7px',
-                      border: 'none',
-                      fontSize: '12.5px',
-                      fontWeight: '700',
-                      cursor: 'pointer',
-                      background: outcomeTab === tab ? '#ffffff' : 'transparent',
-                      color: outcomeTab === tab ? accent : muted,
-                      boxShadow: outcomeTab === tab ? '0 1px 4px rgba(0,0,0,0.08)' : 'none',
-                      fontFamily: 'inherit',
-                    }}
+                    className={`hod-outcomes-tab-btn ${outcomeTab === tab ? 'hod-outcomes-tab-btn--active' : ''}`}
                   >
                     {label}
                   </button>
@@ -1675,19 +1443,7 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
 
           {/* ── IMPORT NOTIFICATION BANNER ──────────────────────────────────────── */}
           {importBanner && (
-            <div style={{
-              padding: '12px 16px',
-              marginBottom: '16px',
-              borderRadius: '8px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-              fontSize: '13px',
-              fontWeight: '600',
-              background: importBanner.type === 'error' ? '#fef2f2' : '#f0fdf4',
-              color: importBanner.type === 'error' ? '#991b1b' : '#166534',
-              border: `1px solid ${importBanner.type === 'error' ? '#fecaca' : '#bbf7d0'}`,
-            }}>
+            <div className={`hod-outcomes-banner ${importBanner.type === 'error' ? 'hod-outcomes-banner--error' : 'hod-outcomes-banner--success'}`}>
               {importBanner.type === 'error' ? <AlertCircle size={16} /> : <CheckCircle2 size={16} />}
               <span>{importBanner.message}</span>
             </div>
@@ -1703,57 +1459,58 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
 
           {/* TAB: PO */}
           {outcomeTab === 'PO' && (
-            <div style={{ display: 'grid', gap: '12px' }}>
+            <div className="hod-outcomes-list">
               {activePOs.map((po, idx) => (
-                <div key={idx} style={{ ...surface, padding: '16px', borderLeft: `3px solid ${accent}` }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: po.competencies?.length ? '12px' : 0, flexWrap: 'nowrap' }}>
+                <div key={idx} className="hod-outcome-card hod-outcome-card--po">
+                  <div className={`hod-outcome-header-row ${po.competencies?.length ? 'hod-outcome-header-row--has-comp' : ''}`} style={{ flexWrap: 'nowrap' }}>
                     <input
                       type="text"
                       placeholder="Code"
                       value={po.code || ''}
                       onChange={(e) => handleUpdatePOCode(idx, e.target.value)}
-                      style={{ ...inputStyle, width: '82px', flexShrink: 0, fontWeight: '800', color: accent, textAlign: 'center' }}
+                      className="hod-outcome-code-input hod-outcome-code-input--po"
+                      style={{ width: '82px', flexShrink: 0 }}
                     />
                     <input
                       type="text"
                       placeholder="Outcome name"
                       value={po.statement || ''}
                       onChange={(e) => handleUpdatePOStatement(idx, e.target.value)}
-                      style={{ ...inputStyle, flex: 1, minWidth: '200px' }}
+                      className="hod-outcome-statement-input"
                     />
                     <button
                       type="button"
                       onClick={() => handleAddPOCompetency(idx)}
-                      style={{ height: '36px', padding: '0 12px', fontSize: '12px', fontWeight: '700', background: '#f8fafc', color: ink, border: '1px solid #e2e8f0', borderRadius: '7px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '5px', whiteSpace: 'nowrap' }}
+                      className="hod-outcome-btn-add-comp"
                     >
                       <Plus size={13} /> Competency
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDeletePO(idx)}
-                      style={{ width: '32px', height: '32px', borderRadius: '7px', border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', cursor: 'pointer', display: 'grid', placeItems: 'center', flexShrink: 0 }}
+                      className="hod-outcome-btn-delete"
                     >
                       <Trash2 size={13} />
                     </button>
                   </div>
 
                   {(po.competencies || []).length > 0 && (
-                    <div style={{ marginLeft: '8px', paddingLeft: '14px', borderLeft: '2px solid #e2e8f0' }}>
-                      <div style={{ fontSize: '11px', fontWeight: '700', color: muted, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
+                    <div className="hod-outcome-competencies-container">
+                      <div className="hod-outcome-competencies-title">
                         Competencies ({(po.competencies || []).length})
                       </div>
                       <table className="audit-data-table">
                         <thead>
                           <tr>
-                            <th style={{ width: '60px', textAlign: 'center' }}>No.</th>
+                            <th className="hod-outcome-comp-table-no">No.</th>
                             <th>Statement</th>
-                            <th style={{ width: '50px' }}></th>
+                            <th className="hod-outcome-comp-table-action-col"></th>
                           </tr>
                         </thead>
                         <tbody>
                           {(po.competencies || []).map((comp, ci) => (
                             <tr key={comp.id || ci}>
-                              <td style={{ textAlign: 'center', fontWeight: '700', color: accent, fontSize: '11.5px' }}>
+                              <td className="hod-outcome-comp-table-no-cell hod-outcome-comp-table-no-cell--po">
                                 {po.code}.{ci + 1}
                               </td>
                               <td>
@@ -1761,14 +1518,14 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                                   type="text"
                                   value={comp.statement || ''}
                                   onChange={(e) => handleUpdatePOCompetency(idx, ci, e.target.value)}
-                                  style={{ ...inputStyle, height: '34px', fontSize: '12px' }}
+                                  className="hod-outcome-comp-input"
                                 />
                               </td>
                               <td style={{ textAlign: 'center' }}>
                                 <button
                                   type="button"
                                   onClick={() => handleDeletePOCompetency(idx, ci)}
-                                  style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+                                  className="hod-outcome-comp-btn-delete"
                                 >
                                   <X size={12} />
                                 </button>
@@ -1785,7 +1542,7 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
               <button
                 type="button"
                 onClick={handleAddPO}
-                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px', borderRadius: '10px', border: '1.5px dashed #c7d2fe', background: '#fafafa', color: accent, fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+                className="hod-outcome-btn-add hod-outcome-btn-add--po"
               >
                 <Plus size={15} /> Add Programme Outcome (PO{activePOs.length + 1})
               </button>
@@ -1794,57 +1551,58 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
 
           {/* TAB: PSO */}
           {outcomeTab === 'PSO' && (
-            <div style={{ display: 'grid', gap: '12px' }}>
+            <div className="hod-outcomes-list">
               {normalisedPSOs.map((pso, idx) => (
-                <div key={idx} style={{ ...surface, padding: '16px', borderLeft: '3px solid #059669' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: pso.competencies.length ? '12px' : 0, flexWrap: 'nowrap' }}>
+                <div key={idx} className="hod-outcome-card hod-outcome-card--pso">
+                  <div className={`hod-outcome-header-row ${pso.competencies.length ? 'hod-outcome-header-row--has-comp' : ''}`} style={{ flexWrap: 'nowrap' }}>
                     <input
                       type="text"
                       placeholder="Code"
                       value={pso.code || ''}
                       onChange={(e) => handleUpdatePSOCode(idx, e.target.value)}
-                      style={{ ...inputStyle, width: '82px', flexShrink: 0, fontWeight: '800', color: '#059669', textAlign: 'center' }}
+                      className="hod-outcome-code-input hod-outcome-code-input--pso"
+                      style={{ width: '82px', flexShrink: 0 }}
                     />
                     <input
                       type="text"
                       placeholder="Outcome name"
                       value={pso.statement || ''}
                       onChange={(e) => handleUpdatePSOStatement(idx, e.target.value)}
-                      style={{ ...inputStyle, flex: 1, minWidth: '200px' }}
+                      className="hod-outcome-statement-input"
                     />
                     <button
                       type="button"
                       onClick={() => handleAddPSOCompetency(idx)}
-                      style={{ height: '36px', padding: '0 12px', fontSize: '12px', fontWeight: '700', background: '#f8fafc', color: ink, border: '1px solid #e2e8f0', borderRadius: '7px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '5px', whiteSpace: 'nowrap' }}
+                      className="hod-outcome-btn-add-comp"
                     >
                       <Plus size={13} /> Competency
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDeletePSO(idx)}
-                      style={{ width: '32px', height: '32px', borderRadius: '7px', border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', cursor: 'pointer', display: 'grid', placeItems: 'center', flexShrink: 0 }}
+                      className="hod-outcome-btn-delete"
                     >
                       <Trash2 size={13} />
                     </button>
                   </div>
 
                   {pso.competencies.length > 0 && (
-                    <div style={{ marginLeft: '8px', paddingLeft: '14px', borderLeft: '2px solid #e2e8f0' }}>
-                      <div style={{ fontSize: '11px', fontWeight: '700', color: muted, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
+                    <div className="hod-outcome-competencies-container">
+                      <div className="hod-outcome-competencies-title">
                         Competencies ({pso.competencies.length})
                       </div>
                       <table className="audit-data-table">
                         <thead>
                           <tr>
-                            <th style={{ width: '60px', textAlign: 'center' }}>No.</th>
+                            <th className="hod-outcome-comp-table-no">No.</th>
                             <th>Statement</th>
-                            <th style={{ width: '50px' }}></th>
+                            <th className="hod-outcome-comp-table-action-col"></th>
                           </tr>
                         </thead>
                         <tbody>
                           {pso.competencies.map((comp, ci) => (
                             <tr key={comp.id || ci}>
-                              <td style={{ textAlign: 'center', fontWeight: '700', color: '#059669', fontSize: '11.5px' }}>
+                              <td className="hod-outcome-comp-table-no-cell hod-outcome-comp-table-no-cell--pso">
                                 {pso.code}.{ci + 1}
                               </td>
                               <td>
@@ -1852,14 +1610,14 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                                   type="text"
                                   value={comp.statement || ''}
                                   onChange={(e) => handleUpdatePSOCompetency(idx, ci, e.target.value)}
-                                  style={{ ...inputStyle, height: '34px', fontSize: '12px' }}
+                                  className="hod-outcome-comp-input"
                                 />
                               </td>
                               <td style={{ textAlign: 'center' }}>
                                 <button
                                   type="button"
                                   onClick={() => handleDeletePSOCompetency(idx, ci)}
-                                  style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+                                  className="hod-outcome-comp-btn-delete"
                                 >
                                   <X size={12} />
                                 </button>
@@ -1876,7 +1634,7 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
               <button
                 type="button"
                 onClick={handleAddPSO}
-                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px', borderRadius: '10px', border: '1.5px dashed #a7f3d0', background: '#fafafa', color: '#059669', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+                className="hod-outcome-btn-add hod-outcome-btn-add--pso"
               >
                 <Plus size={15} /> Add Programme Specific Outcome (PSO{normalisedPSOs.length + 1})
               </button>
@@ -1885,39 +1643,31 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
 
           {/* TAB: PEO */}
           {outcomeTab === 'PEO' && (
-            <div style={{ display: 'grid', gap: '12px' }}>
+            <div className="hod-outcomes-list hod-outcomes-list--peo">
               {activePEOs.map((peo, idx) => (
-                <div key={idx} style={{ ...surface, padding: '16px', borderLeft: '3px solid #0284c7' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'nowrap' }}>
-                    <input
-                      type="text"
-                      placeholder="Code"
-                      value={peo.code || ''}
-                      onChange={(e) => handleUpdatePEOField(idx, 'code', e.target.value)}
-                      style={{ ...inputStyle, width: '82px', flexShrink: 0, fontWeight: '800', color: '#0284c7', textAlign: 'center' }}
-                    />
-                    <input
-                      type="text"
-                      placeholder="Objective statement"
-                      value={peo.statement ?? peo.description ?? peo.name ?? ''}
-                      onChange={(e) => handleUpdatePEOStatement(idx, e.target.value)}
-                      style={{ ...inputStyle, flex: 1, minWidth: '200px' }}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleDeletePEO(idx)}
-                      style={{ width: '32px', height: '32px', borderRadius: '7px', border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', cursor: 'pointer', display: 'grid', placeItems: 'center', flexShrink: 0 }}
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  </div>
+                <div key={idx} className="hod-outcome-card hod-outcome-card--peo">
+                  <span className="hod-outcome-peo-code">{peo.code || ''}</span>
+                  <input
+                    type="text"
+                    placeholder="Objective statement"
+                    value={peo.statement ?? peo.description ?? peo.name ?? ''}
+                    onChange={(e) => handleUpdatePEOStatement(idx, e.target.value)}
+                    className="hod-outcome-statement-input"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleDeletePEO(idx)}
+                    className="hod-outcome-btn-delete"
+                  >
+                    <Trash2 size={13} />
+                  </button>
                 </div>
               ))}
 
               <button
                 type="button"
                 onClick={handleAddPEO}
-                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px', borderRadius: '10px', border: '1.5px dashed #7dd3fc', background: '#fafafa', color: '#0284c7', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+                className="hod-outcome-btn-add hod-outcome-btn-add--peo"
               >
                 <Plus size={15} /> Add Programme Educational Objective (PEO{activePEOs.length + 1})
               </button>
@@ -1928,50 +1678,50 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
 
       {/* ── STEP 5: REVIEW & CONFIRM (RELEVANT INFO FROM PREVIOUS TABS) ────── */}
       {currentStep === 5 && (
-        <div style={{ ...surface, padding: '24px' }}>
-          <div style={{ marginBottom: '20px', paddingBottom: '14px', borderBottom: '1px solid #f1f5f9' }}>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: ink }}>
+        <div className="hod-setup-card">
+          <div className="hod-setup-card-header">
+            <h3 className="hod-setup-card-title">
               Step 5: Review &amp; Confirm Setup
             </h3>
-            <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: muted }}>
+            <p className="hod-setup-card-desc">
               Summary of all configurations from previous setup tabs for {selectedProgramme.name}.
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px', marginBottom: '24px' }}>
+          <div className="hod-setup-review-grid">
             {/* Step 1 Summary */}
-            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '16px' }}>
-              <div style={{ fontSize: '11px', fontWeight: '800', color: muted, textTransform: 'uppercase', marginBottom: '6px' }}>Step 1: Course Ownership</div>
-              <div style={{ fontSize: '15px', fontWeight: '800', color: ink }}>{selectedProgramme.name} ({selectedProgramme.code})</div>
-              <div style={{ fontSize: '13px', color: accent, fontWeight: '700', marginTop: '6px' }}>
+            <div className="hod-setup-review-card">
+              <div className="hod-setup-review-step-label">Step 1: Course Ownership</div>
+              <div className="hod-setup-review-card-title">{selectedProgramme.name} ({selectedProgramme.code})</div>
+              <div className="hod-setup-review-card-detail hod-setup-review-card-detail--primary">
                 Managed directly by the Programme Coordinator for each batch.
               </div>
             </div>
 
             {/* Step 2 Summary */}
-            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '16px' }}>
-              <div style={{ fontSize: '11px', fontWeight: '800', color: muted, textTransform: 'uppercase', marginBottom: '6px' }}>Step 2: Active Student Batch</div>
-              <div style={{ fontSize: '15px', fontWeight: '800', color: ink }}>{activeBatchObj?.name || '—'}</div>
-              <div style={{ fontSize: '13px', color: '#16a34a', fontWeight: '700', marginTop: '6px' }}>
-                Lifecycle Status: <span style={{ background: '#dcfce7', padding: '2px 8px', borderRadius: '6px', border: '1px solid #bbf7d0' }}>{activeBatchObj?.status || '—'}</span>
+            <div className="hod-setup-review-card">
+              <div className="hod-setup-review-step-label">Step 2: Active Student Batch</div>
+              <div className="hod-setup-review-card-title">{activeBatchObj?.name || '—'}</div>
+              <div className="hod-setup-review-card-detail hod-setup-review-card-detail--green">
+                Lifecycle Status: <span className="hod-setup-review-badge">{activeBatchObj?.status || '—'}</span>
               </div>
             </div>
 
             {/* Step 3 Summary */}
-            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '16px' }}>
-              <div style={{ fontSize: '11px', fontWeight: '800', color: muted, textTransform: 'uppercase', marginBottom: '6px' }}>Step 3: Coordinator Allocation</div>
-              <div style={{ fontSize: '15px', fontWeight: '800', color: ink }}>{programmeBatches.filter((batch) => batch.coordinatorId || batchCoordinatorSelections[batch.id]).length} of {programmeBatches.length} batches assigned</div>
-              <div style={{ fontSize: '13px', color: '#16a34a', fontWeight: '700', marginTop: '6px' }}>
-                Assignment Status: <span style={{ background: '#dcfce7', padding: '2px 8px', borderRadius: '6px', border: '1px solid #bbf7d0' }}>Ready for review</span>
+            <div className="hod-setup-review-card">
+              <div className="hod-setup-review-step-label">Step 3: Coordinator Allocation</div>
+              <div className="hod-setup-review-card-title">{programmeBatches.filter((batch) => batch.coordinatorId || batchCoordinatorSelections[batch.id]).length} of {programmeBatches.length} batches assigned</div>
+              <div className="hod-setup-review-card-detail hod-setup-review-card-detail--green">
+                Assignment Status: <span className="hod-setup-review-badge">Ready for review</span>
               </div>
             </div>
 
             {/* Step 4 Summary */}
-            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '16px' }}>
-              <div style={{ fontSize: '11px', fontWeight: '800', color: muted, textTransform: 'uppercase', marginBottom: '6px' }}>Step 4: Outcome Framework</div>
-              <div style={{ fontSize: '15px', fontWeight: '800', color: ink }}>{activePOs.length} POs · {normalisedPSOs.length} PSOs · {activePEOs.length} PEOs</div>
-              <div style={{ fontSize: '13px', color: '#16a34a', fontWeight: '700', marginTop: '6px' }}>
-                Competencies: <span style={{ background: '#dcfce7', padding: '2px 8px', borderRadius: '6px', border: '1px solid #bbf7d0' }}>✓ Verified &amp; Mapped</span>
+            <div className="hod-setup-review-card">
+              <div className="hod-setup-review-step-label">Step 4: Outcome Framework</div>
+              <div className="hod-setup-review-card-title">{activePOs.length} POs · {normalisedPSOs.length} PSOs · {activePEOs.length} PEOs</div>
+              <div className="hod-setup-review-card-detail hod-setup-review-card-detail--green">
+                Competencies: <span className="hod-setup-review-badge">✓ Verified &amp; Mapped</span>
               </div>
             </div>
           </div>
@@ -1980,99 +1730,70 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
       </ErrorBoundary>
 
       {/* ── STEPPER BOTTOM FOOTER NAV ─────────────────────────────────────── */}
-      {!standaloneCoordinatorAllocation && <div style={{
-        ...surface,
-        padding: '14px 20px',
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        marginTop: '20px',
-      }}>
-        {/* Extreme Left: Previous */}
-        <div style={{ minWidth: '160px', display: 'flex', justifyContent: 'flex-start' }}>
-          {currentStep > 1 && (
-            <button
-              type="button"
-              onClick={handlePrevStep}
-              style={{
-                height: '40px', padding: '0 18px', fontSize: '13px', fontWeight: '600',
-                background: '#f8fafc', color: ink, border: '1px solid #e2e8f0',
-                borderRadius: '8px', cursor: 'pointer',
-                display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'inherit',
-              }}
-            >
-              <ArrowLeft size={14} /> Previous Step
-            </button>
-          )}
-        </div>
-
-        {/* Middle: Step dots & steps remaining */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ display: 'flex', gap: '4px' }}>
-            {STEPS.map((s) => (
-              <div
-                key={s.number}
-                onClick={() => goToStep(s.number)}
-                style={{
-                  width: currentStep === s.number ? '20px' : '6px',
-                  height: '6px', borderRadius: '3px',
-                  background: stepDone[s.number - 1] ? '#16a34a' : currentStep === s.number ? accent : '#e2e8f0',
-                  transition: 'all .2s', cursor: 'pointer',
-                }}
-              />
-            ))}
+      {!standaloneCoordinatorAllocation && (
+        <div className="hod-setup-footer-nav">
+          {/* Extreme Left: Previous */}
+          <div className="hod-setup-footer-nav-left">
+            {currentStep > 1 && (
+              <button
+                type="button"
+                onClick={handlePrevStep}
+                className="hod-setup-footer-btn-prev"
+              >
+                <ArrowLeft size={14} /> Previous Step
+              </button>
+            )}
           </div>
 
-          {completedCount === STEPS.length ? (
-            <span style={{
-              fontSize: '11px', fontWeight: '700', background: '#f0fdf4',
-              color: '#16a34a', border: '1px solid #bbf7d0',
-              borderRadius: '6px', padding: '3px 10px',
-              display: 'inline-flex', alignItems: 'center', gap: '5px',
-            }}>
-              <Check size={11} /> All complete
-            </span>
-          ) : (
-            <span style={{
-              fontSize: '11.5px', fontWeight: '600', color: muted,
-              background: '#f8fafc', border: '1px solid #e2e8f0',
-              borderRadius: '6px', padding: '3px 10px',
-            }}>
-              {STEPS.length - completedCount} step{STEPS.length - completedCount !== 1 ? 's' : ''} remaining
-            </span>
-          )}
-        </div>
+          {/* Middle: Step dots & steps remaining */}
+          <div className="hod-setup-footer-nav-center">
+            <div className="hod-setup-footer-dots">
+              {STEPS.map((s) => (
+                <div
+                  key={s.number}
+                  onClick={() => goToStep(s.number)}
+                  className="hod-setup-footer-dot"
+                  style={{
+                    width: currentStep === s.number ? '20px' : '6px',
+                    background: stepDone[s.number - 1] ? '#16a34a' : currentStep === s.number ? 'var(--brand-primary)' : '#e2e8f0',
+                  }}
+                />
+              ))}
+            </div>
 
-        {/* Extreme Right: Save & Continue / Finish */}
-        <div style={{ minWidth: '160px', display: 'flex', justifyContent: 'flex-end' }}>
-          {currentStep < STEPS.length ? (
-            <button
-              type="button"
-              onClick={handleSaveAndNext}
-              style={{
-                height: '40px', padding: '0 22px', fontSize: '13.5px', fontWeight: '800',
-                background: '#ffffff', color: accent, border: `1px solid ${accent}`, borderRadius: '8px', cursor: 'pointer',
-                display: 'inline-flex', alignItems: 'center', gap: '7px', fontFamily: 'inherit',
-                boxShadow: '0 1px 3px rgba(79,70,229,0.12)',
-              }}
-            >
-              Save &amp; Continue <ArrowRight size={14} />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleFinish}
-              style={{
-                height: '40px', padding: '0 22px', fontSize: '13.5px', fontWeight: '800',
-                background: 'linear-gradient(135deg, #059669 0%, #10b981 100%)',
-                color: '#fff', border: 'none', borderRadius: '8px', cursor: 'pointer',
-                display: 'inline-flex', alignItems: 'center', gap: '7px', fontFamily: 'inherit',
-                boxShadow: '0 4px 14px rgba(16,185,129,0.3)',
-              }}
-            >
-              <CheckCircle2 size={15} /> Finish Setup &amp; Go to Dashboard
-            </button>
-          )}
+            {completedCount === STEPS.length ? (
+              <span className="hod-setup-footer-status-complete">
+                <Check size={11} /> All complete
+              </span>
+            ) : (
+              <span className="hod-setup-footer-status-remaining">
+                {STEPS.length - completedCount} step{STEPS.length - completedCount !== 1 ? 's' : ''} remaining
+              </span>
+            )}
+          </div>
+
+          {/* Extreme Right: Save & Continue / Finish */}
+          <div className="hod-setup-footer-nav-right">
+            {currentStep < STEPS.length ? (
+              <button
+                type="button"
+                onClick={handleSaveAndNext}
+                className="hod-setup-footer-btn-next"
+              >
+                Save &amp; Continue <ArrowRight size={14} />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleFinish}
+                className="hod-setup-footer-btn-finish"
+              >
+                <CheckCircle2 size={15} /> Finish Setup &amp; Go to Dashboard
+              </button>
+            )}
+          </div>
         </div>
-      </div>}
+      )}
 
       {/* ── EXCEL BULK IMPORT MODAL ────────────────────────────────────────── */}
       <OutcomeExcelImportModal
@@ -2103,42 +1824,42 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
 
       {/* ── IMPORT OUTCOMES FROM PREVIOUS BATCH MODAL ─────────────────────── */}
       {isImportModalOpen && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(3px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-          <div style={{ background: '#ffffff', borderRadius: '16px', maxWidth: '520px', width: '100%', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)', border: '1px solid #e2e8f0', overflow: 'hidden' }}>
-            <div style={{ padding: '20px 24px', borderBottom: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: '#e0e7ff', color: '#4338ca', display: 'grid', placeItems: 'center' }}>
+        <div className="hod-import-modal-overlay">
+          <div className="hod-import-modal-card">
+            <div className="hod-import-modal-header">
+              <div className="hod-import-modal-header-left">
+                <div className="hod-import-modal-icon-tile">
                   <Download size={18} />
                 </div>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: '#0f172a' }}>Import from Previous Batch</h3>
-                  <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>Copy POs, PSOs, PEOs, targets & competencies</p>
+                  <h3 className="hod-import-modal-title">Import from Previous Batch</h3>
+                  <p className="hod-import-modal-subtitle">Copy POs, PSOs, PEOs, targets & competencies</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsImportModalOpen(false)}
-                style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#94a3b8', padding: '4px' }}
+                className="hod-import-modal-close-btn"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div style={{ padding: '24px' }}>
-              <div style={{ marginBottom: '16px' }}>
-                <label style={{ ...labelStyle, fontSize: '12px' }}>Target Batch</label>
-                <div style={{ ...inputStyle, background: '#f8fafc', color: '#0f172a', fontWeight: '700', display: 'flex', alignItems: 'center' }}>
+            <div className="hod-import-modal-body">
+              <div className="hod-import-modal-field">
+                <label className="hod-import-modal-label">Target Batch</label>
+                <div className="hod-import-modal-readonly">
                   {programmeBatches.find((b) => b.id === outcomesBatchId)?.name || outcomesBatchId}
                 </div>
               </div>
 
-              <div style={{ marginBottom: '20px' }}>
-                <label style={{ ...labelStyle, fontSize: '12px' }}>Select Source Batch to Import From</label>
+              <div className="hod-import-modal-field hod-import-modal-field--last">
+                <label className="hod-import-modal-label">Select Source Batch to Import From</label>
                 <div style={{ position: 'relative' }}>
                   <select
                     value={selectedSourceBatchId}
                     onChange={(e) => setSelectedSourceBatchId(e.target.value)}
-                    style={{ ...inputStyle, cursor: 'pointer', appearance: 'none', paddingRight: '30px', fontWeight: '600' }}
+                    className="hod-import-modal-select"
                   >
                     {availableBatchSources.map((s) => (
                       <option key={s.batchId} value={s.batchId}>
@@ -2146,24 +1867,24 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                       </option>
                     ))}
                   </select>
-                  <ChevronDown size={14} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', pointerEvents: 'none' }} />
+                  <ChevronDown size={14} className="hod-import-modal-chevron" />
                 </div>
               </div>
 
-              <div style={{ padding: '12px 14px', borderRadius: '8px', background: '#fffbeb', border: '1px solid #fef3c7', color: '#92400e', fontSize: '12px', lineHeight: '1.5', display: 'flex', gap: '8px' }}>
-                <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '2px', color: '#d97706' }} />
+              <div className="hod-import-modal-notice">
+                <AlertCircle size={16} className="hod-import-modal-notice-icon" />
                 <div>
                   <strong>Notice:</strong> This action will copy all outcome statements, target benchmarks, and competencies into this batch with status <strong>DRAFT</strong>. Any existing unsaved drafts in this batch will be replaced.
                 </div>
               </div>
             </div>
 
-            <div style={{ padding: '16px 24px', background: '#f8fafc', borderTop: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '10px' }}>
+            <div className="hod-import-modal-footer">
               <button
                 type="button"
                 onClick={() => setIsImportModalOpen(false)}
                 disabled={importLoading}
-                style={{ height: '38px', padding: '0 16px', fontSize: '13px', fontWeight: '700', background: '#ffffff', color: '#475569', border: '1px solid #e2e8f0', borderRadius: '8px', cursor: 'pointer' }}
+                className="hod-import-modal-btn-cancel"
               >
                 Cancel
               </button>
@@ -2171,7 +1892,7 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                 type="button"
                 onClick={handleConfirmImportPrevious}
                 disabled={importLoading || !selectedSourceBatchId}
-                style={{ height: '38px', padding: '0 18px', fontSize: '13px', fontWeight: '800', background: '#4f46e5', color: '#ffffff', border: 'none', borderRadius: '8px', cursor: importLoading ? 'not-allowed' : 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                className="hod-import-modal-btn-confirm"
               >
                 <Download size={14} />
                 {importLoading ? 'Importing…' : 'Confirm Import'}

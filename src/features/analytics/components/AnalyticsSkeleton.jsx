@@ -1,91 +1,31 @@
 import React from 'react';
-
-const skeletonItem = {
-  background: 'linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%)',
-  backgroundSize: '200% 100%',
-  animation: 'skeleton-loading 1.5s infinite ease-in-out',
-  borderRadius: 8,
-};
+import '../analytics.css';
 
 export default function AnalyticsSkeleton() {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <style>{`
-        @keyframes skeleton-loading {
-          0% { background-position: 200% 0; }
-          100% { background-position: -200% 0; }
-        }
-      `}</style>
-
+    <div className="analytics-skeleton-container">
       {/* KPI Skeletons */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-          gap: 16,
-        }}
-      >
+      <div className="analytics-skeleton-grid-kpi">
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            style={{
-              background: '#ffffff',
-              border: '1px solid #e2e8f0',
-              borderRadius: 12,
-              padding: '24px',
-              height: 104,
-              ...skeletonItem,
-            }}
+            className="analytics-skeleton-card analytics-skeleton-kpi-item"
           />
         ))}
       </div>
 
       {/* Charts Skeleton */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
-          gap: 16,
-        }}
-      >
-        <div
-          style={{
-            background: '#ffffff',
-            border: '1px solid #e2e8f0',
-            borderRadius: 12,
-            height: 340,
-            ...skeletonItem,
-          }}
-        />
-        <div
-          style={{
-            background: '#ffffff',
-            border: '1px solid #e2e8f0',
-            borderRadius: 12,
-            height: 340,
-            ...skeletonItem,
-          }}
-        />
+      <div className="analytics-skeleton-grid-charts">
+        <div className="analytics-skeleton-card analytics-skeleton-chart-item" />
+        <div className="analytics-skeleton-card analytics-skeleton-chart-item" />
       </div>
 
       {/* Batch Cards Skeleton */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))',
-          gap: 16,
-        }}
-      >
+      <div className="analytics-skeleton-grid-batches">
         {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            style={{
-              background: '#ffffff',
-              border: '1px solid #e2e8f0',
-              borderRadius: 12,
-              height: 160,
-              ...skeletonItem,
-            }}
+            className="analytics-skeleton-card analytics-skeleton-batch-item"
           />
         ))}
       </div>

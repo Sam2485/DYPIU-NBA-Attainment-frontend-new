@@ -9,18 +9,9 @@ import { reportsApi } from '../../api/reports';
 import { openReportPdf } from '../../utils/reportDownload';
 import { sortOutcomes } from '../../utils/outcomeOrder';
 import { getErrorMessage } from '../../utils/errorMessage';
+import './atr.css';
 
 // ── Style tokens ─────────────────────────────────────────────────────────────
-const surface    = {
-  background: 'var(--surface-card)',
-  border: '1px solid var(--border-glass)',
-  borderRadius: 'var(--radius-xl)',
-  backdropFilter: 'var(--glass-blur)',
-  WebkitBackdropFilter: 'var(--glass-webkit-blur)',
-  boxShadow: 'var(--shadow-card)',
-};
-const ink        = 'var(--text-primary)';
-const muted      = 'var(--text-muted)';
 const accent     = 'var(--brand-primary)';
 const EMPTY_OBJECT = {};
 const EMPTY_ARRAY = [];
@@ -33,18 +24,6 @@ const atrSignature = (outcomes = []) => JSON.stringify(outcomes.map((item) => ({
   remark: item.remark ?? '',
   actions: (item.actions ?? []).filter(Boolean),
 })));
-const inputStyle = {
-  height: '40px',
-  fontSize: '13px',
-  border: '1px solid var(--border-subtle)',
-  borderRadius: 'var(--radius-sm)',
-  padding: '0 12px',
-  background: 'var(--surface-input)',
-  color: 'var(--text-primary)',
-  width: '100%',
-  outline: 'none',
-  fontFamily: 'inherit',
-};
 
 export default function CourseATR({ hideHeader = false, showHistoryProp, readOnly = false, courseId, batchId = null, showAssignedCourseSelector = false, showCourseSelector = true, showHeaderActions = true, assignedOfferings = [], onSelectOffering = () => {}, selectorDisabled = false, suppressPendingMessage = false, saveRef = null }) {
   const navigate = useNavigate();
@@ -347,56 +326,58 @@ export default function CourseATR({ hideHeader = false, showHistoryProp, readOnl
     : Number(value).toFixed(2);
 
   return (
-    <div className="animated-page" style={{ paddingBottom: '48px' }}>
+    <div className="animated-page atr-page-container">
 
       {/* ── PAGE HEADER ───────────────────────────────────────────────────── */}
       {!hideHeader && (
-        <div style={{ ...surface, padding: '20px 24px', marginBottom: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'nowrap', gap: '12px' }}>
+        <div className="atr-header-card">
+          <div className="atr-header-row-nowrap">
             <div>
-              <h2 style={{ margin: 0, fontSize: '20px', color: ink, fontWeight: '800', letterSpacing: '-0.01em' }}>
+              <h2 className="atr-header-title">
                 Course ATR
               </h2>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'nowrap', marginLeft: 'auto' }}>
-              {showAssignedCourseSelector && <select
-                value={selectedCourseOffering?.id ?? ''}
-                onChange={(event) => onSelectOffering(event.target.value)}
-                disabled={selectorDisabled || assignedOfferings.length === 0}
-                style={{ ...inputStyle, height: '38px', width: '220px', padding: '0 8px', fontWeight: '700', color: ink, cursor: selectorDisabled || assignedOfferings.length === 0 ? 'not-allowed' : 'pointer' }}
-              >
-                {assignedOfferings.length === 0 ? <option value="">No courses assigned yet</option> : assignedOfferings.map((offering) => <option key={offering.id} value={offering.id}>{offering.courseCode ?? offering.code ?? 'Course'} — {offering.courseName ?? offering.name ?? 'Programme-Batch Course'} · Sem {offering.semester ?? '—'}</option>)}
-              </select>}
+            <div className="atr-header-controls">
+              {showAssignedCourseSelector && (
+                <select
+                  value={selectedCourseOffering?.id ?? ''}
+                  onChange={(event) => onSelectOffering(event.target.value)}
+                  disabled={selectorDisabled || assignedOfferings.length === 0}
+                  className="atr-assigned-select"
+                  style={{ cursor: selectorDisabled || assignedOfferings.length === 0 ? 'not-allowed' : 'pointer' }}
+                >
+                  {assignedOfferings.length === 0 ? <option value="">No courses assigned yet</option> : assignedOfferings.map((offering) => <option key={offering.id} value={offering.id}>{offering.courseCode ?? offering.code ?? 'Course'} — {offering.courseName ?? offering.name ?? 'Programme-Batch Course'} · Sem {offering.semester ?? '—'}</option>)}
+                </select>
+              )}
               {/* Course selector */}
               {showCourseSelector && !courseId && (
-                <div style={{ position: 'relative', minWidth: '240px' }}>
+                <div className="atr-course-select-wrapper">
                   <select
                     value={activeCourseId}
                     onChange={(e) => setCourseId(e.target.value)}
-                    style={{ ...inputStyle, height: '38px', paddingRight: '28px', appearance: 'none', cursor: 'pointer', fontWeight: '700', color: accent }}
+                    className="atr-course-select"
                   >
                     {allCourses.map((c) => (
                       <option key={c.id} value={c.id}>{c.code} — {c.name}</option>
                     ))}
                   </select>
-                  <ChevronDown size={12} style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', color: muted, pointerEvents: 'none' }} />
+                  <ChevronDown size={12} className="atr-course-select-icon" />
                 </div>
               )}
 
               {!locked ? (
                 <>
-                  <button onClick={handleSaveATR}
-                    style={{ height: '38px', padding: '0 18px', fontSize: '13px', fontWeight: '700', background: '#ffffff', color: accent, border: `1px solid ${accent}`, borderRadius: '8px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '7px', fontFamily: 'inherit' }}>
+                  <button onClick={handleSaveATR} className="atr-btn-save-outline">
                     <Save size={14} /> {isSaved ? 'Saved' : 'Save ATR'}
                   </button>
-                  <button className="btn btn-primary" onClick={handleSaveSubmit} disabled={isSubmittingForReview}
-                    style={{ height: '38px', padding: '0 18px', fontSize: '13px', fontWeight: '700', cursor: isSubmittingForReview ? 'not-allowed' : 'pointer', opacity: isSubmittingForReview ? 0.65 : 1, display: 'inline-flex', alignItems: 'center', gap: '7px', fontFamily: 'inherit' }}>
+                  <button className="btn btn-primary atr-btn-submit" onClick={handleSaveSubmit} disabled={isSubmittingForReview}
+                    style={{ cursor: isSubmittingForReview ? 'not-allowed' : 'pointer', opacity: isSubmittingForReview ? 0.65 : 1 }}>
                     <Send size={14} /> {isSubmittingForReview ? 'Submitting…' : 'Submit ATR for Review'}
                   </button>
                 </>
               ) : (
-                <span style={{ height: '38px', padding: '0 14px', fontSize: '12px', fontWeight: '700', background: '#f1f5f9', color: '#475569', border: '1px solid #cbd5e1', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <span className="atr-locked-badge">
                   <Lock size={13} /> {atrWaitingForSemesterCompletion ? `Locked until Semester ${activeSemester || '—'} is completed` : isApproved ? 'Report Locked' : 'Submitted — Pending Review'}
                 </span>
               )}
@@ -405,35 +386,32 @@ export default function CourseATR({ hideHeader = false, showHistoryProp, readOnl
 
           {/* Action buttons below the title */}
           {showHeaderActions && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-              <button onClick={() => setShowHistory((value) => !value)}
-                style={{ height: '34px', padding: '0 14px', fontSize: '12px', fontWeight: '600', background: '#f8fafc', color: ink, border: '1px solid #e2e8f0', borderRadius: '8px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'inherit' }}>
+            <div className="atr-sub-header-actions">
+              <button onClick={() => setShowHistory((value) => !value)} className="atr-btn-secondary">
                 <History size={13} /> {showHistory ? 'Hide Carry-Forward ATR' : 'View Carry-Forward ATR'}
               </button>
-              <button onClick={handleOfficialPrint}
-                style={{ height: '34px', padding: '0 14px', fontSize: '12px', fontWeight: '600', background: '#f8fafc', color: ink, border: '1px solid #e2e8f0', borderRadius: '8px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'inherit' }}>
+              <button onClick={handleOfficialPrint} className="atr-btn-secondary">
                 <Printer size={13} /> Print
               </button>
-              {reportDownloadError && <span style={{ color: '#b91c1c', fontSize: '12px', fontWeight: 700 }}>{reportDownloadError}</span>}
+              {reportDownloadError && <span className="atr-sub-header-error">{reportDownloadError}</span>}
             </div>
           )}
         </div>
       )}
 
       {atrWaitingForSemesterCompletion && (
-        <div style={{ margin: '0 0 16px', padding: '13px 15px', borderRadius: '9px', border: '1px solid #fde68a', background: '#fffbeb', color: '#92400e', fontSize: '12.5px', lineHeight: 1.45 }}>
+        <div className="atr-alert-semester-wait">
           <strong>Course ATR is available after Semester {activeSemester || '—'} is marked completed.</strong> You can view the course data now, but save and submit actions remain disabled until then.
         </div>
       )}
 
       {hideHeader && !locked && (
-        <div style={{ ...surface, padding: '12px 16px', marginBottom: '14px', display: 'flex', justifyContent: 'flex-end', gap: '10px', flexWrap: 'wrap' }}>
-          <button onClick={handleSaveATR}
-            style={{ height: '36px', padding: '0 16px', fontSize: '12.5px', fontWeight: '700', background: '#ffffff', color: accent, border: `1px solid ${accent}`, borderRadius: '8px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '7px', fontFamily: 'inherit' }}>
+        <div className="atr-header-actions-bar">
+          <button onClick={handleSaveATR} className="atr-btn-save-outline-sm">
             <Save size={14} /> {isSaved ? 'Saved' : 'Save ATR'}
           </button>
-          <button className="btn btn-primary" onClick={handleSaveSubmit} disabled={isSubmittingForReview}
-            style={{ height: '36px', padding: '0 16px', fontSize: '12.5px', fontWeight: '700', cursor: isSubmittingForReview ? 'not-allowed' : 'pointer', opacity: isSubmittingForReview ? 0.65 : 1, display: 'inline-flex', alignItems: 'center', gap: '7px', fontFamily: 'inherit' }}>
+          <button className="btn btn-primary atr-btn-submit-sm" onClick={handleSaveSubmit} disabled={isSubmittingForReview}
+            style={{ cursor: isSubmittingForReview ? 'not-allowed' : 'pointer', opacity: isSubmittingForReview ? 0.65 : 1 }}>
             <Send size={14} /> {isSubmittingForReview ? 'Submitting…' : 'Submit ATR for Review'}
           </button>
         </div>
@@ -450,13 +428,13 @@ export default function CourseATR({ hideHeader = false, showHistoryProp, readOnl
       )}
 
       {!hideHeader && !showHistory && isApproved && (
-        <div style={{ background: '#f0fdf4', border: '1.5px solid #a7f3d0', borderRadius: '10px', padding: '12px 18px', display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '18px' }}>
+        <div className="atr-alert-approved">
           <CheckCircle2 size={20} style={{ color: '#10b981', flexShrink: 0 }} />
           <div>
-            <span style={{ fontSize: '13.5px', fontWeight: '800', color: '#15803d', display: 'block' }}>
+            <span className="atr-alert-approved-title">
               ✓ Verified &amp; Approved by {verifiedBy}
             </span>
-            <span style={{ fontSize: '12px', color: '#166534', display: 'block', marginTop: '2px' }}>
+            <span className="atr-alert-approved-desc">
               Course Action Taken Report (ATR) for <strong>{currentCourse?.code}</strong> has been verified and approved by the Programme Coordinator.
             </span>
           </div>
@@ -464,13 +442,13 @@ export default function CourseATR({ hideHeader = false, showHistoryProp, readOnl
       )}
 
       {!showHistory && !suppressPendingMessage && isSubmitted && !isApproved && (
-        <div style={{ background: '#fffbeb', border: '1.5px solid #fde68a', borderRadius: '10px', padding: '12px 18px', display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '18px' }}>
+        <div className="atr-alert-pending">
           <Clock size={20} style={{ color: '#d97706', flexShrink: 0 }} />
           <div>
-            <span style={{ fontSize: '13.5px', fontWeight: '800', color: '#92400e', display: 'block' }}>
+            <span className="atr-alert-pending-title">
               Submitted — Pending Programme Coordinator Review
             </span>
-            <span style={{ fontSize: '12px', color: '#b45309', display: 'block', marginTop: '2px' }}>
+            <span className="atr-alert-pending-desc">
               Course ATR for <strong>{currentCourse?.code}</strong> has been submitted and is awaiting verification by {verifiedBy || 'Programme Coordinator'}.
             </span>
           </div>
@@ -480,16 +458,16 @@ export default function CourseATR({ hideHeader = false, showHistoryProp, readOnl
 
       {/* ── CURRENT / CARRY-FORWARD COURSE ATR ───────────────────────────── */}
       {showHistory ? (
-        <div style={{ ...surface, padding: '16px 20px', marginBottom: '20px', borderColor: '#a5b4fc', borderWidth: '1.5px' }}>
-          <div style={{ fontSize: '11px', fontWeight: '700', color: accent, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>
+        <div className="atr-history-card">
+          <div className="atr-history-title">
             Previous-Year Course ATR{previousYearAtr?.batch?.name ? ` — ${previousYearAtr.batch.name}` : ''}
           </div>
           {previousYearLoadState === 'loading' ? (
-            <div style={{ padding: '14px 0', fontSize: '12.5px', color: muted }}>Loading the previous academic batch Course ATR…</div>
+            <div className="atr-history-msg">Loading the previous academic batch Course ATR…</div>
           ) : previousYearLoadState === 'error' ? (
-            <div style={{ padding: '14px 0', fontSize: '12.5px', color: '#b91c1c' }}>Unable to load the previous academic batch Course ATR.</div>
+            <div className="atr-history-error">Unable to load the previous academic batch Course ATR.</div>
           ) : !(previousYearAtr?.outcomes ?? []).length ? (
-            <div style={{ padding: '14px 0', fontSize: '12.5px', color: muted }}>No previous-year Course ATR is available for this course.</div>
+            <div className="atr-history-msg">No previous-year Course ATR is available for this course.</div>
           ) : (
             <div style={{ overflowX: 'auto' }}>
               <table className="audit-data-table" style={{ margin: 0 }}>
@@ -500,29 +478,27 @@ export default function CourseATR({ hideHeader = false, showHistoryProp, readOnl
           )}
         </div>
       ) : coList.length === 0 ? (
-        <div style={{ ...surface, padding: '40px', textAlign: 'center', color: muted, fontSize: '12.5px' }}>
+        <div className="atr-empty-box">
           No Course Outcomes defined yet. Add COs first via Outcome Management.
         </div>
       ) : (
-        <div style={{ display: 'grid', gap: '14px' }}>
+        <div className="atr-card-stack">
           {coList.map((co, idx) => {
-            const borderCol = co.met ? '#bbf7d0' : '#fecaca';
-            const bgCol     = co.met ? '#f0fdf4'  : '#fef2f2';
             return (
-              <div key={co.code} style={{ border: `1px solid ${borderCol}`, borderRadius: '10px', overflow: 'hidden', boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}>
+              <div key={co.code} className={co.met ? 'atr-outcome-card-met' : 'atr-outcome-card-gap'}>
 
                 {/* Card banner */}
-                <div style={{ background: bgCol, borderBottom: `1px solid ${borderCol}`, padding: '10px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-                  <span style={{ fontSize: '13px', fontWeight: '700', color: ink }}>
+                <div className={co.met ? 'atr-outcome-banner-met' : 'atr-outcome-banner-gap'}>
+                  <span className="atr-outcome-banner-text">
                     <span style={{ color: accent, fontWeight: '900', marginRight: '6px' }}>{co.code}:</span>
                     {co.statement}
                   </span>
                 </div>
 
                 {/* Inner table */}
-                <table className="audit-data-table" style={{ margin: 0, border: 'none' }}>
+                <table className="audit-data-table atr-outcome-table">
                   <thead>
-                    <tr style={{ background: '#f8fafc' }}>
+                    <tr className="atr-outcome-table-header">
                       <th style={{ width: '70px', textAlign: 'center' }}>CO</th>
                       <th style={{ width: '100px', textAlign: 'center' }}>Target</th>
                       <th style={{ width: '110px', textAlign: 'center' }}>Attainment</th>
@@ -532,35 +508,35 @@ export default function CourseATR({ hideHeader = false, showHistoryProp, readOnl
                   </thead>
                   <tbody>
                     <tr>
-                      <td style={{ textAlign: 'center', fontWeight: '800', color: accent, verticalAlign: 'top', paddingTop: '12px' }}>{co.code}</td>
-                      <td style={{ textAlign: 'center', fontWeight: '700', color: muted, verticalAlign: 'top', paddingTop: '12px' }}>{formatLevel(co.target)}</td>
-                      <td style={{ textAlign: 'center', fontWeight: '800', color: co.met ? '#16a34a' : '#dc2626', verticalAlign: 'top', paddingTop: '12px' }}>{formatLevel(co.actual)}</td>
-                      <td style={{ textAlign: 'center', verticalAlign: 'top', paddingTop: '12px' }}>
-                        <span style={{ display: 'inline-block', fontSize: '11px', fontWeight: '700', background: co.met ? '#dcfce7' : '#fee2e2', color: co.met ? '#15803d' : '#991b1b', borderRadius: '5px', padding: '3px 8px' }}>
+                      <td className="atr-cell-code" style={{ color: accent }}>{co.code}</td>
+                      <td className="atr-cell-target">{formatLevel(co.target)}</td>
+                      <td className={co.met ? 'atr-cell-attainment-met' : 'atr-cell-attainment-gap'}>{formatLevel(co.actual)}</td>
+                      <td className="atr-cell-center-top">
+                        <span className={co.met ? 'atr-badge-achieved' : 'atr-badge-gap'}>
                           {co.pct.toFixed(1)}% Target Achieved
                         </span>
                       </td>
-                      <td style={{ padding: '10px 14px', verticalAlign: 'top' }}>
+                      <td className="atr-cell-actions">
                         {locked ? (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                            <div className="atr-actions-list-locked">
                               {co.actions.map((act, aIdx) => (
-                                <div key={aIdx} style={{ fontSize: '12px', color: ink, background: '#f8fafc', padding: '8px 12px', borderRadius: '7px', border: '1px solid #e2e8f0', lineHeight: 1.45 }}>
+                                <div key={aIdx} className="atr-action-readonly-item">
                                   <strong style={{ color: '#2563eb', marginRight: '6px' }}>Action {aIdx + 1}:</strong> {act}
                                 </div>
                               ))}
                             </div>
                           ) : (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                            <div className="atr-actions-list-editable">
                               {co.actions.map((act, aIdx) => (
-                                <div key={aIdx} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-                                  <span style={{ fontWeight: '800', color: '#3b82f6', minWidth: '68px', fontSize: '12px', paddingTop: '9px' }}>Action {aIdx + 1}:</span>
+                                <div key={aIdx} className="atr-action-row">
+                                  <span className="atr-action-label">Action {aIdx + 1}:</span>
                                   <textarea rows={2} value={act} disabled={locked}
                                     onChange={(e) => handleUpdateAction(idx, aIdx, e.target.value)}
-                                    style={{ flex: 1, fontSize: '12px', border: '1px solid #e2e8f0', borderRadius: '7px', padding: '6px 10px', outline: 'none', fontFamily: 'inherit', resize: 'vertical', color: ink, background: '#ffffff' }}
+                                    className="atr-action-textarea"
                                   />
                                   {!locked && co.actions.length > 1 && (
                                     <button onClick={() => handleDeleteAction(idx, aIdx)}
-                                      style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', cursor: 'pointer', display: 'grid', placeItems: 'center', flexShrink: 0, marginTop: '4px' }}>
+                                      className="atr-btn-delete-action">
                                       <span style={{ fontSize: '15px', lineHeight: 1 }}>×</span>
                                     </button>
                                   )}
@@ -568,7 +544,7 @@ export default function CourseATR({ hideHeader = false, showHistoryProp, readOnl
                               ))}
                               {!locked && (
                                 <button onClick={() => handleAddAction(idx)}
-                                  style={{ alignSelf: 'flex-start', height: '28px', padding: '0 12px', fontSize: '11.5px', fontWeight: '700', background: '#f8fafc', color: accent, border: '1px solid #e2e8f0', borderRadius: '6px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px', fontFamily: 'inherit' }}>
+                                  className="atr-btn-add-action">
                                   + Add Action
                                 </button>
                               )}

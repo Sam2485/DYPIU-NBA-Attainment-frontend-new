@@ -1,0 +1,56 @@
+/* ==========================================================================
+   ANALYTICS FEATURE STYLESHEET
+   Scoped styles for analytics views, skeleton loaders, and layout grids.
+   ========================================================================== */
+
+/* Analytics Skeleton Loading Placeholders */
+.analytics-skeleton-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.analytics-skeleton-grid-kpi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.analytics-skeleton-grid-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 16px;
+}
+
+.analytics-skeleton-grid-batches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 16px;
+}
+
+.analytics-skeleton-card {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite ease-in-out;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-sizing: border-box;
+}
+
+[data-theme="dark"] .analytics-skeleton-card {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.04) 75%);
+  border-color: var(--border-glass);
+}
+
+.analytics-skeleton-kpi-item {
+  height: 104px;
+  padding: 24px;
+}
+
+.analytics-skeleton-chart-item {
+  height: 340px;
+}
+
+.analytics-skeleton-batch-item {
+  height: 160px;
+}

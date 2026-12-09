@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Building2, Layers, ChevronRight } from 'lucide-react';
 import { useAcademic } from '../../context/AcademicContext';
 import { ScreenLoadingState, ScreenErrorState, ScreenEmptyState } from '../../components/common/ScreenState';
+import './director.css';
 
 export default function DirectorSchoolStructure() {
   const {
@@ -45,18 +46,6 @@ export default function DirectorSchoolStructure() {
     fetchData();
   }, [loadDepartments, loadMasterProgrammes, loadSchools, selectedSchool?.id, selectedSchoolId]);
 
-  const surface = {
-    background: 'var(--surface-card)',
-    border: '1px solid var(--border-glass)',
-    borderRadius: 'var(--radius-xl)',
-    backdropFilter: 'var(--glass-blur)',
-    WebkitBackdropFilter: 'var(--glass-webkit-blur)',
-    boxShadow: 'var(--shadow-card)',
-  };
-  const ink = 'var(--text-primary)';
-  const muted = 'var(--text-muted)';
-  const accent = 'var(--brand-primary)';
-
   if (loading && departments.length === 0 && !selectedSchool) {
     return <ScreenLoadingState message="Loading School Structure..." />;
   }
@@ -71,58 +60,58 @@ export default function DirectorSchoolStructure() {
   const schoolEstYear = selectedSchool?.estYear ?? '—';
 
   return (
-    <div className="animated-page" style={{ paddingBottom: '48px' }}>
+    <div className="animated-page director-page-container">
 
       {/* ── HEADER ──────────────────────────────────────────────────────────── */}
-      <div style={{ ...surface, padding: '22px 26px', marginBottom: '24px' }}>
-        <div style={{ fontSize: '10.5px', fontWeight: '700', color: muted, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '4px' }}>
+      <div className="director-surface-card director-structure-header">
+        <div className="director-eyebrow">
           Director View
         </div>
-        <h2 style={{ margin: 0, fontSize: '20px', color: ink, fontWeight: '800', letterSpacing: '-0.01em' }}>
+        <h2 className="director-dashboard-title">
           School Structure & Hierarchy
         </h2>
-        <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: muted }}>
+        <p className="director-dashboard-subtitle">
           {schoolDisplayName} ({schoolDisplayCode})
         </p>
       </div>
 
       {/* ── SCHOOL INFO CARD ─────────────────────────────────────────────────── */}
-      <div style={{ ...surface, padding: '22px 24px', marginBottom: '24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '20px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: '#eef2ff', color: accent, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+      <div className="director-surface-card director-school-info-card">
+        <div className="director-school-info-left">
+          <div className="director-school-icon-box">
             <Building2 size={20} />
           </div>
           <div>
-            <div style={{ fontSize: '15px', fontWeight: '800', color: ink }}>{schoolDisplayName}</div>
-            <div style={{ fontSize: '12px', color: muted, marginTop: '2px' }}>
-              Director: <strong style={{ color: ink }}>{schoolDirectorName}</strong>
+            <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)' }}>{schoolDisplayName}</div>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
+              Director: <strong style={{ color: 'var(--text-primary)' }}>{schoolDirectorName}</strong>
               &nbsp;·&nbsp; Est. {schoolEstYear}
             </div>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: '12px' }}>
-          <div style={{ ...surface, padding: '12px 18px', textAlign: 'center', minWidth: '88px' }}>
-            <div style={{ fontSize: '11px', color: muted, fontWeight: '600', marginBottom: '2px' }}>Departments</div>
-            <div style={{ fontSize: '20px', fontWeight: '800', color: ink }}>{departments?.length ?? 0}</div>
+        <div className="director-school-stats-row">
+          <div className="director-stat-mini-box">
+            <div className="director-stat-mini-label">Departments</div>
+            <div className="director-stat-mini-val">{departments?.length ?? 0}</div>
           </div>
-          <div style={{ ...surface, padding: '12px 18px', textAlign: 'center', minWidth: '88px' }}>
-            <div style={{ fontSize: '11px', color: muted, fontWeight: '600', marginBottom: '2px' }}>Programmes</div>
-            <div style={{ fontSize: '20px', fontWeight: '800', color: accent }}>{masterProgrammes?.length ?? 0}</div>
+          <div className="director-stat-mini-box">
+            <div className="director-stat-mini-label">Programmes</div>
+            <div className="director-stat-mini-val-accent">{masterProgrammes?.length ?? 0}</div>
           </div>
         </div>
       </div>
 
       {/* ── SECTION LABEL ────────────────────────────────────────────────────── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-        <Layers size={15} style={{ color: accent }} />
-        <span style={{ fontSize: '12px', fontWeight: '700', color: muted, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+      <div className="director-tree-header-row">
+        <Layers size={15} style={{ color: 'var(--brand-primary)' }} />
+        <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
           Department & Programme Tree
         </span>
       </div>
 
       {/* ── HIERARCHY TREE ───────────────────────────────────────────────────── */}
       {departments.length === 0 ? (
-        <div style={{ ...surface, padding: '24px' }}>
+        <div className="director-surface-card" style={{ padding: '24px' }}>
           <ScreenEmptyState title="No Departments Found" description="No departments are registered under this school structure." />
         </div>
       ) : (
@@ -135,23 +124,23 @@ export default function DirectorSchoolStructure() {
             const isAssigned = dept.hod && dept.hod !== 'Unassigned';
 
             return (
-              <div key={dept.id} style={{ ...surface, overflow: 'hidden' }}>
+              <div key={dept.id} className="director-surface-card director-dept-item">
                 {/* Dept row */}
                 <div
                   onClick={() => setExpandedDeptId(isExpanded ? null : dept.id)}
-                  style={{ padding: '17px 20px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '16px', borderBottom: isExpanded ? '1px solid var(--border-subtle)' : 'none', background: isExpanded ? 'var(--surface-header)' : 'transparent', transition: 'background .15s' }}
+                  className={`director-dept-row ${isExpanded ? 'director-dept-row--expanded' : ''}`}
                 >
-                  <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: '#eef2ff', color: accent, display: 'grid', placeItems: 'center', fontWeight: '800', fontSize: '11px', flexShrink: 0 }}>
+                  <div className="director-dept-icon-box">
                     {dept.code}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: '13.5px', fontWeight: '700', color: ink }}>{dept.name}</div>
-                    <div style={{ fontSize: '11.5px', color: muted, marginTop: '1px' }}>
+                    <div className="director-dept-name">{dept.name}</div>
+                    <div className="director-dept-meta">
                       HOD: <span style={{ color: isAssigned ? '#16a34a' : '#dc2626', fontWeight: '600' }}>{dept.hod || 'Unassigned'}</span>
                     </div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span style={{ fontSize: '11px', color: muted, background: '#f1f5f9', border: '1px solid #e2e8f0', borderRadius: '5px', padding: '2px 8px', fontWeight: '600' }}>
+                    <span className="director-dept-badge">
                       {deptProgrammes.length} prog.
                     </span>
                     <ChevronRight size={15} style={{ color: '#94a3b8', transform: isExpanded ? 'rotate(90deg)' : 'none', transition: 'transform .2s' }} />
@@ -160,16 +149,16 @@ export default function DirectorSchoolStructure() {
 
                 {/* Programmes list */}
                 {isExpanded && (
-                  <div style={{ padding: '16px 20px 18px 56px', background: 'var(--surface-header)' }}>
+                  <div className="director-dept-programmes-list">
                     {deptProgrammes.length === 0 ? (
-                      <div style={{ fontSize: '12px', color: muted, fontStyle: 'italic' }}>No programmes added to this department.</div>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontStyle: 'italic' }}>No programmes added to this department.</div>
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                         {deptProgrammes.map((p) => (
-                          <div key={p.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '11px 14px', background: 'var(--surface-card)', border: '1px solid var(--border-glass)', borderRadius: '8px' }}>
+                          <div key={p.id} className="director-programme-item">
                             <div>
-                              <div style={{ fontSize: '13px', fontWeight: '700', color: ink }}>{p.name}</div>
-                              <div style={{ fontSize: '11.5px', color: muted }}>
+                              <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)' }}>{p.name}</div>
+                              <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
                                 Code: <strong>{p.code}</strong> &nbsp;·&nbsp; Duration: {p.durationYears ?? '—'} Years &nbsp;·&nbsp; Coordinator: <span style={{ color: p.coordinator ? '#4f46e5' : '#94a3b8', fontWeight: '600' }}>{p.coordinator || 'Unassigned'}</span>
                               </div>
                             </div>

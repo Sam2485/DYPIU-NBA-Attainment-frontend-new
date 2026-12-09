@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useAcademic } from '../../context/AcademicContext';
 import DeleteConfirmModal from '../../components/common/DeleteConfirmModal';
+import './hod.css';
 
 // ── Date & Time Helpers ──────────────────────────────────────────────────────
 const formatDateTime = (isoString) => {
@@ -584,21 +585,7 @@ export default function HodBatchManagement() {
 
         {/* Toast Alert */}
         {toastMessage && (
-          <div
-            style={{
-              background: '#ecfdf5',
-              border: '1.5px solid #6ee7b7',
-              color: '#065f46',
-              padding: '12px 18px',
-              borderRadius: '10px',
-              fontWeight: '700',
-              fontSize: '13px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-              boxShadow: '0 4px 12px rgba(16, 185, 129, 0.12)',
-            }}
-          >
+          <div className="hod-toast-alert">
             <CheckCircle2 size={18} style={{ color: '#059669' }} />
             <span>{toastMessage}</span>
           </div>
@@ -1233,32 +1220,18 @@ export default function HodBatchManagement() {
   // RENDER SCREEN 1: MAIN BATCH MANAGEMENT LIST
   // =========================================================================
   return (
-    <div style={{ display: 'grid', gap: '20px' }}>
+    <div className="animated-page hod-page-container" style={{ display: 'grid', gap: '20px' }}>
 
       {/* Toast Alert */}
       {toastMessage && (
-        <div
-          style={{
-            background: '#ecfdf5',
-            border: '1.5px solid #6ee7b7',
-            color: '#065f46',
-            padding: '12px 18px',
-            borderRadius: '10px',
-            fontWeight: '700',
-            fontSize: '13px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            boxShadow: '0 4px 12px rgba(16, 185, 129, 0.12)',
-          }}
-        >
+        <div className="hod-toast-alert">
           <CheckCircle2 size={18} style={{ color: '#059669' }} />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Top Banner Card */}
-      <div style={{ ...surface, padding: '20px' }}>
+      <div className="hod-surface-card" style={{ padding: '20px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
           <div>
             <span style={{ fontSize: '11px', fontWeight: '800', background: '#e0e7ff', color: accent, padding: '3px 8px', borderRadius: '5px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
@@ -1318,33 +1291,36 @@ export default function HodBatchManagement() {
       </div>
 
       {/* Add Batch Form */}
-      <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '18px' }}>
+      <div className="hod-surface-card" style={{ padding: '18px' }}>
         <div style={{ fontSize: '12px', fontWeight: '700', color: ink, marginBottom: '12px' }}>Add Batch Year</div>
         <form onSubmit={handleCreateBatch}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: '12px', alignItems: 'flex-end' }}>
             <div>
-              <label style={labelStyle}>Start Year *</label>
+              <label className="hod-form-label">Start Year *</label>
               <input
                 type="text"
                 placeholder="e.g. 2025"
                 value={startYearInput}
                 onChange={(e) => handleStartYearChange(e.target.value)}
-                style={{ ...inputStyle, fontWeight: '700' }}
+                className="hod-form-input"
+                style={{ fontWeight: '700' }}
               />
             </div>
             <div>
-              <label style={labelStyle}>End Year *</label>
+              <label className="hod-form-label">End Year *</label>
               <input
                 type="text"
                 placeholder={`e.g. ${2025 + durationYears}`}
                 value={endYearInput}
                 onChange={(e) => handleEndYearChange(e.target.value)}
-                style={{ ...inputStyle, fontWeight: '700' }}
+                className="hod-form-input"
+                style={{ fontWeight: '700' }}
               />
             </div>
             <button
               type="submit"
-              style={{ height: '40px', padding: '0 18px', fontSize: '12.5px', fontWeight: '700', background: accent, color: '#fff', border: 'none', borderRadius: '8px', cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'inherit' }}
+              className="hod-btn-primary"
+              style={{ height: '40px', padding: '0 18px', fontSize: '12.5px', whiteSpace: 'nowrap', gap: '6px' }}
             >
               <Plus size={14} /> Add Batch
             </button>
@@ -1359,7 +1335,7 @@ export default function HodBatchManagement() {
 
       {/* Batch Cards */}
       {programmeBatches.length === 0 ? (
-        <div style={{ ...surface, padding: '40px', textAlign: 'center' }}>
+        <div className="hod-surface-card" style={{ padding: '40px', textAlign: 'center' }}>
           <Calendar size={32} style={{ color: '#94a3b8', marginBottom: '10px' }} />
           <div style={{ fontSize: '14px', fontWeight: '700', color: ink, marginBottom: '4px' }}>No batches yet</div>
           <div style={{ fontSize: '12.5px', color: muted }}>Use the form above to add the first {durationYears}-year batch for {selectedProgramme?.name ?? 'the selected programme'}.</div>
@@ -1379,8 +1355,8 @@ export default function HodBatchManagement() {
             return (
               <div key={batch.id} style={{ display: 'grid', gap: '10px' }}>
               <div
+                className="hod-surface-card"
                 style={{
-                  ...surface,
                   padding: '16px 20px',
                   borderLeft: `4px solid ${isActive ? '#16a34a' : isConcluded ? '#4f46e5' : '#e2e8f0'}`,
                   opacity: isConcluded ? 0.88 : 1,

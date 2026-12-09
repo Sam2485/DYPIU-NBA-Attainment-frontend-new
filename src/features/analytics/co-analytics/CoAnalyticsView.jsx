@@ -19,12 +19,6 @@ const skeletonItem = {
 function CoAnalyticsSkeleton() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%' }}>
-      <style>{`
-        @keyframes skeleton-loading {
-          0% { background-position: 200% 0; }
-          100% { background-position: -200% 0; }
-        }
-      `}</style>
       <div style={{ height: 150, borderRadius: 14, ...skeletonItem }} />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
         <div style={{ height: 110, borderRadius: 12, ...skeletonItem }} />

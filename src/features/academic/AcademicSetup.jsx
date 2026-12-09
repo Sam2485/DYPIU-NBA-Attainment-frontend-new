@@ -3,28 +3,7 @@ import { Plus, Trash2, Check, Search, ChevronDown, BookOpen, Layers, Send, Lock,
 import { useAcademic } from '../../context/AcademicContext';
 import { useAuth } from '../../context/AuthContext';
 import RequestRevisionCard from '../../components/common/RequestRevisionCard';
-
-// ── Style tokens ─────────────────────────────────────────────────────────────
-const surface = {
-  background: 'var(--surface-card)',
-  border: '1px solid var(--border-glass)',
-  borderRadius: 'var(--radius-xl)',
-  backdropFilter: 'var(--glass-blur)',
-  WebkitBackdropFilter: 'var(--glass-webkit-blur)',
-  boxShadow: 'var(--shadow-card)',
-};
-const ink        = 'var(--text-primary)';
-const muted      = 'var(--text-muted)';
-const accent     = 'var(--brand-primary)';
-const inputStyle = {
-  height: '40px', fontSize: '13px', border: '1px solid var(--border-glass)',
-  borderRadius: '8px', padding: '0 12px', background: 'var(--surface-input)',
-  color: ink, width: '100%', outline: 'none', fontFamily: 'inherit',
-};
-const labelStyle = {
-  display: 'block', fontSize: '11.5px', fontWeight: '600',
-  color: muted, marginBottom: '5px',
-};
+import './academic.css';
 
 const SEMESTERS = ['Sem III', 'Sem IV', 'Sem V', 'Sem VI', 'Sem VII', 'Sem VIII'];
 const DEFAULT_COURSE_CREDITS = 4;
@@ -265,32 +244,32 @@ export default function AcademicSetup() {
   ];
 
   return (
-    <div className="animated-page" style={{ paddingBottom: '48px' }}>
+    <div className="animated-page academic-setup-container">
 
       {/* ── PAGE HEADER ───────────────────────────────────────────────────── */}
-      <div style={{ ...surface, padding: '20px 24px', marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+      <div className="academic-setup-header">
         <div>
-          <div style={{ fontSize: '10.5px', fontWeight: '700', color: muted, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '4px' }}>
+          <div className="academic-setup-header-meta">
             Programme Coordinator &nbsp;·&nbsp; Programme Setup
           </div>
-          <h2 style={{ margin: 0, fontSize: '20px', color: ink, fontWeight: '800', letterSpacing: '-0.01em' }}>
+          <h2 className="academic-setup-header-title">
             Programme Setup
           </h2>
-          <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: muted }}>
+          <p className="academic-setup-header-desc">
             Manage courses, assign coordinators, and view outcomes.
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginLeft: 'auto' }}>
+        <div className="academic-setup-header-controls">
           <div style={{ position: 'relative' }}>
             <select
               value={programmeId}
               onChange={(e) => setProgrammeId(e.target.value)}
-              style={{ height: '38px', paddingLeft: '12px', paddingRight: '32px', fontSize: '12.5px', fontWeight: '600', border: '1.5px solid var(--border-glass)', borderRadius: '8px', background: 'var(--surface-input)', color: accent, cursor: 'pointer', outline: 'none', fontFamily: 'inherit', appearance: 'none', maxWidth: '300px' }}
+              className="academic-setup-select-programme"
             >
               {masterProgrammes.map((p) => <option key={p.id} value={p.id}>{p.code} — {p.name}</option>)}
             </select>
-            <ChevronDown size={13} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', color: muted, pointerEvents: 'none' }} />
+            <ChevronDown size={13} className="academic-setup-select-chevron" />
           </div>
 
           {activeTab === 'courses' && (
@@ -298,17 +277,12 @@ export default function AcademicSetup() {
               <button
                 type="button"
                 onClick={handleSubmitAllocations}
-                style={{
-                  height: '38px', padding: '0 16px', fontSize: '12.5px', fontWeight: '700',
-                  background: accent, color: '#ffffff', border: 'none',
-                  borderRadius: '8px', cursor: 'pointer',
-                  display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'inherit'
-                }}
+                className="academic-setup-btn-submit"
               >
                 <Send size={14} /> Submit Allocations for HOD Review
               </button>
             ) : (
-              <span style={{ height: '38px', padding: '0 14px', fontSize: '12px', fontWeight: '700', background: 'var(--surface-input)', color: 'var(--text-secondary)', border: '1px solid var(--border-glass)', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              <span className="academic-setup-badge-locked">
                 <Lock size={13} /> Course &amp; Coordinator Locked
               </span>
             )
@@ -317,21 +291,29 @@ export default function AcademicSetup() {
       </div>
 
       {/* ── TAB STRIP ─────────────────────────────────────────────────────── */}
-      <div style={{ ...surface, padding: '8px 12px', marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-        <div style={{ display: 'flex', gap: '6px', background: 'var(--surface-input)', padding: '4px', borderRadius: '9px' }}>
+      <div className="academic-setup-tab-strip">
+        <div className="academic-setup-tabs-inner">
           {tabs.map(({ id, label, icon: Icon }) => (
-            <button key={id} type="button" onClick={() => setActiveTab(id)}
-              style={{ padding: '7px 18px', borderRadius: '7px', border: 'none', fontSize: '12.5px', fontWeight: '700', cursor: 'pointer', background: activeTab === id ? 'var(--surface-card)' : 'transparent', color: activeTab === id ? accent : muted, boxShadow: activeTab === id ? 'var(--shadow-sm)' : 'none', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            <button
+              key={id}
+              type="button"
+              onClick={() => setActiveTab(id)}
+              className={`academic-setup-tab-btn ${activeTab === id ? 'active' : ''}`}
             >
               <Icon size={13} /> {label}
             </button>
           ))}
         </div>
         {activeTab === 'courses' && (
-          <div style={{ position: 'relative', width: '240px' }}>
-            <Search size={14} style={{ position: 'absolute', left: '11px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', pointerEvents: 'none' }} />
-            <input type="text" placeholder="Search courses..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
-              style={{ ...inputStyle, paddingLeft: '34px', fontSize: '12.5px' }} />
+          <div className="academic-setup-search-wrap">
+            <Search size={14} className="academic-setup-search-icon" />
+            <input
+              type="text"
+              placeholder="Search courses..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="academic-setup-search-input"
+            />
           </div>
         )}
       </div>
@@ -350,13 +332,13 @@ export default function AcademicSetup() {
           )}
 
           {isAllocationApproved && (
-            <div style={{ background: '#f0fdf4', border: '1.5px solid #a7f3d0', padding: '14px 18px', marginBottom: '18px', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div className="academic-setup-banner-approved">
               <CheckCircle2 size={20} style={{ color: '#10b981', flexShrink: 0 }} />
               <div>
-                <strong style={{ fontSize: '13.5px', color: '#15803d', fontWeight: '800', display: 'block' }}>
+                <strong className="academic-setup-banner-approved-text">
                   ✓ ALL COURSE &amp; COORDINATOR ALLOCATIONS VERIFIED &amp; APPROVED BY {verifierName.toUpperCase()}
                 </strong>
-                <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#166534' }}>
+                <p className="academic-setup-banner-approved-desc">
                   Course list and coordinator assignments for {selectedProgramme.name} are verified and locked.
                 </p>
               </div>
@@ -364,13 +346,13 @@ export default function AcademicSetup() {
           )}
 
           {isAllocationSubmitted && !isAllocationApproved && (
-            <div style={{ background: '#fffbeb', border: '1.5px solid #fde68a', padding: '14px 18px', marginBottom: '18px', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div className="academic-setup-banner-submitted">
               <Clock size={20} style={{ color: '#d97706', flexShrink: 0 }} />
               <div>
-                <strong style={{ fontSize: '13.5px', color: '#92400e', fontWeight: '800', display: 'block' }}>
+                <strong className="academic-setup-banner-submitted-text">
                   Submitted — Pending HOD Verification
                 </strong>
-                <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#b45309' }}>
+                <p className="academic-setup-banner-submitted-desc">
                   Course Coordinator allocations for {selectedProgramme.name} have been submitted and are awaiting {verifierName} review.
                 </p>
               </div>
@@ -379,31 +361,58 @@ export default function AcademicSetup() {
 
           {/* Inline add form */}
           {!isAllocationApproved && (
-            <form onSubmit={handleAddCourse} style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px 16px', marginBottom: '16px' }}>
-              <div style={{ fontSize: '12px', fontWeight: '700', color: ink, marginBottom: '10px' }}>Add Course</div>
-              <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr 130px 220px auto', gap: '10px', alignItems: 'flex-end' }}>
+            <form onSubmit={handleAddCourse} className="academic-setup-add-form">
+              <div className="academic-setup-add-title">Add Course</div>
+              <div className="academic-setup-add-grid">
                 <div>
-                  <label style={labelStyle}>Code *</label>
-                  <input type="text" required placeholder="CS305" value={newCode} onChange={(e) => setNewCode(e.target.value)} style={{ ...inputStyle, fontWeight: '700', color: accent }} />
+                  <label className="academic-setup-form-label">Code *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="CS305"
+                    value={newCode}
+                    onChange={(e) => setNewCode(e.target.value)}
+                    className="academic-setup-form-input academic-setup-course-code"
+                  />
                 </div>
                 <div>
-                  <label style={labelStyle}>Course Name *</label>
-                  <input type="text" required placeholder="e.g. Compiler Design" value={newName} onChange={(e) => setNewName(e.target.value)} style={inputStyle} />
+                  <label className="academic-setup-form-label">Course Name *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Compiler Design"
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    className="academic-setup-form-input"
+                  />
                 </div>
                 <div>
-                  <label style={labelStyle}>Semester</label>
-                  <select value={newSem} onChange={(e) => setNewSem(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }}>
+                  <label className="academic-setup-form-label">Semester</label>
+                  <select
+                    value={newSem}
+                    onChange={(e) => setNewSem(e.target.value)}
+                    className="academic-setup-form-input"
+                    style={{ cursor: 'pointer' }}
+                  >
                     {SEMESTERS.map((s) => <option key={s}>{s}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label style={labelStyle}>Course Coordinator</label>
-                  <select value={newCoord} onChange={(e) => setNewCoord(e.target.value)} style={{ ...inputStyle, cursor: 'pointer', color: accent, fontWeight: '600' }}>
+                  <label className="academic-setup-form-label">Course Coordinator</label>
+                  <select
+                    value={newCoord}
+                    onChange={(e) => setNewCoord(e.target.value)}
+                    className="academic-setup-form-input"
+                    style={{ cursor: 'pointer', color: 'var(--brand-primary)', fontWeight: '600' }}
+                  >
                     <option value="">Select coordinator</option>
                     {courseCoordinators.map((faculty) => <option key={faculty.id} value={faculty.id}>{faculty.name || faculty.email}</option>)}
                   </select>
                 </div>
-                <button type="submit" style={{ height: '40px', padding: '0 18px', fontSize: '12.5px', fontWeight: '700', background: accent, color: '#fff', border: 'none', borderRadius: '8px', cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'inherit' }}>
+                <button
+                  type="submit"
+                  className="academic-setup-btn-add"
+                >
                   <Plus size={14} /> Add
                 </button>
               </div>
@@ -411,7 +420,7 @@ export default function AcademicSetup() {
           )}
 
           {/* Single combined table */}
-          <div style={{ ...surface, overflow: 'hidden', padding: 0 }}>
+          <div className="academic-setup-table-card">
             <table className="audit-data-table">
               <thead>
                 <tr>
@@ -425,7 +434,7 @@ export default function AcademicSetup() {
               </thead>
               <tbody>
                 {filtered.length === 0 && (
-                  <tr><td colSpan={6} style={{ textAlign: 'center', padding: '32px', color: muted, fontSize: '12.5px' }}>
+                  <tr><td colSpan={6} className="academic-setup-table-empty">
                     No courses yet — add one above.
                   </td></tr>
                 )}
@@ -436,36 +445,31 @@ export default function AcademicSetup() {
                     : '';
                   return (
                     <tr key={c.id}>
-                      <td style={{ fontWeight: '700', color: accent }}>{c.code}</td>
-                      <td style={{ fontWeight: '600', color: ink }}>{c.name}</td>
-                      <td style={{ textAlign: 'center', color: muted, fontSize: '12px' }}>{semesterLabel(c.semester)}</td>
+                      <td className="academic-setup-course-code">{c.code}</td>
+                      <td className="academic-setup-course-name">{c.name}</td>
+                      <td className="academic-setup-course-sem">{semesterLabel(c.semester)}</td>
                       <td>
                         <select
                           disabled={isAllocationApproved}
                           value={coord}
                           onChange={(event) => handleCoordinatorChange(c, event.target.value)}
-                          style={{
-                            ...inputStyle,
-                            height: '34px',
-                            fontSize: '12px',
-                            cursor: isAllocationApproved ? 'not-allowed' : 'pointer',
-                            color: accent,
-                            fontWeight: '600',
-                            background: isAllocationApproved ? 'var(--surface-input)' : 'var(--surface-card)',
-                          }}
+                          className="academic-setup-select-coord"
                         >
                           <option value="">Select coordinator</option>
                           {courseCoordinators.map((faculty) => <option key={faculty.id} value={faculty.id}>{faculty.name || faculty.email}</option>)}
                         </select>
                       </td>
                       <td style={{ textAlign: 'center' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: '600', color: '#16a34a', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '5px', padding: '2px 8px' }}>
+                        <span className="academic-setup-badge-active">
                           <Check size={11} /> Active
                         </span>
                       </td>
                       <td style={{ textAlign: 'center' }}>
                         {!isAllocationApproved ? (
-                          <button onClick={() => deleteCourse(c.id)} style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', cursor: 'pointer', display: 'grid', placeItems: 'center' }}>
+                          <button
+                            onClick={() => deleteCourse(c.id)}
+                            className="academic-setup-btn-delete"
+                          >
                             <Trash2 size={13} />
                           </button>
                         ) : (
@@ -485,14 +489,17 @@ export default function AcademicSetup() {
       {activeTab === 'outcomes' && (
         <div>
           {/* Outcome type sub-tabs */}
-          <div style={{ display: 'flex', gap: '6px', background: 'var(--surface-input)', padding: '4px', borderRadius: '9px', width: 'fit-content', marginBottom: '18px' }}>
+          <div className="academic-setup-outcomes-subtabs">
             {[
               ['PO',  `POs (${activePOs.length})`],
               ['PSO', `PSOs (${normPSOs.length})`],
               ['PEO', `PEOs (${activePEOs.length})`],
             ].map(([tab, label]) => (
-              <button key={tab} type="button" onClick={() => setOutcomeTab(tab)}
-                style={{ padding: '7px 18px', borderRadius: '7px', border: 'none', fontSize: '12.5px', fontWeight: '700', cursor: 'pointer', background: outcomeTab === tab ? 'var(--surface-card)' : 'transparent', color: outcomeTab === tab ? accent : muted, boxShadow: outcomeTab === tab ? 'var(--shadow-sm)' : 'none', fontFamily: 'inherit' }}
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setOutcomeTab(tab)}
+                className={`academic-setup-subtab-btn ${outcomeTab === tab ? 'active' : ''}`}
               >
                 {label}
               </button>
@@ -500,8 +507,8 @@ export default function AcademicSetup() {
           </div>
 
           {/* Read-only notice */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '10px 14px', marginBottom: '16px' }}>
-            <span style={{ fontSize: '11.5px', color: muted, fontWeight: '600' }}>
+          <div className="academic-setup-notice">
+            <span className="academic-setup-notice-text">
               📖 Read-only view. POs, PSOs and PEOs are managed by the HOD.
             </span>
           </div>
@@ -510,22 +517,22 @@ export default function AcademicSetup() {
           {outcomeTab === 'PO' && (
             <div style={{ display: 'grid', gap: '10px' }}>
               {activePOs.length === 0 && (
-                <div style={{ ...surface, padding: '32px', textAlign: 'center', color: muted, fontSize: '12.5px' }}>
+                <div className="academic-setup-empty-card">
                   No Programme Outcomes defined yet. Ask your HOD to add them.
                 </div>
               )}
               {activePOs.map((po, idx) => (
-                <div key={idx} style={{ ...surface, padding: '14px 18px', borderLeft: '3px solid #4f46e5' }}>
+                <div key={idx} className="academic-setup-outcome-card academic-setup-outcome-card--po">
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
-                    <span style={{ fontSize: '13px', fontWeight: '800', color: accent, width: '48px', flexShrink: 0, paddingTop: '1px' }}>{po.code}</span>
+                    <span className="academic-setup-outcome-code academic-setup-outcome-code--po">{po.code}</span>
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: '13px', fontWeight: '600', color: ink, lineHeight: 1.5 }}>{po.statement}</div>
+                      <div className="academic-setup-outcome-statement">{po.statement}</div>
                       {(po.competencies || []).length > 0 && (
-                        <div style={{ marginTop: '8px', display: 'grid', gap: '4px' }}>
+                        <div className="academic-setup-competencies-grid">
                           {(po.competencies || []).map((comp, ci) => (
-                            <div key={ci} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-                              <span style={{ fontSize: '11px', fontWeight: '700', color: '#818cf8', flexShrink: 0, paddingTop: '1px' }}>{po.code}.{ci + 1}</span>
-                              <span style={{ fontSize: '12px', color: muted }}>{comp.statement}</span>
+                            <div key={ci} className="academic-setup-competency-row">
+                              <span className="academic-setup-competency-code academic-setup-competency-code--po">{po.code}.{ci + 1}</span>
+                              <span className="academic-setup-competency-text">{comp.statement}</span>
                             </div>
                           ))}
                         </div>
@@ -541,22 +548,22 @@ export default function AcademicSetup() {
           {outcomeTab === 'PSO' && (
             <div style={{ display: 'grid', gap: '10px' }}>
               {normPSOs.length === 0 && (
-                <div style={{ ...surface, padding: '32px', textAlign: 'center', color: muted, fontSize: '12.5px' }}>
+                <div className="academic-setup-empty-card">
                   No Programme Specific Outcomes defined yet. Ask your HOD to add them.
                 </div>
               )}
               {normPSOs.map((pso, idx) => (
-                <div key={idx} style={{ ...surface, padding: '14px 18px', borderLeft: '3px solid #059669' }}>
+                <div key={idx} className="academic-setup-outcome-card academic-setup-outcome-card--pso">
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
-                    <span style={{ fontSize: '13px', fontWeight: '800', color: '#059669', width: '48px', flexShrink: 0, paddingTop: '1px' }}>{pso.code}</span>
+                    <span className="academic-setup-outcome-code academic-setup-outcome-code--pso">{pso.code}</span>
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: '13px', fontWeight: '600', color: ink, lineHeight: 1.5 }}>{pso.statement}</div>
+                      <div className="academic-setup-outcome-statement">{pso.statement}</div>
                       {pso.competencies.length > 0 && (
-                        <div style={{ marginTop: '8px', display: 'grid', gap: '4px' }}>
+                        <div className="academic-setup-competencies-grid">
                           {pso.competencies.map((comp, ci) => (
-                            <div key={ci} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-                              <span style={{ fontSize: '11px', fontWeight: '700', color: '#6ee7b7', flexShrink: 0, paddingTop: '1px' }}>{pso.code}.{ci + 1}</span>
-                              <span style={{ fontSize: '12px', color: muted }}>{comp.statement}</span>
+                            <div key={ci} className="academic-setup-competency-row">
+                              <span className="academic-setup-competency-code academic-setup-competency-code--pso">{pso.code}.{ci + 1}</span>
+                              <span className="academic-setup-competency-text">{comp.statement}</span>
                             </div>
                           ))}
                         </div>
@@ -572,14 +579,14 @@ export default function AcademicSetup() {
           {outcomeTab === 'PEO' && (
             <div style={{ display: 'grid', gap: '10px' }}>
               {activePEOs.length === 0 && (
-                <div style={{ ...surface, padding: '32px', textAlign: 'center', color: muted, fontSize: '12.5px' }}>
+                <div className="academic-setup-empty-card">
                   No Programme Educational Objectives defined yet. Ask your HOD to add them.
                 </div>
               )}
               {activePEOs.map((peo, idx) => (
-                <div key={idx} style={{ ...surface, padding: '14px 18px', borderLeft: '3px solid #0284c7', display: 'flex', alignItems: 'center', gap: '14px' }}>
-                  <span style={{ fontSize: '13px', fontWeight: '800', color: '#0284c7', width: '48px', flexShrink: 0 }}>{peo.code}</span>
-                  <span style={{ fontSize: '13px', fontWeight: '600', color: ink, lineHeight: 1.5 }}>{peo.statement}</span>
+                <div key={idx} className="academic-setup-outcome-card academic-setup-outcome-card--peo">
+                  <span className="academic-setup-outcome-code academic-setup-outcome-code--peo">{peo.code}</span>
+                  <span className="academic-setup-outcome-statement">{peo.statement}</span>
                 </div>
               ))}
             </div>

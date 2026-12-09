@@ -7,6 +7,7 @@ import apiClient from '../../api/client';
 import OutcomesManagement from '../outcomes/OutcomesManagement';
 import AttainmentConfig from '../configuration/AttainmentConfig';
 import CourseATR from '../atr/CourseATR';
+import './programme-coordinator.css';
 
 const surface = {
   background: 'var(--surface-card)',
@@ -348,77 +349,236 @@ export default function ProgrammeCoordinatorApprovals() {
   }, [loading, queueTab, selected, selectedCourseId, selectedId, setSearchParams]);
 
   if (selectedId && selected) {
-    return <div className="animated-page" style={{ paddingBottom: '48px' }}>
-      <button type="button" onClick={closeApproval} style={{ marginBottom: 16, height: 36, padding: '0 12px', border: '1px solid var(--border-glass)', borderRadius: 8, background: 'var(--surface-card)', color: 'var(--text-secondary)', fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }}><ArrowLeft size={15} /> Back to approvals</button>
-      <>
-        <div style={{ ...surface, padding: '20px 24px', marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
-          <div><div style={{ fontSize: 11, fontWeight: 800, color: 'var(--text-muted)', letterSpacing: '.08em', textTransform: 'uppercase' }}>Programme Coordinator · Read-only Review</div><h2 style={{ margin: '5px 0 0', fontSize: 20, color: 'var(--text-primary)' }}>{approvalLabels[selected.type] ?? selected.title ?? 'Course Submission'}</h2><p style={{ margin: '5px 0 0', fontSize: 12.5, color: 'var(--text-muted)' }}>{selected.courseCode ?? selectedGroup?.course?.courseCode ?? '—'} · {selected.courseName ?? selectedGroup?.course?.courseName ?? 'Programme-Batch Course'} · Semester {selected.semester ?? selectedGroup?.course?.semester ?? '—'}</p></div>
-          {!isPending(selected) && (() => { const [bg, color] = statusColor(selected.status); return <span style={{ color, background: bg, padding: '6px 10px', borderRadius: 6, fontWeight: 800, fontSize: 12 }}>{selected.status}</span>; })()}
-        </div>
-        <div style={{ ...surface, padding: '8px 12px', marginBottom: 16, display: 'flex', gap: 7, flexWrap: 'wrap' }}>
-          {visibleWorkspaceTabs.map((item) => <button key={item.approvalRequestId ?? item.id} type="button" onClick={() => selectWorkspaceTab(item)} style={{ height: 34, padding: '0 12px', borderRadius: 7, border: `1px solid ${(item.approvalRequestId ?? item.id) === selectedId ? 'var(--brand-primary)' : 'var(--border-glass)'}`, background: (item.approvalRequestId ?? item.id) === selectedId ? 'var(--surface-header)' : 'var(--surface-card)', color: (item.approvalRequestId ?? item.id) === selectedId ? 'var(--brand-primary)' : 'var(--text-secondary)', fontWeight: 800, fontSize: 12, cursor: 'pointer' }}>{approvalLabels[item.type] ?? item.type}</button>)}
-        </div>
-        {['COURSE_ATR'].includes(selected.type) && ['APPROVED', 'VERIFIED'].includes(selected.status) && <div style={{ background: '#f0fdf4', border: '1.5px solid #bbf7d0', borderRadius: 10, padding: '14px 18px', marginBottom: 16, color: '#15803d' }}><strong style={{ fontSize: 13.5 }}>✓ Course ATR Approved by {selected.reviewedBy?.name ?? selected.reviewedBy ?? 'Programme Coordinator'}</strong><div style={{ marginTop: 4, fontSize: 12.5 }}>The Programme-Batch-Course ATR has been reviewed and approved.</div></div>}
-        {['COURSE_ATR'].includes(selected.type) && ['REVISION_REQUESTED', 'REJECTED'].includes(selected.status) && <div style={{ background: '#fffbeb', border: '1.5px solid #fde68a', borderRadius: 10, padding: '14px 18px', marginBottom: 16, color: '#92400e' }}><strong style={{ fontSize: 13.5 }}>⚠ Revision Requested by {selected.reviewedBy?.name ?? selected.reviewedBy ?? 'Programme Coordinator'}</strong><div style={{ marginTop: 4, fontSize: 12.5 }}>{selected.revisionReason || 'Please revise the submitted content as per the coordinator feedback.'}</div></div>}
-        <div style={{ marginBottom: 16 }}>
-          {['ATTAINMENT_SETTINGS', 'ATTAINMENT_CONFIGURATION'].includes(selected.type) ? (
-            <AttainmentConfig
-              hideHeader
-              readOnly
-              suppressPendingMessage
-              reviewCourseId={selected.programmeBatchCourseId}
-              initialConfig={selected.submissionContent}
-            />
-          ) : ['COURSE_OUTCOMES_TARGETS', 'CO_DEFINITION'].includes(selected.type) ? (
-            <OutcomesManagement
-              hideHeader
-              hideFooter
-              readOnly
-              suppressPendingMessage
-              reviewCourseId={selected.programmeBatchCourseId}
-            />
-          ) : (
-            <CourseATR
-              hideHeader
-              hideFooter
-              readOnly
-              suppressPendingMessage
-              courseId={selected.programmeBatchCourseId}
-            />
+    return (
+      <div className="animated-page pc-approvals-page-layout">
+        <button type="button" onClick={closeApproval} className="pc-back-btn">
+          <ArrowLeft size={15} /> Back to approvals
+        </button>
+        <>
+          <div className="pc-surface-card pc-workspace-header">
+            <div>
+              <div className="pc-workspace-eyebrow">
+                Programme Coordinator · Read-only Review
+              </div>
+              <h2 className="pc-workspace-title">
+                {approvalLabels[selected.type] ?? selected.title ?? 'Course Submission'}
+              </h2>
+              <p className="pc-workspace-subtitle">
+                {selected.courseCode ?? selectedGroup?.course?.courseCode ?? '—'} · {selected.courseName ?? selectedGroup?.course?.courseName ?? 'Programme-Batch Course'} · Semester {selected.semester ?? selectedGroup?.course?.semester ?? '—'}
+              </p>
+            </div>
+            {!isPending(selected) && (() => {
+              const [bg, color] = statusColor(selected.status);
+              return <span style={{ color, background: bg, padding: '6px 10px', borderRadius: 6, fontWeight: 800, fontSize: 12 }}>{selected.status}</span>;
+            })()}
+          </div>
+          <div className="pc-surface-card pc-workspace-tabs">
+            {visibleWorkspaceTabs.map((item) => {
+              const itemId = item.approvalRequestId ?? item.id;
+              const isActive = itemId === selectedId;
+              return (
+                <button
+                  key={itemId}
+                  type="button"
+                  onClick={() => selectWorkspaceTab(item)}
+                  className={`pc-workspace-tab-btn ${isActive ? 'active' : ''}`}
+                >
+                  {approvalLabels[item.type] ?? item.type}
+                </button>
+              );
+            })}
+          </div>
+          {['COURSE_ATR'].includes(selected.type) && ['APPROVED', 'VERIFIED'].includes(selected.status) && (
+            <div className="pc-alert-box-approved">
+              <strong style={{ fontSize: 13.5 }}>✓ Course ATR Approved by {selected.reviewedBy?.name ?? selected.reviewedBy ?? 'Programme Coordinator'}</strong>
+              <div style={{ marginTop: 4, fontSize: 12.5 }}>The Programme-Batch-Course ATR has been reviewed and approved.</div>
+            </div>
           )}
-        </div>
-        <div style={{ ...surface, padding: '16px 18px', marginBottom: 16 }}><div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Submitted by: <strong>{selected.submittedBy || 'Course Coordinator'}</strong><br />Submitted on: {selected.submittedAt || selected.createdAt || '—'}</div>{(isPending(selected) || isApproved(selected) || isRevisionRequested(selected)) && <>{(isPending(selected) || isApproved(selected)) && <textarea value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder="Reason required when requesting a revision" style={{ width: '100%', minHeight: 78, padding: 10, marginTop: 14, border: '1px solid var(--border-glass)', borderRadius: 8, boxSizing: 'border-box', fontFamily: 'inherit', fontSize: 13, background: 'var(--surface-input)', color: 'var(--text-primary)' }} />}<div style={{ display: 'flex', gap: 8, marginTop: 10 }}>{(isPending(selected) || isRevisionRequested(selected)) && <button type="button" disabled={actionLoading} onClick={() => applyAction('APPROVE')} style={{ padding: '8px 12px', background: '#16a34a', color: '#fff', border: 0, borderRadius: 6, fontWeight: 700, cursor: 'pointer' }}><Check size={14} /> {isRevisionRequested(selected) ? 'Approve Revision' : 'Approve'}</button>}{(isPending(selected) || isApproved(selected)) && <button type="button" disabled={actionLoading} onClick={() => applyAction('REQUEST_REVISION')} style={{ padding: '8px 12px', background: 'var(--surface-card)', color: '#b45309', border: '1px solid #f59e0b', borderRadius: 6, fontWeight: 700, cursor: 'pointer' }}><Send size={14} /> Request Revision</button>}</div></>}</div>
-      </>
-    </div>;
+          {['COURSE_ATR'].includes(selected.type) && ['REVISION_REQUESTED', 'REJECTED'].includes(selected.status) && (
+            <div className="pc-alert-box-revision">
+              <strong style={{ fontSize: 13.5 }}>⚠ Revision Requested by {selected.reviewedBy?.name ?? selected.reviewedBy ?? 'Programme Coordinator'}</strong>
+              <div style={{ marginTop: 4, fontSize: 12.5 }}>{selected.revisionReason || 'Please revise the submitted content as per the coordinator feedback.'}</div>
+            </div>
+          )}
+          <div style={{ marginBottom: 16 }}>
+            {['ATTAINMENT_SETTINGS', 'ATTAINMENT_CONFIGURATION'].includes(selected.type) ? (
+              <AttainmentConfig
+                hideHeader
+                readOnly
+                suppressPendingMessage
+                reviewCourseId={selected.programmeBatchCourseId}
+                initialConfig={selected.submissionContent}
+              />
+            ) : ['COURSE_OUTCOMES_TARGETS', 'CO_DEFINITION'].includes(selected.type) ? (
+              <OutcomesManagement
+                hideHeader
+                hideFooter
+                readOnly
+                suppressPendingMessage
+                reviewCourseId={selected.programmeBatchCourseId}
+              />
+            ) : (
+              <CourseATR
+                hideHeader
+                hideFooter
+                readOnly
+                suppressPendingMessage
+                courseId={selected.programmeBatchCourseId}
+              />
+            )}
+          </div>
+          <div className="pc-surface-card pc-remarks-card">
+            <div className="pc-remarks-meta">
+              Submitted by: <strong>{selected.submittedBy || 'Course Coordinator'}</strong><br />
+              Submitted on: {selected.submittedAt || selected.createdAt || '—'}
+            </div>
+            {(isPending(selected) || isApproved(selected) || isRevisionRequested(selected)) && (
+              <>
+                {(isPending(selected) || isApproved(selected)) && (
+                  <textarea
+                    value={remarks}
+                    onChange={(e) => setRemarks(e.target.value)}
+                    placeholder="Reason required when requesting a revision"
+                    className="pc-remarks-textarea"
+                  />
+                )}
+                <div className="pc-decision-actions-row">
+                  {(isPending(selected) || isRevisionRequested(selected)) && (
+                    <button
+                      type="button"
+                      disabled={actionLoading}
+                      onClick={() => applyAction('APPROVE')}
+                      className="pc-action-btn-approve"
+                    >
+                      <Check size={14} /> {isRevisionRequested(selected) ? 'Approve Revision' : 'Approve'}
+                    </button>
+                  )}
+                  {(isPending(selected) || isApproved(selected)) && (
+                    <button
+                      type="button"
+                      disabled={actionLoading}
+                      onClick={() => applyAction('REQUEST_REVISION')}
+                      className="pc-action-btn-revision"
+                    >
+                      <Send size={14} /> Request Revision
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        </>
+      </div>
+    );
   }
 
-  return <div className="animated-page" style={{ paddingBottom: '48px' }}>
-    <div style={{ ...surface, padding: '20px 24px', marginBottom: '18px', display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
-      <div>
-        <div style={{ fontSize: '11px', fontWeight: 800, color: 'var(--text-muted)', letterSpacing: '.08em', textTransform: 'uppercase' }}>Programme Coordinator · Approvals</div>
-        <h2 style={{ margin: '4px 0 0', fontSize: '20px', color: 'var(--text-primary)' }}>Course Submission Approvals</h2>
-        <p style={{ margin: '4px 0 0', fontSize: '12.5px', color: 'var(--text-muted)' }}>{programmeBatchCourses.length} programme-batch course(s) in your assigned batch scope</p>
+  return (
+    <div className="animated-page pc-approvals-page-layout">
+      <div className="pc-surface-card pc-inbox-header">
+        <div>
+          <div className="pc-inbox-header-eyebrow">Programme Coordinator · Approvals</div>
+          <h2 className="pc-inbox-header-title">Course Submission Approvals</h2>
+          <p className="pc-inbox-header-subtitle">{programmeBatchCourses.length} programme-batch course(s) in your assigned batch scope</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => loadQueue({ reloadCourses: true })}
+          disabled={loading}
+          className="pc-refresh-btn"
+        >
+          <RefreshCw size={14} /> Refresh
+        </button>
       </div>
-      <button type="button" onClick={() => loadQueue({ reloadCourses: true })} disabled={loading} style={{ height: '38px', padding: '0 13px', border: '1px solid var(--border-glass)', borderRadius: '8px', background: 'var(--surface-card)', color: 'var(--brand-primary)', fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}><RefreshCw size={14} /> Refresh</button>
-    </div>
-    {error && (
-      <div style={{ marginBottom: '14px', padding: '10px 14px', color: '#b91c1c', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '8px', fontSize: '13px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-        <span>{error}</span>
-        <button type="button" onClick={() => setError('')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#b91c1c', fontSize: '14px', fontWeight: 'bold', padding: '0 4px', lineHeight: 1 }} title="Dismiss">✕</button>
+      {error && (
+        <div style={{ marginBottom: '14px', padding: '10px 14px', color: '#b91c1c', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '8px', fontSize: '13px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+          <span>{error}</span>
+          <button type="button" onClick={() => setError('')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#b91c1c', fontSize: '14px', fontWeight: 'bold', padding: '0 4px', lineHeight: 1 }} title="Dismiss">✕</button>
+        </div>
+      )}
+      <div className="pc-surface-card pc-filter-bar">
+        <label className="pc-filter-label">Programme Batch</label>
+        <select
+          value={selectedBatchId}
+          onChange={(event) => {
+            const nextBatchId = event.target.value;
+            workspaceRequestRef.current += 1;
+            setError('');
+            setSelectedBatchId(nextBatchId);
+            setSelectedId(null);
+            setSelectedCourseId(null);
+            setDetails(null);
+            loadQueue({ programmeBatchId: nextBatchId, queue: queueTab });
+          }}
+          className="pc-filter-select"
+        >
+          {programmeBatches.map((batch) => (
+            <option key={batch.id} value={batch.id}>{batch.name}</option>
+          ))}
+        </select>
+        <div className="pc-filter-tabs">
+          {['PENDING', 'REVIEWED'].map((tab) => {
+            const isActive = queueTab === tab;
+            return (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => {
+                  workspaceRequestRef.current += 1;
+                  setError('');
+                  setQueueTab(tab);
+                  setSelectedId(null);
+                  setSelectedCourseId(null);
+                  setDetails(null);
+                  setSearchParams({ queue: tab });
+                  loadQueue({ programmeBatchId: selectedBatchId, queue: tab });
+                }}
+                className={`pc-filter-tab-btn ${isActive ? 'active' : ''}`}
+              >
+                {tab === 'PENDING' ? `Pending (${pendingCount})` : 'Reviewed'}
+              </button>
+            );
+          })}
+        </div>
       </div>
-    )}
-    <div style={{ ...surface, padding: '14px 18px', marginBottom: '16px', display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
-      <label style={{ fontSize: '12px', fontWeight: 800, color: 'var(--text-secondary)' }}>Programme Batch</label>
-      <select value={selectedBatchId} onChange={(event) => { const nextBatchId = event.target.value; workspaceRequestRef.current += 1; setError(''); setSelectedBatchId(nextBatchId); setSelectedId(null); setSelectedCourseId(null); setDetails(null); loadQueue({ programmeBatchId: nextBatchId, queue: queueTab }); }} style={{ height: '38px', minWidth: '230px', border: '1px solid var(--border-glass)', borderRadius: '8px', padding: '0 10px', color: 'var(--text-primary)', background: 'var(--surface-input)', fontWeight: 600 }}>
-        {programmeBatches.map((batch) => <option key={batch.id} value={batch.id}>{batch.name}</option>)}
-      </select>
-      <div style={{ display: 'flex', marginLeft: 'auto', gap: '6px' }}>
-        {['PENDING', 'REVIEWED'].map((tab) => <button key={tab} type="button" onClick={() => { workspaceRequestRef.current += 1; setError(''); setQueueTab(tab); setSelectedId(null); setSelectedCourseId(null); setDetails(null); setSearchParams({ queue: tab }); loadQueue({ programmeBatchId: selectedBatchId, queue: tab }); }} style={{ height: '34px', padding: '0 12px', borderRadius: '7px', border: `1px solid ${queueTab === tab ? 'var(--brand-primary)' : 'var(--border-glass)'}`, background: queueTab === tab ? 'var(--surface-header)' : 'var(--surface-card)', color: queueTab === tab ? 'var(--brand-primary)' : 'var(--text-muted)', fontWeight: 800, fontSize: '12px', cursor: 'pointer' }}>{tab === 'PENDING' ? `Pending (${pendingCount})` : 'Reviewed'}</button>)}
+      <div className="pc-surface-card pc-inbox-list">
+        <div className="pc-inbox-list-header">
+          <Clock size={15} style={{ verticalAlign: '-2px', marginRight: 6 }} />
+          {queueTab === 'PENDING' ? `${pendingCount} pending request(s)` : 'Reviewed submissions'}
+        </div>
+        {loading ? (
+          <div style={{ padding: 28, color: 'var(--text-muted)' }}>Loading programme-batch courses and approval requests…</div>
+        ) : courseGroups.length === 0 ? (
+          <div style={{ padding: 28, color: 'var(--text-muted)' }}>No {queueTab.toLowerCase()} approval requests for this programme batch.</div>
+        ) : (
+          courseGroups.map((group) => (
+            <button
+              key={group.id}
+              type="button"
+              onClick={() => openApproval(group.requests[0].id, group.id)}
+              className="pc-inbox-group-btn"
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+                <div>
+                  <strong className="pc-inbox-group-title">
+                    {group.course.courseName ?? group.course.name ?? 'Programme-Batch Course'}
+                  </strong>
+                  <div className="pc-inbox-group-meta">
+                    {group.course.courseCode ?? '—'} · Semester {group.course.semester ?? '—'}
+                  </div>
+                </div>
+                <ChevronRight size={17} color="var(--brand-primary)" />
+              </div>
+              <div className="pc-inbox-badge-list">
+                {group.requests.map((item) => (
+                  <span key={item.id} className="pc-inbox-badge">
+                    {approvalLabels[item.type] ?? item.title ?? item.type}
+                  </span>
+                ))}
+              </div>
+            </button>
+          ))
+        )}
       </div>
     </div>
-    <div style={{ ...surface, overflow: 'hidden' }}>
-        <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--border-subtle)', background: 'var(--surface-header)', fontWeight: 800, color: 'var(--text-primary)', fontSize: '14px' }}><Clock size={15} style={{ verticalAlign: '-2px', marginRight: 6 }} />{queueTab === 'PENDING' ? `${pendingCount} pending request(s)` : 'Reviewed submissions'}</div>
-        {loading ? <div style={{ padding: 28, color: 'var(--text-muted)' }}>Loading programme-batch courses and approval requests…</div> : courseGroups.length === 0 ? <div style={{ padding: 28, color: 'var(--text-muted)' }}>No {queueTab.toLowerCase()} approval requests for this programme batch.</div> : courseGroups.map((group) => <button key={group.id} type="button" onClick={() => openApproval(group.requests[0].id, group.id)} style={{ width: '100%', textAlign: 'left', padding: '16px 18px', border: 'none', borderBottom: '1px solid var(--border-subtle)', background: 'var(--surface-card)', cursor: 'pointer' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}><div><strong style={{ fontSize: '13.5px', color: 'var(--text-primary)' }}>{group.course.courseName ?? group.course.name ?? 'Programme-Batch Course'}</strong><div style={{ marginTop: 3, fontSize: '12px', color: 'var(--text-muted)' }}>{group.course.courseCode ?? '—'} · Semester {group.course.semester ?? '—'}</div></div><ChevronRight size={17} color="var(--brand-primary)" /></div><div style={{ marginTop: 10, display: 'flex', gap: 6, flexWrap: 'wrap' }}>{group.requests.map((item) => <span key={item.id} style={{ fontSize: '10.5px', fontWeight: 800, padding: '3px 7px', borderRadius: 5, color: 'var(--brand-primary)', background: 'var(--surface-header)' }}>{approvalLabels[item.type] ?? item.title ?? item.type}</span>)}</div></button>)}
-    </div>
-  </div>;
+  );
 }

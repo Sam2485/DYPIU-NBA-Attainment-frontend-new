@@ -18,12 +18,6 @@ const skeletonItem = {
 function CourseAnalyticsSkeleton() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%' }}>
-      <style>{`
-        @keyframes skeleton-loading {
-          0% { background-position: 200% 0; }
-          100% { background-position: -200% 0; }
-        }
-      `}</style>
       <div style={{ height: 160, borderRadius: 14, ...skeletonItem }} />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
         <div style={{ height: 120, borderRadius: 12, ...skeletonItem }} />

@@ -732,7 +732,7 @@ export function AcademicProvider({ children }) {
 
   const loadProgrammeBatches = useCallback(async (masterProgrammeId = null, hodEmail = null, forceRefresh = false) => {
     const now = Date.now();
-    const cacheKey = `${masterProgrammeId ?? '__all__'}:${hodEmail ?? '__all__'}`;
+    const cacheKey = `${role ?? ''}:${user?.departmentId ?? ''}:${masterProgrammeId ?? '__all__'}:${hodEmail ?? '__all__'}`;
     const cached = academicCache.batches.get(cacheKey);
     if (!forceRefresh && cached && (now - cached.timestamp < academicCache.TTL)) {
       setBatches(cached.data);
@@ -751,7 +751,7 @@ export function AcademicProvider({ children }) {
       console.warn('loadProgrammeBatches failed:', err);
       return [];
     }
-  }, []);
+  }, [role, user?.departmentId]);
 
   const loadCoordinatorProgrammeBatches = useCallback(async (coordinatorEmail = null, masterProgrammeId = null) => {
     try {
@@ -995,6 +995,7 @@ export function AcademicProvider({ children }) {
       coordinatorEmail: coordinator.email,
     });
     const item = normalizeBatch(unwrap(response));
+    academicCache.invalidate('batches');
     setBatches((previous) => previous.map((batch) => batch.id === programmeBatchId ? { ...batch, ...item } : batch));
     return item;
   }, []);
@@ -1511,11 +1512,13 @@ export function AcademicProvider({ children }) {
         response = await apiClient.get('/academic/hod/setup-progress', { params });
       } else if (role === 'PROGRAMME_COORDINATOR') {
         if (!programmeId) return null;
+        const params = {
+          coordinatorEmail: user?.email,
+          masterProgrammeId: programmeId,
+        };
+        if (batchId) params.programmeBatchId = batchId;
         response = await apiClient.get('/academic/coordinator/setup-progress', {
-          params: {
-            coordinatorEmail: user?.email,
-            masterProgrammeId: programmeId,
-          },
+          params,
         });
       } else if (role === 'FACULTY' || role === 'COURSE_COORDINATOR') {
         const targetOfferingOrCourse = courseOfferingId || courseId;
@@ -1784,6 +1787,7 @@ export function AcademicProvider({ children }) {
       ...(reason ? { reason } : {}),
     });
     const item = normalizeBatch(unwrap(response));
+    academicCache.invalidate('batches');
     setBatches((previous) => previous.map((batch) =>
       batch.id === programmeBatchId ? { ...batch, ...item, status } : batch
     ));
