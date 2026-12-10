@@ -671,7 +671,7 @@ export default function CourseExcelImportModal({
                           </tr>
                         ) : (
                           displayedCourses().map((course, idx) => {
-                            const isErr = course.status === 'INVALID' || course.status === 'DUPLICATE';
+                            const isErr = course.status === 'DUPLICATE';
                             const isWarn = course.status === 'WARNING';
                             const bg = isErr ? '#fef2f2' : isWarn ? '#fffbeb' : 'transparent';
                             return (
@@ -749,9 +749,8 @@ export default function CourseExcelImportModal({
             </Button>
 
             {!importResult && (() => {
-              const importableCount =
-                (previewData?.validCount ?? previewData?.validCoursesCount ?? 0) +
-                (previewData?.warningCount ?? 0);
+              const totalCount = previewData?.totalCourses ?? previewData?.totalCoursesFound ?? 0;
+              const globalErrs = previewData?.errors ?? previewData?.globalErrors ?? [];
               return (
                 <Button
                   variant="primary"
@@ -760,13 +759,13 @@ export default function CourseExcelImportModal({
                   disabled={
                     isImporting ||
                     !previewData ||
-                    !(previewData.valid ?? previewData.canImport) ||
-                    importableCount === 0
+                    globalErrs.length > 0 ||
+                    totalCount === 0
                   }
                   loading={isImporting}
                   icon={!isImporting ? Check : undefined}
                 >
-                  Confirm &amp; Import{importableCount > 0 ? ` (${importableCount})` : ''}
+                  Confirm &amp; Import{totalCount > 0 ? ` (${totalCount})` : ''}
                 </Button>
               );
             })()}
