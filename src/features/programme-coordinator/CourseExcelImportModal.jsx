@@ -748,24 +748,28 @@ export default function CourseExcelImportModal({
               {importResult ? 'Close' : 'Cancel'}
             </Button>
 
-            {!importResult && (
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={handleCommitImport}
-                disabled={
-                  isImporting ||
-                  !previewData ||
-                  !(previewData.valid ?? previewData.canImport) ||
-                  (previewData.validCount ?? previewData.validCoursesCount ?? 0) === 0
-                }
-                loading={isImporting}
-                icon={!isImporting ? Check : undefined}
-              >
-                Confirm &amp; Import{' '}
-                {(previewData?.validCount ?? previewData?.validCoursesCount) ? `(${previewData.validCount ?? previewData.validCoursesCount})` : ''}
-              </Button>
-            )}
+            {!importResult && (() => {
+              const importableCount =
+                (previewData?.validCount ?? previewData?.validCoursesCount ?? 0) +
+                (previewData?.warningCount ?? 0);
+              return (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={handleCommitImport}
+                  disabled={
+                    isImporting ||
+                    !previewData ||
+                    !(previewData.valid ?? previewData.canImport) ||
+                    importableCount === 0
+                  }
+                  loading={isImporting}
+                  icon={!isImporting ? Check : undefined}
+                >
+                  Confirm &amp; Import{importableCount > 0 ? ` (${importableCount})` : ''}
+                </Button>
+              );
+            })()}
           </div>
         </div>
       </div>
