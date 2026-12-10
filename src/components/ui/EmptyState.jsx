@@ -48,7 +48,13 @@ export default function EmptyState({
             border: `1px solid ${currentIconTheme.border}`,
           }}
         >
-          {typeof IconComponent === 'function' ? <IconComponent size={26} /> : IconComponent}
+          {!React.isValidElement(IconComponent) &&
+          (typeof IconComponent === 'function' ||
+            (typeof IconComponent === 'object' && IconComponent !== null && '$$typeof' in IconComponent)) ? (
+            <IconComponent size={26} />
+          ) : (
+            IconComponent
+          )}
         </div>
       )}
       <div className="glass-empty-state-text-box">

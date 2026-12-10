@@ -37,8 +37,14 @@ export default function Button({
 
   const renderIcon = () => {
     if (!IconComponent) return null;
+    if (React.isValidElement(IconComponent)) {
+      return IconComponent;
+    }
     const iconSize = size === 'sm' ? 14 : size === 'lg' ? 18 : 16;
-    if (typeof IconComponent === 'function') {
+    if (
+      typeof IconComponent === 'function' ||
+      (typeof IconComponent === 'object' && IconComponent !== null && '$$typeof' in IconComponent)
+    ) {
       return <IconComponent size={iconSize} />;
     }
     return IconComponent;

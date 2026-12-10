@@ -100,7 +100,9 @@ export default function StatCard({
             color: currentVariant.color,
           }}
         >
-          {typeof IconComponent === 'function' ? (
+          {!React.isValidElement(IconComponent) &&
+          (typeof IconComponent === 'function' ||
+            (typeof IconComponent === 'object' && IconComponent !== null && '$$typeof' in IconComponent)) ? (
             <IconComponent size={22} />
           ) : (
             IconComponent
