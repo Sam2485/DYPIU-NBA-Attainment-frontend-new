@@ -29,9 +29,16 @@ export default function ProgrammeCoordinatorApprovals() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, role } = useAuth();
   const { loadCoordinatorProgrammeBatches = () => Promise.resolve([]) } = useAcademic();
+  const profileScopeKey = [
+    user?.email ?? 'current-user',
+    role ?? user?.activeRole ?? '',
+    user?.schoolId ?? '',
+    user?.departmentId ?? '',
+    user?.masterProgrammeId ?? '',
+  ].join(':');
   const [programmeBatchCourses, setProgrammeBatchCourses] = useState([]);
   const [programmeBatches, setProgrammeBatches] = useState([]);
-  const [selectedBatchId, setSelectedBatchId] = useState(() => sessionStorage.getItem(`nba_pc_approvals_batch:${user?.email ?? 'current-user'}`) ?? '');
+  const [selectedBatchId, setSelectedBatchId] = useState(() => sessionStorage.getItem(`nba_pc_approvals_batch:${profileScopeKey}`) ?? '');
   const [queueTab, setQueueTab] = useState(() => searchParams.get('queue') === 'REVIEWED' ? 'REVIEWED' : 'PENDING');
   const [approvals, setApprovals] = useState([]);
   const [selectedId, setSelectedId] = useState(() => searchParams.get('approvalId'));
@@ -51,8 +58,8 @@ export default function ProgrammeCoordinatorApprovals() {
   const isClosingApprovalRef = useRef(false);
 
   useEffect(() => {
-    if (selectedBatchId) sessionStorage.setItem(`nba_pc_approvals_batch:${user?.email ?? 'current-user'}`, selectedBatchId);
-  }, [selectedBatchId, user?.email]);
+    if (selectedBatchId) sessionStorage.setItem(`nba_pc_approvals_batch:${profileScopeKey}`, selectedBatchId);
+  }, [profileScopeKey, selectedBatchId]);
 
   const openApproval = (approvalId, courseId = null) => {
     workspaceRequestRef.current += 1;
@@ -109,7 +116,7 @@ export default function ProgrammeCoordinatorApprovals() {
       let courses = programmeBatchCourses;
       let coordinatorBatches = programmeBatches;
       if (reloadCourses || courses.length === 0) {
-        const batches = await loadCoordinatorProgrammeBatches(user.email);
+        const batches = await loadCoordinatorProgrammeBatches(user.email, user?.masterProgrammeId || null);
         coordinatorBatches = batches || [];
         setProgrammeBatches(batches || []);
         setSelectedBatchId((current) => (batches || []).some((batch) => String(batch.id) === String(current)) ? current : String(batches?.[0]?.id ?? ''));
@@ -166,18 +173,19 @@ export default function ProgrammeCoordinatorApprovals() {
     } finally {
       if (queueRequestRef.current === requestId) setLoading(false);
     }
-  }, [loadCoordinatorProgrammeBatches, programmeBatchCourses, programmeBatches, queueTab, selectedBatchId, user?.email]);
+  }, [loadCoordinatorProgrammeBatches, programmeBatchCourses, programmeBatches, queueTab, selectedBatchId, user?.email, user?.masterProgrammeId]);
 
   useEffect(() => {
-    const scope = user?.email ?? '';
-    if (!user?.email || requestedScope.current === scope) return;
-    requestedScope.current = scope;
+    if (!user?.email || requestedScope.current === profileScopeKey) return;
+    requestedScope.current = profileScopeKey;
+    const savedBatch = sessionStorage.getItem(`nba_pc_approvals_batch:${profileScopeKey}`) ?? '';
+    setSelectedBatchId(savedBatch);
     setProgrammeBatchCourses([]);
     setSelectedId(null);
     setDetails(null);
     setHistory([]);
-    loadQueue({ reloadCourses: true });
-  }, [loadQueue, user?.email]);
+    loadQueue({ reloadCourses: true, requestedBatchId: savedBatch || undefined });
+  }, [loadQueue, profileScopeKey, user?.email]);
 
   useEffect(() => {
     const approvalId = searchParams.get('approvalId');
