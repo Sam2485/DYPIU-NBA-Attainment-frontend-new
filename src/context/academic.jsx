@@ -303,36 +303,50 @@ export function AcademicProvider({ children }) {
   /* Global selections                                                        */
   /* ------------------------------------------------------------------------ */
 
-  const [selectedSchoolId, setSelectedSchoolId] = useState(null);
-  const [selectedDepartmentId, setSelectedDepartmentIdState] = useState(
-    () => {
-      if (typeof window === 'undefined') return user?.departmentId ?? null;
-      return sessionStorage.getItem(`nba_hod_selected_department:${user?.email ?? user?.id ?? 'current-user'}`)
-        ?? user?.departmentId
-        ?? null;
+  const userStorageIdentity = user?.email ?? user?.id ?? 'current-user';
+  const getRoleSelectionStorageKey = useCallback((selection) => {
+    const activeRole = String(role || 'USER').toUpperCase();
+    if (activeRole === 'HOD') {
+      if (selection === 'department') return `nba_hod_selected_department:${userStorageIdentity}`;
+      if (selection === 'master_programme') return `nba_hod_selected_master_programme:${userStorageIdentity}`;
     }
-  );
-  const getPcSelectionStorageKey = (selection) =>
-    `nba_pc_selected_${selection}:${user?.email ?? user?.id ?? 'current-user'}`;
-  const readPcSelection = (selection) => {
-    if (role !== 'PROGRAMME_COORDINATOR' || typeof window === 'undefined') return null;
-    return sessionStorage.getItem(getPcSelectionStorageKey(selection));
-  };
+    if (activeRole === 'PROGRAMME_COORDINATOR') {
+      return `nba_pc_selected_${selection}:${userStorageIdentity}`;
+    }
+    if (activeRole === 'FACULTY' || activeRole === 'COURSE_COORDINATOR') {
+      return `nba_cc_selected_${selection}:${userStorageIdentity}`;
+    }
+    return `nba_sel:${activeRole}:${userStorageIdentity}:${selection}`;
+  }, [role, userStorageIdentity]);
+
+  const readRoleSelection = useCallback((selection) => {
+    if (!role || typeof window === 'undefined') return null;
+    return sessionStorage.getItem(getRoleSelectionStorageKey(selection));
+  }, [getRoleSelectionStorageKey, role]);
+
+  const writeRoleSelection = useCallback((selection, value) => {
+    if (!role || typeof window === 'undefined') return;
+    const key = getRoleSelectionStorageKey(selection);
+    if (value) sessionStorage.setItem(key, value);
+    else sessionStorage.removeItem(key);
+  }, [getRoleSelectionStorageKey, role]);
+
   const getCourseCoordinatorSelectionStorageKey = (selection) =>
-    `nba_cc_selected_${selection}:${user?.email ?? user?.id ?? 'current-user'}`;
+    `nba_cc_selected_${selection}:${userStorageIdentity}`;
   const readCourseCoordinatorSelection = (selection) => {
     if ((role !== 'FACULTY' && role !== 'COURSE_COORDINATOR') || typeof window === 'undefined') return null;
     return sessionStorage.getItem(getCourseCoordinatorSelectionStorageKey(selection));
   };
 
-  const [programmeId, setProgrammeIdState] = useState(() => {
-    if (role === 'HOD' && typeof window !== 'undefined') {
-      return sessionStorage.getItem(`nba_hod_selected_master_programme:${user?.email ?? user?.id ?? 'current-user'}`);
-    }
-    return readPcSelection('master_programme');
-  });
+  const [selectedSchoolId, setSelectedSchoolId] = useState(null);
+  const [selectedDepartmentId, setSelectedDepartmentIdState] = useState(
+    () => readRoleSelection('department') ?? user?.departmentId ?? null
+  );
+  const [programmeId, setProgrammeIdState] = useState(
+    () => readRoleSelection('master_programme')
+  );
   const [batchId, setBatchIdState] = useState(
-    () => readPcSelection('programme_batch') ?? readCourseCoordinatorSelection('programme_batch')
+    () => readRoleSelection('programme_batch')
   );
   const [courseId, setCourseIdState] = useState(
     () => readCourseCoordinatorSelection('master_course')
@@ -381,27 +395,28 @@ export function AcademicProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    if (role !== 'HOD' || programmeId) return;
-    const persistedProgrammeId = typeof window === 'undefined'
-      ? null
-      : sessionStorage.getItem(getHodProgrammeStorageKey());
-    if (persistedProgrammeId) setProgrammeIdState(persistedProgrammeId);
-  }, [getHodProgrammeStorageKey, programmeId, role]);
-
-  useEffect(() => {
-    if (role !== 'PROGRAMME_COORDINATOR') return;
-    if (!programmeId) setProgrammeIdState(readPcSelection('master_programme'));
-    if (!batchId) setBatchIdState(readPcSelection('programme_batch'));
-  }, [batchId, programmeId, role, user?.email, user?.id]);
+    if (!role) return;
+    if (!selectedDepartmentId) {
+      const persistedDept = readRoleSelection('department');
+      if (persistedDept) setSelectedDepartmentIdState(persistedDept);
+    }
+    if (!programmeId) {
+      const persistedProg = readRoleSelection('master_programme');
+      if (persistedProg) setProgrammeIdState(persistedProg);
+    }
+    if (!batchId) {
+      const persistedBatch = readRoleSelection('programme_batch');
+      if (persistedBatch) setBatchIdState(persistedBatch);
+    }
+  }, [batchId, programmeId, readRoleSelection, role, selectedDepartmentId]);
 
   useEffect(() => {
     if (role !== 'FACULTY' && role !== 'COURSE_COORDINATOR') return;
-    if (!batchId) setBatchIdState(readCourseCoordinatorSelection('programme_batch'));
     if (!courseId) setCourseIdState(readCourseCoordinatorSelection('master_course'));
     if (!courseOfferingId) {
       setCourseOfferingId(readCourseCoordinatorSelection('programme_batch_course'));
     }
-  }, [batchId, courseId, courseOfferingId, role, user?.email, user?.id]);
+  }, [courseId, courseOfferingId, role, user?.email, user?.id]);
 
   /* ------------------------------------------------------------------------ */
   /* Outcomes & Mapping state                                                 */
@@ -458,13 +473,11 @@ export function AcademicProvider({ children }) {
   const setSelectedDepartmentId = useCallback((departmentId) => {
     const nextDepartmentId = departmentId || null;
     setSelectedDepartmentIdState(nextDepartmentId);
+    writeRoleSelection('department', nextDepartmentId);
     if (role === 'HOD' && typeof window !== 'undefined') {
-      const key = `nba_hod_selected_department:${user?.email ?? user?.id ?? 'current-user'}`;
-      if (nextDepartmentId) sessionStorage.setItem(key, nextDepartmentId);
-      else sessionStorage.removeItem(key);
       // A master programme belongs to a department, so it cannot be reused
       // after the HOD deliberately changes the department scope.
-      sessionStorage.removeItem(`nba_hod_selected_master_programme:${user?.email ?? user?.id ?? 'current-user'}`);
+      sessionStorage.removeItem(`nba_hod_selected_master_programme:${userStorageIdentity}`);
     }
     // A programme, batch, course, or offering from the previous department
     // must never remain selected after the HOD changes department scope.
@@ -472,22 +485,13 @@ export function AcademicProvider({ children }) {
     setBatchId(null);
     setCourseId(null);
     setCourseOfferingId(null);
-  }, [role, user?.email, user?.id]);
+  }, [role, userStorageIdentity, writeRoleSelection]);
 
   const setBatchId = useCallback((newBatchId) => {
     const nextBatchId = newBatchId || null;
     setBatchIdState(nextBatchId);
-    if (role === 'PROGRAMME_COORDINATOR' && typeof window !== 'undefined') {
-      const key = `nba_pc_selected_programme_batch:${user?.email ?? user?.id ?? 'current-user'}`;
-      if (nextBatchId) sessionStorage.setItem(key, nextBatchId);
-      else sessionStorage.removeItem(key);
-    }
-    if ((role === 'FACULTY' || role === 'COURSE_COORDINATOR') && typeof window !== 'undefined') {
-      const key = `nba_cc_selected_programme_batch:${user?.email ?? user?.id ?? 'current-user'}`;
-      if (nextBatchId) sessionStorage.setItem(key, nextBatchId);
-      else sessionStorage.removeItem(key);
-    }
-  }, [role, user?.email, user?.id]);
+    writeRoleSelection('programme_batch', nextBatchId);
+  }, [writeRoleSelection]);
 
   const setCourseId = useCallback((newCourseId) => {
     const nextCourseId = newCourseId || null;
@@ -2405,16 +2409,7 @@ export function AcademicProvider({ children }) {
   const setProgrammeId = useCallback((newProgrammeId) => {
     const nextProgrammeId = newProgrammeId || null;
     setProgrammeIdState(nextProgrammeId);
-    if (role === 'HOD' && typeof window !== 'undefined') {
-      const key = `nba_hod_selected_master_programme:${user?.email ?? user?.id ?? 'current-user'}`;
-      if (nextProgrammeId) sessionStorage.setItem(key, nextProgrammeId);
-      else sessionStorage.removeItem(key);
-    }
-    if (role === 'PROGRAMME_COORDINATOR' && typeof window !== 'undefined') {
-      const key = `nba_pc_selected_master_programme:${user?.email ?? user?.id ?? 'current-user'}`;
-      if (nextProgrammeId) sessionStorage.setItem(key, nextProgrammeId);
-      else sessionStorage.removeItem(key);
-    }
+    writeRoleSelection('master_programme', nextProgrammeId);
     setBatchId(null);
     setCourseId(null);
     setCourseOfferingId(null);

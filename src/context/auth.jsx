@@ -67,6 +67,52 @@ const getRoleLabel = (role) => {
 };
 
 const AUTH_SESSION_KEY = 'nba_auth_session';
+const LAST_PROFILE_KEY_PREFIX = 'nba_last_profile:';
+
+const lastProfileStorageKey = (userObj) => {
+  const id = userObj?.id ?? userObj?.email ?? userObj?.username;
+  return id ? `${LAST_PROFILE_KEY_PREFIX}${String(id).toLowerCase()}` : null;
+};
+
+const readLastProfile = (userObj) => {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const key = lastProfileStorageKey(userObj);
+    if (!key) return null;
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+const saveLastProfile = (userObj, profile) => {
+  try {
+    if (typeof localStorage === 'undefined' || !profile?.role) return;
+    const key = lastProfileStorageKey(userObj);
+    if (!key) return;
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        role: profile.role,
+        schoolId: profile.schoolId ?? null,
+        departmentId: profile.departmentId ?? null,
+        masterProgrammeId: profile.masterProgrammeId ?? null,
+        programmeBatchId: profile.programmeBatchId ?? null,
+      })
+    );
+  } catch {}
+};
+
+const matchesProfileScope = (userObj, profile) => {
+  if (!userObj || !profile?.role) return false;
+  return (
+    String(userObj.role || '').toUpperCase() === String(profile.role).toUpperCase() &&
+    String(userObj.schoolId ?? '') === String(profile.schoolId ?? '') &&
+    String(userObj.departmentId ?? '') === String(profile.departmentId ?? '') &&
+    String(userObj.masterProgrammeId ?? '') === String(profile.masterProgrammeId ?? '')
+  );
+};
 
 const dashboardPathForRole = (role) => {
   switch (role) {
@@ -264,16 +310,41 @@ export function AuthProvider({ children }) {
       const authData = response?.data ?? response;
       const nextAccessToken = authData?.accessToken ?? authData?.token ?? null;
       const nextRefreshToken = authData?.refreshToken ?? refreshToken;
-      const refreshedUser = toAuthenticatedUser(authData?.user) ?? storedUser;
+      let finalAccessToken = nextAccessToken;
+      let finalRefreshToken = nextRefreshToken;
+      let finalUser = toAuthenticatedUser(authData?.user) ?? storedUser;
 
-      if (!nextAccessToken) return null;
+      if (!finalAccessToken) return null;
 
-      setApiAuthToken(nextAccessToken);
-      persistSession(nextAccessToken, nextRefreshToken, refreshedUser);
-      setToken(nextAccessToken);
-      setUser(refreshedUser);
-      setRole(refreshedUser.role);
-      return nextAccessToken;
+      setApiAuthToken(finalAccessToken);
+      if (!matchesProfileScope(finalUser, storedUser)) {
+        try {
+          const switchRes = await apiClient.post('/auth/switch-role', {
+            role: storedUser.role,
+            departmentId: storedUser.departmentId ?? null,
+            schoolId: storedUser.schoolId ?? null,
+            masterProgrammeId: storedUser.masterProgrammeId ?? null,
+            programmeBatchId: storedUser.programmeBatchId ?? null,
+          });
+          const switchData = switchRes?.data?.data ?? switchRes?.data ?? switchRes;
+          const switchedToken = switchData?.accessToken ?? switchData?.token ?? null;
+          const switchedUser = toAuthenticatedUser(switchData?.user, storedUser?.email ?? null);
+          if (switchedToken && switchedUser) {
+            finalAccessToken = switchedToken;
+            finalRefreshToken = switchData?.refreshToken ?? finalRefreshToken;
+            finalUser = switchedUser;
+            setApiAuthToken(finalAccessToken);
+          }
+        } catch {
+          // Keep refreshed session if profile re-switch is no longer permitted
+        }
+      }
+
+      persistSession(finalAccessToken, finalRefreshToken, finalUser);
+      setToken(finalAccessToken);
+      setUser(finalUser);
+      setRole(finalUser.role);
+      return finalAccessToken;
     };
 
     setApiTokenRefreshHandler(refreshAccessToken);
@@ -397,17 +468,59 @@ export function AuthProvider({ children }) {
             'Authentication response does not contain a user role.',
         };
       }
-      const userRole = userPayload.role;
+      let finalAccessToken = accessToken;
+      let finalRefreshToken = refreshToken;
+      let finalUser = userPayload;
+
+      setApiAuthToken(finalAccessToken);
+
+      const savedProfile = readLastProfile(userPayload);
+      if (savedProfile?.role && !matchesProfileScope(userPayload, savedProfile)) {
+        try {
+          const rolesRes = await apiClient.get('/auth/roles');
+          const profilesList = rolesRes?.data?.data?.profiles ?? rolesRes?.data?.profiles ?? [];
+          const matched = Array.isArray(profilesList)
+            ? profilesList.find(
+                (p) =>
+                  String(p?.role || '').toUpperCase() === String(savedProfile.role).toUpperCase() &&
+                  String(p?.schoolId ?? '') === String(savedProfile.schoolId ?? '') &&
+                  String(p?.departmentId ?? '') === String(savedProfile.departmentId ?? '') &&
+                  String(p?.masterProgrammeId ?? '') === String(savedProfile.masterProgrammeId ?? '')
+              )
+            : null;
+          if (matched) {
+            const switchRes = await apiClient.post('/auth/switch-role', {
+              role: matched.role,
+              departmentId: matched.departmentId ?? null,
+              schoolId: matched.schoolId ?? null,
+              masterProgrammeId: matched.masterProgrammeId ?? null,
+              programmeBatchId: matched.programmeBatchId ?? savedProfile.programmeBatchId ?? null,
+            });
+            const switchData = switchRes?.data?.data ?? switchRes?.data ?? switchRes;
+            const switchedToken = switchData?.accessToken ?? switchData?.token ?? null;
+            const switchedUser = toAuthenticatedUser(switchData?.user, trimmedEmail);
+            if (switchedToken && switchedUser) {
+              finalAccessToken = switchedToken;
+              finalRefreshToken = switchData?.refreshToken ?? finalRefreshToken;
+              finalUser = switchedUser;
+              setApiAuthToken(finalAccessToken);
+            }
+          }
+        } catch {
+          // Silently fall back to default login profile if restoring last profile fails
+        }
+      }
+
+      const userRole = finalUser.role;
 
       /*
        * Keep the bearer token synchronized with the API client and retain the
        * authenticated backend user for this browser tab across refreshes.
        */
-      setApiAuthToken(accessToken);
-      persistSession(accessToken, refreshToken, userPayload);
-      setToken(accessToken);
+      persistSession(finalAccessToken, finalRefreshToken, finalUser);
+      setToken(finalAccessToken);
 
-      setUser(userPayload);
+      setUser(finalUser);
 
       setRole(userRole);
 
@@ -534,6 +647,13 @@ export function AuthProvider({ children }) {
 
       setApiAuthToken(nextAccessToken);
       persistSession(nextAccessToken, nextRefreshToken, nextUser);
+      saveLastProfile(nextUser, {
+        role: nextUser.role,
+        schoolId: nextUser.schoolId ?? profile.schoolId ?? null,
+        departmentId: nextUser.departmentId ?? profile.departmentId ?? null,
+        masterProgrammeId: nextUser.masterProgrammeId ?? profile.masterProgrammeId ?? null,
+        programmeBatchId: nextUser.programmeBatchId ?? profile.programmeBatchId ?? null,
+      });
       setToken(nextAccessToken);
       setUser(nextUser);
       setRole(nextUser.role);
