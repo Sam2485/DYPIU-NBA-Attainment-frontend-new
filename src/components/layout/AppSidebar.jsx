@@ -364,7 +364,11 @@ export default function AppSidebar({
     courseCoordinatorBatchScopeRef.current = user.email;
     let isCurrent = true;
     loadCourseCoordinatorProgrammeBatches(user.email).then((loadedBatches) => {
-      if (!isCurrent || loadedBatches.length === 0) return;
+      if (!isCurrent) return;
+      if (loadedBatches.length === 0) {
+        if (batchId !== null) setBatchId(null);
+        return;
+      }
       const hasSelectedBatch = loadedBatches.some((batch) => batch.id === batchId);
       const targetBatchId = hasSelectedBatch
         ? batchId
