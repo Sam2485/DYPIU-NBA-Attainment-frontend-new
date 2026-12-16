@@ -83,13 +83,25 @@ export default function HodProgrammeOutcomes() {
   }, [loadProgrammeBatches, programmeId]);
 
   useEffect(() => {
-    if (!programmeId || !selectedBatchId) return;
+    let cancelled = false;
+    if (!programmeId || !selectedBatchId) {
+      loadProgrammeBatchOutcomes(null, null)
+        .then(() => {
+          if (cancelled) return;
+          setSavedSignature(outcomesSignature([], [], []));
+          setSaveState('idle');
+        })
+        .catch(() => {});
+      return () => { cancelled = true; };
+    }
     loadProgrammeBatchOutcomes(programmeId, selectedBatchId)
       .then(({ pos = [], psos = [], peos = [] } = {}) => {
+        if (cancelled) return;
         setSavedSignature(outcomesSignature(pos, psos, peos));
         setSaveState('idle');
       })
       .catch(() => {});
+    return () => { cancelled = true; };
   }, [loadProgrammeBatchOutcomes, programmeId, selectedBatchId]);
 
   useEffect(() => {

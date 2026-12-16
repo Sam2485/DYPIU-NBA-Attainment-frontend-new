@@ -100,10 +100,10 @@ function AtrView({ data }) {
 }
 
 export default function HodApprovals() {
-  const { user } = useAuth();
+  const { user, role } = useAuth();
   const { masterProgrammes = [], programmeId, setProgrammeId = () => {}, batchId, setBatchId = () => {}, selectedDepartmentId, loadProgrammes = async () => [], batches = [] } = useAcademic();
   const [searchParams, setSearchParams] = useSearchParams();
-  const storageKey = `nba_hod_approvals_programme:${user?.email ?? 'default'}`;
+  const storageKey = `nba_hod_approvals_programme:${user?.email ?? 'default'}:${role ?? user?.activeRole ?? ''}:${user?.schoolId ?? ''}:${selectedDepartmentId ?? ''}`;
   const [selectedProgrammeId, setSelectedProgrammeId] = useState(() => programmeId ?? sessionStorage.getItem(storageKey) ?? '');
   const [approvals, setApprovals] = useState([]); const [loading, setLoading] = useState(false); const [error, setError] = useState(''); const [tab, setTab] = useState(''); const [queueTab, setQueueTab] = useState('PENDING');
   const [detail, setDetail] = useState({ loading: false, error: '', allocationReview: null, targets: null, atr: null }); const [revisionReason, setRevisionReason] = useState(''); const [actionLoading, setActionLoading] = useState(false);
@@ -121,7 +121,7 @@ export default function HodApprovals() {
   useEffect(() => { if (selectedProgrammeId && String(selectedProgrammeId) !== String(programmeId)) setProgrammeId(selectedProgrammeId); }, [programmeId, selectedProgrammeId, setProgrammeId]);
   const loadQueue = useCallback(async ({ force = false, queue = queueTab } = {}) => {
     if (!selectedDepartmentId || !selectedProgrammeId) return;
-    const scope = `${selectedDepartmentId}:${selectedProgrammeId}:${queue}`;
+    const scope = `${role ?? user?.activeRole ?? ''}:${user?.schoolId ?? ''}:${selectedDepartmentId}:${selectedProgrammeId}:${queue}`;
     if (!force && loadedQueueScopeRef.current === scope) return;
     loadedQueueScopeRef.current = scope;
     setLoading(true); setError('');
@@ -131,7 +131,7 @@ export default function HodApprovals() {
         : await apiClient.get('/approvals/pending');
       setApprovals(asList(approvalResponse).filter((item) => !programmeIdOf(item) || String(programmeIdOf(item)) === String(selectedProgrammeId)));
     } catch (requestError) { setError(requestError?.response?.data?.message ?? 'Unable to load HOD approvals.'); setApprovals([]); } finally { setLoading(false); }
-  }, [queueTab, selectedDepartmentId, selectedProgrammeId]);
+  }, [queueTab, role, selectedDepartmentId, selectedProgrammeId, user?.activeRole, user?.schoolId]);
   useEffect(() => { loadQueue(); }, [loadQueue]);
   const groupedBatches = useMemo(() => { const groups = new Map(); approvals.filter((item) => queueTab === 'PENDING' ? isPendingApproval(item) : !isPendingApproval(item)).forEach((item) => { const id = batchIdOf(item); if (!id) return; if (!groups.has(id)) groups.set(id, []); groups.get(id).push(item); }); return [...groups.entries()].map(([id, items]) => ({ id, items, label: batchLabelOf(items, id, batches) })).sort((a, b) => a.label.localeCompare(b.label)); }, [approvals, queueTab, batches]);
 

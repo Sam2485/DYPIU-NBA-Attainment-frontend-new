@@ -353,13 +353,26 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
   }, [currentStep, outcomesBatchId, programmeBatches]);
 
   useEffect(() => {
-    if (currentStep !== 4 || !programmeId || !outcomesBatchId) return;
+    if (currentStep !== 4) return;
+    let cancelled = false;
+    if (!programmeId || !outcomesBatchId) {
+      loadProgrammeBatchOutcomes(null, null)
+        .then(() => {
+          if (cancelled) return;
+          setSavedOutcomes({ batchId: '', signature: outcomeSignature([], [], []) });
+          setOutcomesSaveState('idle');
+        })
+        .catch(() => {});
+      return () => { cancelled = true; };
+    }
     loadProgrammeBatchOutcomes(programmeId, outcomesBatchId)
       .then(({ pos = [], psos = [], peos = [] } = {}) => {
+        if (cancelled) return;
         setSavedOutcomes({ batchId: outcomesBatchId, signature: outcomeSignature(pos, psos, peos) });
         setOutcomesSaveState('idle');
       })
       .catch(() => {});
+    return () => { cancelled = true; };
   }, [currentStep, loadProgrammeBatchOutcomes, outcomesBatchId, programmeId]);
 
   useEffect(() => {
@@ -435,12 +448,28 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
       if (n > 2020) setEndYearInput(String(n + durationYears));
     } else { setBatchValidationError(''); }
   };
-  const handleEndYearChange = (val) => setEndYearInput(val.replace(/\D/g, '').slice(0, 4));
+  const handleEndYearChange = (val) => {
+    const v = val.replace(/\D/g, '').slice(0, 4);
+    setEndYearInput(v);
+    if (v.length === 4 && startYearInput.length === 4) {
+      const s = parseInt(startYearInput, 10);
+      const en = parseInt(v, 10);
+      if (s > 2020 && en !== s + durationYears) {
+        setBatchValidationError(`End year must be ${s + durationYears} for this ${durationYears}-year programme.`);
+      } else {
+        setBatchValidationError('');
+      }
+    }
+  };
 
   const handleCreateBatch = async (e) => {
     e.preventDefault();
     const s = parseInt(startYearInput, 10), en = parseInt(endYearInput, 10);
     if (!s || s <= 2020 || !en || en <= s || !selectedProgramme?.id) return;
+    if (en !== s + durationYears) {
+      setBatchValidationError(`End year must be ${s + durationYears} for this ${durationYears}-year programme.`);
+      return;
+    }
 
     const programmeLabel = selectedProgramme.code?.trim() || selectedProgramme.id;
     const coordinator = coordinatorOptions.find(

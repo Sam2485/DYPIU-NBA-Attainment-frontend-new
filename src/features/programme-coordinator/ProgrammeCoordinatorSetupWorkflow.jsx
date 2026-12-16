@@ -103,7 +103,7 @@ export default function ProgrammeCoordinatorSetupWorkflow({
     downloadCourseTemplate = () => Promise.resolve(null),
   } = useAcademic();
   const loadedBatchScopeRef = useRef(null);
-  const loadedCourseCoordinatorsRef = useRef(false);
+  const loadedCourseCoordinatorsRef = useRef('');
   const [locallySubmittedSemesters, setLocallySubmittedSemesters] = useState(() => new Set());
   const [isExcelImportModalOpen, setIsExcelImportModalOpen] = useState(false);
   const [isDownloadingCourseTemplate, setIsDownloadingCourseTemplate] = useState(false);
@@ -429,8 +429,9 @@ export default function ProgrammeCoordinatorSetupWorkflow({
   useEffect(() => {
     if (currentStep !== 1 || !programmeId) return;
 
-    if (!loadedCourseCoordinatorsRef.current) {
-      loadedCourseCoordinatorsRef.current = true;
+    const coordinatorScopeKey = `${user?.email ?? ''}:${user?.activeRole ?? ''}:${user?.schoolId ?? ''}`;
+    if (loadedCourseCoordinatorsRef.current !== coordinatorScopeKey) {
+      loadedCourseCoordinatorsRef.current = coordinatorScopeKey;
       loadCourseCoordinators().then((coordinators) => {
         setNewCourseCoord((current) =>
           coordinators.some((person) => String(person.id) === String(current))
@@ -441,7 +442,7 @@ export default function ProgrammeCoordinatorSetupWorkflow({
     }
     if (hasResolvedSelectedBatch) loadCourseOfferings(batchId).catch(() => {});
     if (hasResolvedSelectedBatch) loadSemestersStatusOverview(batchId).catch(() => {});
-  }, [batchId, currentStep, hasResolvedSelectedBatch, loadCourseCoordinators, loadCourseOfferings, loadSemestersStatusOverview, programmeId]);
+  }, [batchId, currentStep, hasResolvedSelectedBatch, loadCourseCoordinators, loadCourseOfferings, loadSemestersStatusOverview, programmeId, user?.activeRole, user?.email, user?.schoolId]);
 
   // ── Step 2 – PO/PSO Targets ──────────────────────────────────────────────
   const [poTargetDraft, setPoTargetDraft] = useState({});
@@ -464,29 +465,16 @@ export default function ProgrammeCoordinatorSetupWorkflow({
     loadProgrammeBatchOutcomes(programmeId, batchId)
       .then(({ pos = [], psos = [] } = {}) => {
         if (!isCurrent) return;
-        if (pos.length === 0 && loadProgrammeOutcomes) {
-          loadProgrammeOutcomes(programmeId).then((progOutcomes) => {
-            if (!isCurrent) return;
-            const pList = progOutcomes?.pos || [];
-            const psoList = progOutcomes?.psos || [];
-            const nextPoTargets = Object.fromEntries(pList.map((po) => [po.code, (po.target != null && !isNaN(Number(po.target))) ? Number(po.target) : 2]));
-            const nextPsoTargets = Object.fromEntries(psoList.map((pso) => [pso.code, (pso.target != null && !isNaN(Number(pso.target))) ? Number(pso.target) : 2]));
-            setPoTargetDraft(nextPoTargets);
-            setPsoTargetDraft(nextPsoTargets);
-            setSavedTargetSignature(targetSignature(pList, psoList, nextPoTargets, nextPsoTargets));
-          }).catch(() => {});
-        } else {
-          const nextPoTargets = Object.fromEntries(pos.map((po) => [po.code, (po.target != null && !isNaN(Number(po.target))) ? Number(po.target) : 2]));
-          const nextPsoTargets = Object.fromEntries(psos.map((pso) => [pso.code, (pso.target != null && !isNaN(Number(pso.target))) ? Number(pso.target) : 2]));
-          setPoTargetDraft(nextPoTargets);
-          setPsoTargetDraft(nextPsoTargets);
-          setSavedTargetSignature(targetSignature(pos, psos, nextPoTargets, nextPsoTargets));
-        }
+        const nextPoTargets = Object.fromEntries(pos.map((po) => [po.code, (po.target != null && !isNaN(Number(po.target))) ? Number(po.target) : 2]));
+        const nextPsoTargets = Object.fromEntries(psos.map((pso) => [pso.code, (pso.target != null && !isNaN(Number(pso.target))) ? Number(pso.target) : 2]));
+        setPoTargetDraft(nextPoTargets);
+        setPsoTargetDraft(nextPsoTargets);
+        setSavedTargetSignature(targetSignature(pos, psos, nextPoTargets, nextPsoTargets));
       })
       .catch(() => {});
 
     return () => { isCurrent = false; };
-  }, [batchId, currentStep, hasResolvedSelectedBatch, loadProgrammeBatchOutcomes, loadProgrammeOutcomes, programmeId]);
+  }, [batchId, currentStep, hasResolvedSelectedBatch, loadProgrammeBatchOutcomes, programmeId]);
 
   // ── Step handlers ────────────────────────────────────────────────────────
   const handleAddCourse = async (e) => {

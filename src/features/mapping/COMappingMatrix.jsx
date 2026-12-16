@@ -19,10 +19,12 @@ export default function COMappingMatrix({ hideFooter = false, saveRef = null }) 
   const {
     academicYear,
     selectedProgramme,
+    selectedBatch,
     selectedCourse,
     selectedCourseOffering,
     courseOfferingId,
     programmeId,
+    batchId,
     activePOs,
     activePSOs,
     activeCOs,
@@ -32,12 +34,18 @@ export default function COMappingMatrix({ hideFooter = false, saveRef = null }) 
     loadCourseOutcomes = () => Promise.resolve([]),
     loadCourseMapping = () => Promise.resolve(null),
     loadProgrammeOutcomes = () => Promise.resolve(null),
+    loadProgrammeBatchOutcomes = () => Promise.resolve(null),
     updateCourseMapping = () => Promise.resolve(null),
   } = useAcademic();
 
   const [activeTab, setActiveTab] = useState('po-detail'); // 'po-detail', 'pso-detail', 'combined'
   const courseScope = selectedCourseOffering ?? selectedCourse;
   const programmeBatchCourseId = selectedCourseOffering?.programmeBatchCourseId ?? courseOfferingId;
+  const programmeBatchId = selectedCourseOffering?.programmeBatchId
+    ?? selectedCourseOffering?.batchId
+    ?? selectedBatch?.id
+    ?? batchId
+    ?? null;
   const masterProgrammeId = selectedCourseOffering?.masterProgrammeId
     ?? selectedCourseOffering?.programmeId
     ?? selectedCourseOffering?.course?.masterProgrammeId
@@ -55,14 +63,16 @@ export default function COMappingMatrix({ hideFooter = false, saveRef = null }) 
       loadCourseOutcomes(programmeBatchCourseId),
       loadCourseMapping(programmeBatchCourseId),
     ];
-    if (masterProgrammeId) {
+    if (masterProgrammeId && programmeBatchId) {
+      requests.push(loadProgrammeBatchOutcomes(masterProgrammeId, programmeBatchId));
+    } else if (masterProgrammeId) {
       requests.push(loadProgrammeOutcomes(masterProgrammeId, {
         includeTargets: false,
         includePEOs: false,
       }));
     }
     Promise.allSettled(requests);
-  }, [loadCourseMapping, loadCourseOutcomes, loadProgrammeOutcomes, masterProgrammeId, programmeBatchCourseId]);
+  }, [loadCourseMapping, loadCourseOutcomes, loadProgrammeBatchOutcomes, loadProgrammeOutcomes, masterProgrammeId, programmeBatchCourseId, programmeBatchId]);
 
   // Dynamic parameters from Attainment Configuration
   const directWeight = activeAttainmentConfig?.directWeight || 80;
