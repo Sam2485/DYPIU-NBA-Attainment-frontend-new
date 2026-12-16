@@ -304,6 +304,9 @@ function AccountPanelSection({
 
   // Chosen school resolution: if user has multiple schools assigned, show the chosen one
   const chosenSchoolName = useMemo(() => {
+    if (role === 'IQAC' || role === 'TRUSTEE') {
+      return 'Institution-wide (All Schools)';
+    }
     if (user?.schoolId) {
       const match = schoolList.find((s) => String(s.id) === String(user.schoolId));
       if (match && match.name) return match.name;
@@ -312,7 +315,7 @@ function AccountPanelSection({
     if (typeof user?.school === 'object' && user.school?.name) return user.school.name;
     if (schoolList.length === 1) return schoolList[0].name;
     return 'Not assigned';
-  }, [user?.schoolId, user?.schoolName, user?.school, schoolList]);
+  }, [role, user?.schoolId, user?.schoolName, user?.school, schoolList]);
 
   // Profile self-edit state (Full name & Employee ID)
   const [isEditingProfile, setIsEditingProfile] = useState(false);
@@ -702,9 +705,13 @@ function AccountPanelSection({
                             >
                               <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>
                                 <div>{isSwitching ? 'Switching…' : profileRoleName(profile.role)}</div>
-                                {(profile.programmeBatchName || profile.masterProgrammeName || profile.departmentName) && (
+                                {(profile.programmeBatchName || profile.masterProgrammeName || profile.departmentName || (!user?.schoolId && profile.schoolName)) && (
                                   <div style={{ fontSize: 9.5, color: '#64748b', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                    {[profile.programmeBatchName || profile.masterProgrammeName, profile.departmentName]
+                                    {[
+                                      !user?.schoolId ? profile.schoolName : null,
+                                      profile.programmeBatchName || profile.masterProgrammeName,
+                                      profile.departmentName,
+                                    ]
                                       .filter(Boolean)
                                       .join(' • ')}
                                   </div>

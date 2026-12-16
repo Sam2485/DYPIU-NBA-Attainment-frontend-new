@@ -1,5 +1,6 @@
-import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import { NavLink } from 'react-router-dom';
+import UserProfileModal from '../../../../components/profile/UserProfileModal';
 import {
   LayoutDashboard,
   Users,
@@ -29,7 +30,8 @@ import { useAuth } from '../../context/AuthContext';
 
 export const Sidebar = ({ isMobileOpen, onCloseMobile }) => {
   const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [profileTab, setProfileTab] = useState('profile');
 
   const navGroups = [
     {
@@ -232,7 +234,7 @@ export const Sidebar = ({ isMobileOpen, onCloseMobile }) => {
           }}
         >
           <div
-            onClick={() => navigate('/admin/profile')}
+            onClick={() => setIsProfileOpen(true)}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -297,6 +299,15 @@ export const Sidebar = ({ isMobileOpen, onCloseMobile }) => {
           </button>
         </div>
       </aside>
+      <UserProfileModal
+        open={isProfileOpen}
+        profileState={isProfileOpen ? 'open' : 'closed'}
+        activeTab={profileTab}
+        onTabChange={setProfileTab}
+        onClose={() => setIsProfileOpen(false)}
+        user={user}
+        roleLabel={user?.roleLabel || user?.role}
+      />
     </>
   );
 };
