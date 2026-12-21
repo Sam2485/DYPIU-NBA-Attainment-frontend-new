@@ -427,8 +427,8 @@ export default function ProgrammeATR({ courseId = null, programmeId: propProgram
   const handleUpdateAction = (idx, j, v) => setAtrList((p) => p.map((c, i) => { if (i !== idx) return c; const a = [...c.actions]; a[j] = v; return { ...c, actions: a }; }));
   const handleDeleteAction = (idx, j)    => setAtrList((p) => p.map((c, i) => i === idx ? { ...c, actions: c.actions.filter((_, k) => k !== j) } : c));
 
-  const poList  = atrList.filter((i) => i.type === 'PO');
-  const psoList = atrList.filter((i) => i.type === 'PSO');
+  const poList  = sortOutcomes(atrList.filter((i) => i.type === 'PO'));
+  const psoList = sortOutcomes(atrList.filter((i) => i.type === 'PSO'));
   const metCount = atrList.filter((c) => c.met).length;
   const gapCount = atrList.length - metCount;
 
@@ -661,6 +661,10 @@ export default function ProgrammeATR({ courseId = null, programmeId: propProgram
       {!showHistory && (currentAtrLoading ? (
         <div className="atr-empty-box">
           Loading Programme ATR…
+        </div>
+      ) : poList.length === 0 && psoList.length === 0 ? (
+        <div className="atr-empty-placeholder">
+          No POs or PSOs defined yet. Ask your HOD to add them via Programme Outcomes.
         </div>
       ) : <>
         {/* ── PO SECTION HEADING ──────────────────────────────────────────── */}

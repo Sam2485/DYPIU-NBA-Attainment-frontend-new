@@ -128,7 +128,7 @@ export default function HodApprovals() {
     try {
       const approvalResponse = queue === 'REVIEWED'
         ? await apiClient.get('/approvals/hod/reviewed', { params: { masterProgrammeId: selectedProgrammeId } })
-        : await apiClient.get('/approvals/pending');
+        : await apiClient.get('/approvals/pending', { params: { masterProgrammeId: selectedProgrammeId } });
       setApprovals(asList(approvalResponse).filter((item) => !programmeIdOf(item) || String(programmeIdOf(item)) === String(selectedProgrammeId)));
     } catch (requestError) { setError(requestError?.response?.data?.message ?? 'Unable to load HOD approvals.'); setApprovals([]); } finally { setLoading(false); }
   }, [queueTab, role, selectedDepartmentId, selectedProgrammeId, user?.activeRole, user?.schoolId]);
@@ -333,9 +333,11 @@ export default function HodApprovals() {
                   Submitted by {group.items[0]?.submittedBy ?? 'Programme Coordinator'} · {dateText(group.items[0]?.submittedAt)}
                 </div>
                 <div className="hod-approval-group-badges">
-                  {group.items.map((item) => (
+                  {group.items.map((item) => {
+                    const semester = semesterOf(item);
+                    return (
                     <span
-                      key={item.type}
+                      key={approvalIdOf(item) ?? `${item.type}-${semester ?? ''}`}
                       style={{
                         background: item.status === 'APPROVED' || item.status === 'VERIFIED' ? '#dcfce7' : item.status === 'REVISION_REQUESTED' ? '#fef2f2' : '#eef2ff',
                         color: item.status === 'APPROVED' || item.status === 'VERIFIED' ? '#15803d' : item.status === 'REVISION_REQUESTED' ? '#b91c1c' : accent,
@@ -345,9 +347,10 @@ export default function HodApprovals() {
                         fontWeight: 700,
                       }}
                     >
-                      {prettyType(item.type)} · {item.status}
+                      {prettyType(item.type)}{semester ? ` · Sem ${semester}` : ''} · {item.status}
                     </span>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
               <span style={{ color: accent, fontWeight: 750, fontSize: 13 }}>

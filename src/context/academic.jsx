@@ -307,8 +307,9 @@ export function AcademicProvider({ children }) {
   const getRoleSelectionStorageKey = useCallback((selection) => {
     const activeRole = String(role || 'USER').toUpperCase();
     if (activeRole === 'HOD') {
-      if (selection === 'department') return `nba_hod_selected_department:${userStorageIdentity}`;
-      if (selection === 'master_programme') return `nba_hod_selected_master_programme:${userStorageIdentity}`;
+      const deptScope = user?.departmentId ?? '';
+      if (selection === 'department') return `nba_hod_selected_department:${userStorageIdentity}:${user?.schoolId ?? ''}:${deptScope}`;
+      if (selection === 'master_programme') return `nba_hod_selected_master_programme:${userStorageIdentity}:${deptScope}`;
     }
     if (activeRole === 'PROGRAMME_COORDINATOR') {
       return `nba_pc_selected_${selection}:${userStorageIdentity}`;
@@ -396,7 +397,11 @@ export function AcademicProvider({ children }) {
 
   useEffect(() => {
     if (!role) return;
-    if (!selectedDepartmentId) {
+    if (String(role).toUpperCase() === 'HOD' && user?.departmentId) {
+      if (String(selectedDepartmentId ?? '') !== String(user.departmentId)) {
+        setSelectedDepartmentIdState(user.departmentId);
+      }
+    } else if (!selectedDepartmentId) {
       const persistedDept = readRoleSelection('department');
       if (persistedDept) setSelectedDepartmentIdState(persistedDept);
     }
@@ -408,7 +413,7 @@ export function AcademicProvider({ children }) {
       const persistedBatch = readRoleSelection('programme_batch');
       if (persistedBatch) setBatchIdState(persistedBatch);
     }
-  }, [batchId, programmeId, readRoleSelection, role, selectedDepartmentId]);
+  }, [batchId, programmeId, readRoleSelection, role, selectedDepartmentId, user?.departmentId]);
 
   useEffect(() => {
     if (role !== 'FACULTY' && role !== 'COURSE_COORDINATOR') return;

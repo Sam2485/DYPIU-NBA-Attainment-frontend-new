@@ -376,31 +376,38 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
   }, [currentStep, loadProgrammeBatchOutcomes, outcomesBatchId, programmeId]);
 
   useEffect(() => {
-    if (currentStep !== 4 || !outcomesBatchId) {
-      setAvailableBatchSources([]);
-      return;
-    }
-    loadAvailableOutcomeSourceBatches(outcomesBatchId)
-      .then((sources) => {
-        setAvailableBatchSources(sources || []);
-        if (sources && sources.length > 0) {
-          const defaultSrc = sources.find((s) => s.isDirectPredecessor) || sources[0];
-          setSelectedSourceBatchId(defaultSrc.batchId);
-        }
-      })
-      .catch(() => setAvailableBatchSources([]));
-  }, [currentStep, loadAvailableOutcomeSourceBatches, outcomesBatchId]);
+    setAvailableBatchSources([]);
+    setSelectedSourceBatchId('');
+  }, [outcomesBatchId]);
 
-  const handleOpenImportPreviousModal = () => {
-    if (!availableBatchSources || availableBatchSources.length === 0) {
+  const handleOpenImportPreviousModal = async () => {
+    if (!outcomesBatchId) return;
+    try {
+      setImportLoading(true);
+      const sources = await loadAvailableOutcomeSourceBatches(outcomesBatchId);
+      const list = sources || [];
+      setAvailableBatchSources(list);
+      if (list.length === 0) {
+        setImportBanner({
+          type: 'error',
+          message: 'No previous batches with defined outcomes found for this master programme.',
+        });
+        setTimeout(() => setImportBanner(null), 5000);
+        return;
+      }
+      const defaultSrc = list.find((s) => s.isDirectPredecessor) || list[0];
+      setSelectedSourceBatchId(defaultSrc.batchId);
+      setIsImportModalOpen(true);
+    } catch {
+      setAvailableBatchSources([]);
       setImportBanner({
         type: 'error',
-        message: 'No previous batches with defined outcomes found for this master programme.',
+        message: 'Unable to load previous batches with defined outcomes.',
       });
       setTimeout(() => setImportBanner(null), 5000);
-      return;
+    } finally {
+      setImportLoading(false);
     }
-    setIsImportModalOpen(true);
   };
 
   const handleConfirmImportPrevious = async () => {
@@ -1277,17 +1284,12 @@ export default function HodSetupWorkflow({ standaloneCoordinatorAllocation = fal
                 <button
                   type="button"
                   onClick={handleOpenImportPreviousModal}
-                  disabled={!outcomesBatchId || availableBatchSources.length === 0 || outcomesSaveState === 'saving' || importLoading}
-                  title={availableBatchSources.length === 0 ? "No previous batches with outcomes found" : "Import POs, PSOs & PEOs from a previous batch"}
-                  className={`hod-outcomes-btn-import ${availableBatchSources.length > 0 ? 'hod-outcomes-btn-import--active' : ''}`}
+                  disabled={!outcomesBatchId || outcomesSaveState === 'saving' || importLoading}
+                  title="Import POs, PSOs & PEOs from a previous batch"
+                  className={`hod-outcomes-btn-import ${outcomesBatchId ? 'hod-outcomes-btn-import--active' : ''}`}
                   style={{ height: '38px' }}
                 >
                   <Download size={14} /> Import from Previous Batch
-                  {availableBatchSources.length > 0 && (
-                    <span className="hod-outcomes-btn-import-badge">
-                      {availableBatchSources.length}
-                    </span>
-                  )}
                 </button>
 
                 {/* Template Download Dropdown */}

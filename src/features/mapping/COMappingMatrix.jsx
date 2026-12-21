@@ -99,38 +99,10 @@ export default function COMappingMatrix({ hideFooter = false, saveRef = null }) 
     [activePOs, coMapping?.pos]
   );
 
-  const mappingPSOs = useMemo(() => {
-    let psoItems = Array.isArray(coMapping?.psos) && coMapping.psos.length > 0 ? coMapping.psos : activePSOs;
-    if ((!psoItems || psoItems.length === 0) && coMapping) {
-      // Fallback: extract PSO codes from psoMappings or psoKeywordsStore
-      const psoCodes = new Set();
-      if (Array.isArray(coMapping.psoMappings)) {
-        coMapping.psoMappings.forEach((m) => {
-          if (m.psoCode) psoCodes.add(m.psoCode.trim().toUpperCase().replace(/\s+/g, ''));
-        });
-      }
-      const rawStore = coMapping.psoKeywordsStore ?? coMapping.psoKeywords ?? coMapping.psoKeywordStore;
-      const parsedStore = typeof rawStore === 'string' ? (() => { try { return JSON.parse(rawStore); } catch { return null; } })() : rawStore;
-      if (parsedStore && typeof parsedStore === 'object') {
-        const unwrapped = parsedStore[programmeBatchCourseId] || parsedStore;
-        Object.entries(unwrapped).forEach(([k, v]) => {
-          if (/^pso/i.test(k)) psoCodes.add(k.trim().toUpperCase().replace(/\s+/g, ''));
-          if (v && typeof v === 'object' && !Array.isArray(v)) {
-            Object.keys(v).forEach((innerK) => {
-              if (/^pso/i.test(innerK)) psoCodes.add(innerK.trim().toUpperCase().replace(/\s+/g, ''));
-            });
-          }
-        });
-      }
-      if (psoCodes.size > 0) {
-        psoItems = Array.from(psoCodes).map((code) => ({
-          code,
-          statement: `${code} keyword mapping`,
-        }));
-      }
-    }
-    return sortOutcomes(psoItems);
-  }, [activePSOs, coMapping, programmeBatchCourseId]);
+  const mappingPSOs = useMemo(
+    () => sortOutcomes(Array.isArray(coMapping?.psos) && coMapping.psos.length > 0 ? coMapping.psos : activePSOs),
+    [activePSOs, coMapping?.psos]
+  );
 
   const courseOutcomes = useMemo(
     () => sortOutcomes(Array.isArray(coMapping?.cos) && coMapping.cos.length > 0 ? coMapping.cos : activeCOs),
