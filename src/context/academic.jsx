@@ -397,13 +397,9 @@ export function AcademicProvider({ children }) {
 
   useEffect(() => {
     if (!role) return;
-    if (String(role).toUpperCase() === 'HOD' && user?.departmentId) {
-      if (String(selectedDepartmentId ?? '') !== String(user.departmentId)) {
-        setSelectedDepartmentIdState(user.departmentId);
-      }
-    } else if (!selectedDepartmentId) {
+    if (!selectedDepartmentId) {
       const persistedDept = readRoleSelection('department');
-      if (persistedDept) setSelectedDepartmentIdState(persistedDept);
+      setSelectedDepartmentIdState(persistedDept ?? (String(role).toUpperCase() === 'HOD' ? (user?.departmentId ?? null) : null));
     }
     if (!programmeId) {
       const persistedProg = readRoleSelection('master_programme');
