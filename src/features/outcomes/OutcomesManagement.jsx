@@ -661,11 +661,11 @@ export default function OutcomesManagement({ hideFooter = false, hideHeader = fa
         bloomsLevel: co.bloomsLevel ?? 'UNDERSTAND',
       }));
     if (payload.length > 6) {
-      if (!silent) alert('A course can have a maximum of 6 Course Outcomes.');
+      alert('A course can have a maximum of 6 Course Outcomes.');
       return false;
     }
     if (coList.some((co) => !isCompleteCourseOutcome(co))) {
-      if (!silent) alert('Enter a code, outcome statement, and target level (1.0–3.0) for every Course Outcome before saving.');
+      alert('Enter a code, outcome statement, and target level (1.0–3.0) for every Course Outcome before saving.');
       return false;
     }
     try {
@@ -676,7 +676,7 @@ export default function OutcomesManagement({ hideFooter = false, hideHeader = fa
       return true;
     } catch (error) {
       console.error('Failed to save Course Outcomes:', error);
-      if (!silent) alert(getErrorMessage(error, 'Unable to save Course Outcomes. Please try again.'));
+      alert(getErrorMessage(error, 'Unable to save Course Outcomes. Please try again.'));
       return false;
     } finally {
       setIsSavingOutcomes(false);

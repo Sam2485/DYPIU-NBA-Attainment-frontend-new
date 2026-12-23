@@ -244,11 +244,11 @@ export default function CourseATR({ hideHeader = false, showHistoryProp, readOnl
   const handleSaveATR = async ({ silent = false } = {}) => {
     if (locked) return true;
     if (!activeCourseId) {
-      if (!silent) alert('Select an assigned programme-batch course before saving the Course ATR.');
+      alert('Select an assigned programme-batch course before saving the Course ATR.');
       return false;
     }
     if (!coList.length) {
-      if (!silent) alert('No Course Outcome data is available yet. Enter the required course data before saving the Course ATR.');
+      alert('No Course Outcome data is available yet. Enter the required course data before saving the Course ATR.');
       return false;
     }
     try {
@@ -258,7 +258,7 @@ export default function CourseATR({ hideHeader = false, showHistoryProp, readOnl
       return true;
     } catch (error) {
       console.error('Failed to save Course ATR:', error);
-      if (!silent) alert(getErrorMessage(error, 'Unable to save the Course ATR. Please try again.'));
+      alert(getErrorMessage(error, 'Unable to save the Course ATR. Please try again.'));
       return false;
     }
   };
