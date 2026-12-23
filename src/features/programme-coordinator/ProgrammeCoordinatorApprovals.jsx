@@ -28,13 +28,13 @@ const statusColor = (status) => {
 export default function ProgrammeCoordinatorApprovals() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, role } = useAuth();
-  const { loadCoordinatorProgrammeBatches = () => Promise.resolve([]) } = useAcademic();
+  const { programmeId = null, loadCoordinatorProgrammeBatches = () => Promise.resolve([]) } = useAcademic();
   const profileScopeKey = [
     user?.email ?? 'current-user',
     role ?? user?.activeRole ?? '',
     user?.schoolId ?? '',
     user?.departmentId ?? '',
-    user?.masterProgrammeId ?? '',
+    programmeId ?? user?.masterProgrammeId ?? '',
   ].join(':');
   const [programmeBatchCourses, setProgrammeBatchCourses] = useState([]);
   const [programmeBatches, setProgrammeBatches] = useState([]);
@@ -116,7 +116,7 @@ export default function ProgrammeCoordinatorApprovals() {
       let courses = programmeBatchCourses;
       let coordinatorBatches = programmeBatches;
       if (reloadCourses || courses.length === 0) {
-        const batches = await loadCoordinatorProgrammeBatches(user.email, null);
+        const batches = await loadCoordinatorProgrammeBatches(user.email, programmeId);
         coordinatorBatches = batches || [];
         setProgrammeBatches(batches || []);
         setSelectedBatchId((current) => (batches || []).some((batch) => String(batch.id) === String(current)) ? current : String(batches?.[0]?.id ?? ''));
@@ -173,10 +173,10 @@ export default function ProgrammeCoordinatorApprovals() {
     } finally {
       if (queueRequestRef.current === requestId) setLoading(false);
     }
-  }, [loadCoordinatorProgrammeBatches, programmeBatchCourses, programmeBatches, queueTab, selectedBatchId, user?.email, user?.masterProgrammeId]);
+  }, [loadCoordinatorProgrammeBatches, programmeBatchCourses, programmeBatches, programmeId, queueTab, selectedBatchId, user?.email]);
 
   useEffect(() => {
-    if (!user?.email || requestedScope.current === profileScopeKey) return;
+    if (!user?.email || !programmeId || requestedScope.current === profileScopeKey) return;
     requestedScope.current = profileScopeKey;
     const savedBatch = sessionStorage.getItem(`nba_pc_approvals_batch:${profileScopeKey}`) ?? '';
     setSelectedBatchId(savedBatch);
