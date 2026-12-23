@@ -198,6 +198,11 @@ export const reportsApi = {
       `/attainment/programme-batch/${programmeBatchId}/average-indirect`
     ),
 
+  getOverallAttainment: (programmeBatchId) =>
+    apiClient.get(
+      `/attainment/programme-batch/${programmeBatchId}/overall`
+    ),
+
   getCourseAttainment: (
     programmeBatchCourseId
   ) =>

@@ -250,11 +250,11 @@ export default function ReportsHub() {
       ? savedType
       : 'average-mapping';
   });
-  const [programmeBatchReports, setProgrammeBatchReports] = useState({ mapping: null, direct: null, indirect: null });
+  const [programmeBatchReports, setProgrammeBatchReports] = useState({ mapping: null, direct: null, indirect: null, overall: null });
   const [indirectAssessments, setIndirectAssessments] = useState([]);
   const [consolidatedIndirectAttainment, setConsolidatedIndirectAttainment] = useState(null);
   const [programmeBatchReportsLoading, setProgrammeBatchReportsLoading] = useState(false);
-  const [programmeBatchReportErrors, setProgrammeBatchReportErrors] = useState({ mapping: '', direct: '', indirect: '' });
+  const [programmeBatchReportErrors, setProgrammeBatchReportErrors] = useState({ mapping: '', direct: '', indirect: '', overall: '' });
   const [officialReportAction, setOfficialReportAction] = useState('');
   const [officialReportError, setOfficialReportError] = useState('');
   const isProgrammeReportOpen = activeMainTab === 'attainment-reports'
@@ -577,10 +577,10 @@ export default function ReportsHub() {
 
   useEffect(() => {
     if (!isProgrammeReportOpen || !currentProgId || !effectiveBatchId || !hasResolvedReportBatch) {
-      setProgrammeBatchReports({ mapping: null, direct: null, indirect: null });
+      setProgrammeBatchReports({ mapping: null, direct: null, indirect: null, overall: null });
       setIndirectAssessments([]);
       setConsolidatedIndirectAttainment(null);
-      setProgrammeBatchReportErrors({ mapping: '', direct: '', indirect: '' });
+      setProgrammeBatchReportErrors({ mapping: '', direct: '', indirect: '', overall: '' });
       setProgrammeBatchReportsLoading(false);
       return;
     }
@@ -598,16 +598,17 @@ export default function ReportsHub() {
     }
 
     setProgrammeBatchReportsLoading(true);
-    setProgrammeBatchReports({ mapping: null, direct: null, indirect: null });
+    setProgrammeBatchReports({ mapping: null, direct: null, indirect: null, overall: null });
     setIndirectAssessments([]);
     setConsolidatedIndirectAttainment(null);
-    setProgrammeBatchReportErrors({ mapping: '', direct: '', indirect: '' });
+    setProgrammeBatchReportErrors({ mapping: '', direct: '', indirect: '', overall: '' });
 
     const reportRequests = batchReportType === 'overall-attainment'
       ? [
           ['mapping', reportsApi.getAverageMapping],
           ['direct', reportsApi.getAverageDirectAttainment],
           ['indirect', reportsApi.getAverageIndirectAttainment],
+          ['overall', reportsApi.getOverallAttainment],
         ]
       : batchReportType === 'average-attainment-direct'
       ? [['direct', reportsApi.getAverageDirectAttainment]]
@@ -641,12 +642,12 @@ export default function ReportsHub() {
               || result.reason?.message
               || fallback;
           };
-          const nextReports = { mapping: null, direct: null, indirect: null };
-          const nextErrors = { mapping: '', direct: '', indirect: '' };
+          const nextReports = { mapping: null, direct: null, indirect: null, overall: null };
+          const nextErrors = { mapping: '', direct: '', indirect: '', overall: '' };
           reportRequests.forEach(([type], index) => {
             const result = results[index];
             nextReports[type] = resultData(result);
-            nextErrors[type] = resultError(result, `Unable to load the average ${type === 'mapping' ? 'mapping' : type === 'direct' ? 'direct attainment' : 'indirect attainment'} report.`);
+            nextErrors[type] = resultError(result, `Unable to load the ${type === 'mapping' ? 'average mapping' : type === 'direct' ? 'average direct attainment' : type === 'indirect' ? 'average indirect attainment' : 'overall attainment'} report.`);
           });
           setProgrammeBatchReports(nextReports);
           setProgrammeBatchReportErrors(nextErrors);
@@ -783,12 +784,51 @@ export default function ReportsHub() {
     ...indirectAssessments.flatMap((a) => Object.keys(a.scores || {}).map(normalizeOutcomeCode).filter((k) => /^PSO\d+$/i.test(k))),
     ...(activePSOs || []).map((p) => normalizeOutcomeCode(p?.code || p)).filter((k) => /^PSO\d+$/i.test(k)),
   ])].filter(Boolean).sort(codeOrder), [activePSOs, consolidatedScores, exitSurveyScores, indirectAssessments]);
-  const overallPoCodes = useMemo(() => [...new Set([...mappingTable.poCodes, ...directTable.poCodes, ...indirectPoCodes])].sort(codeOrder), [directTable.poCodes, indirectPoCodes, mappingTable.poCodes]);
-  const overallPsoCodes = useMemo(() => [...new Set([...mappingTable.psoCodes, ...directTable.psoCodes, ...indirectPsoCodes])].sort(codeOrder), [directTable.psoCodes, indirectPsoCodes, mappingTable.psoCodes]);
-  const overallAttainmentValue = (directValue, indirectValue) => {
-    if (!Number.isFinite(Number(directValue)) || !Number.isFinite(Number(indirectValue))) return '—';
-    return ((Number(directValue) * 0.8) + (Number(indirectValue) * 0.2)).toFixed(2);
+  const overallPoCodes = useMemo(() => {
+    const fromBackend = Object.keys(normalizeOutcomeValues(programmeBatchReports.overall?.finalAttainments)).filter((k) => /^PO\d+$/i.test(k));
+    return [...new Set([...mappingTable.poCodes, ...directTable.poCodes, ...indirectPoCodes, ...fromBackend])].sort(codeOrder);
+  }, [directTable.poCodes, indirectPoCodes, mappingTable.poCodes, programmeBatchReports.overall]);
+  const overallPsoCodes = useMemo(() => {
+    const fromBackend = Object.keys(normalizeOutcomeValues(programmeBatchReports.overall?.finalAttainments)).filter((k) => /^PSO\d+$/i.test(k));
+    return [...new Set([...mappingTable.psoCodes, ...directTable.psoCodes, ...indirectPsoCodes, ...fromBackend])].sort(codeOrder);
+  }, [directTable.psoCodes, indirectPsoCodes, mappingTable.psoCodes, programmeBatchReports.overall]);
+  const backendOverallMapping = useMemo(() => normalizeOutcomeValues(programmeBatchReports.overall?.averageMappingStrength), [programmeBatchReports.overall]);
+  const backendOverallDirect = useMemo(() => normalizeOutcomeValues(programmeBatchReports.overall?.averageDirectAttainment), [programmeBatchReports.overall]);
+  const backendOverallIndirect = useMemo(() => normalizeOutcomeValues(programmeBatchReports.overall?.averageIndirectAttainment), [programmeBatchReports.overall]);
+  const backendOverallFinal = useMemo(() => normalizeOutcomeValues(programmeBatchReports.overall?.finalAttainments), [programmeBatchReports.overall]);
+  const positiveAverage = (values) => {
+    const nums = values.map((v) => Number(v)).filter((n) => Number.isFinite(n) && n > 0);
+    if (nums.length === 0) return null;
+    return (nums.reduce((sum, n) => sum + n, 0) / nums.length).toFixed(2);
   };
+  const overallIndirectScalar = useMemo(() => {
+    const fromList = positiveAverage([...indirectPoCodes.map((c) => consolidatedScores[c]), ...indirectPsoCodes.map((c) => consolidatedScores[c])]);
+    if (fromList !== null) return fromList;
+    const fromApi = Number(programmeBatchReports.indirect?.overallIndirectAttainment);
+    return Number.isFinite(fromApi) && fromApi > 0 ? fromApi.toFixed(2) : null;
+  }, [consolidatedScores, indirectPoCodes, indirectPsoCodes, programmeBatchReports.indirect]);
+  const overallAttainmentValue = (directValue, indirectValue, backendFinal = undefined) => {
+    if (backendFinal !== undefined && backendFinal !== null && backendFinal !== '') {
+      const bf = Number(backendFinal);
+      if (Number.isFinite(bf) && bf > 0) return bf.toFixed(2);
+      if (Number.isFinite(bf) && bf === 0) return '—';
+    }
+    const d = directValue !== null && directValue !== undefined && directValue !== '' ? Number(directValue) : 0;
+    const ind = indirectValue !== null && indirectValue !== undefined && indirectValue !== '' ? Number(indirectValue) : 0;
+    const hasD = Number.isFinite(d) && d > 0;
+    const hasInd = Number.isFinite(ind) && ind > 0;
+    if (!hasD && !hasInd) return '—';
+    return (((hasD ? d : 0) * 0.8) + ((hasInd ? ind : 0) * 0.2)).toFixed(2);
+  };
+  const overallProgrammeScalar = useMemo(() => {
+    const fromApi = Number(programmeBatchReports.overall?.overallProgrammeAttainment);
+    if (Number.isFinite(fromApi) && fromApi > 0) return fromApi.toFixed(2);
+    const computed = [
+      ...overallPoCodes.map((po) => overallAttainmentValue(backendOverallDirect[po] ?? directTable.summaryValues[po], backendOverallIndirect[po] ?? indirectPoScores[po], backendOverallFinal[po])),
+      ...overallPsoCodes.map((pso) => overallAttainmentValue(backendOverallDirect[pso] ?? directTable.summaryValues[pso], backendOverallIndirect[pso] ?? indirectPsoScores[pso], backendOverallFinal[pso])),
+    ].filter((v) => v !== '—');
+    return positiveAverage(computed);
+  }, [backendOverallDirect, backendOverallFinal, backendOverallIndirect, directTable.summaryValues, indirectPoScores, indirectPsoScores, overallPoCodes, overallPsoCodes, programmeBatchReports.overall]);
 
   const renderProgrammeRows = (table, totalLabel, reportError = '') => {
     const columnCount = 3 + table.poCodes.length + table.psoCodes.length;
@@ -1988,7 +2028,9 @@ export default function ReportsHub() {
                               )}
 
                               {/* 2. Individual Events and Surveys */}
-                              {indirectAssessments.map((a) => (
+                              {indirectAssessments.map((a) => {
+                                const normalizedScores = normalizeOutcomeValues(a.scores);
+                                return (
                                 <tr key={a.id}>
                                   <td style={{ fontWeight: '600', color: '#0f172a' }}>{a.name}</td>
                                   <td style={{ textAlign: 'center' }}>
@@ -1997,7 +2039,7 @@ export default function ReportsHub() {
                                     </span>
                                   </td>
                                   {indirectPoCodes.map((po) => {
-                                    const score = a.scores?.[po] ?? a.scores?.[po.toLowerCase()];
+                                    const score = normalizedScores[po];
                                     return (
                                       <td key={po} style={{ textAlign: 'center', fontWeight: score !== undefined && score !== null ? '700' : 'normal', color: score !== undefined && score !== null ? '#0f172a' : '#94a3b8' }}>
                                         {valueOrDash(score)}
@@ -2005,7 +2047,7 @@ export default function ReportsHub() {
                                     );
                                   })}
                                   {indirectPsoCodes.map((pso) => {
-                                    const score = a.scores?.[pso] ?? a.scores?.[pso.toLowerCase()];
+                                    const score = normalizedScores[pso];
                                     return (
                                       <td key={pso} style={{ textAlign: 'center', fontWeight: score !== undefined && score !== null ? '700' : 'normal', color: score !== undefined && score !== null ? '#047857' : '#94a3b8', background: '#f0fdf4' }}>
                                         {valueOrDash(score)}
@@ -2013,7 +2055,8 @@ export default function ReportsHub() {
                                     );
                                   })}
                                 </tr>
-                              ))}
+                                );
+                              })}
 
                               {/* 3. Consolidated Average Row */}
                               <tr style={{ background: '#eef2ff', fontWeight: '800' }}>
@@ -2023,14 +2066,20 @@ export default function ReportsHub() {
                                 </td>
                                 {indirectPoCodes.map((po) => (
                                   <td key={po} style={{ textAlign: 'center', color: '#4f46e5', fontWeight: '800', background: '#eef2ff' }}>
-                                    {valueOrDash(consolidatedScores[po])}
+                                    {valueOrDash(consolidatedScores[po] > 0 ? consolidatedScores[po] : null)}
                                   </td>
                                 ))}
                                 {indirectPsoCodes.map((pso) => (
                                   <td key={pso} style={{ textAlign: 'center', color: '#047857', background: '#e6f4ea', fontWeight: '800' }}>
-                                    {valueOrDash(consolidatedScores[pso])}
+                                    {valueOrDash(consolidatedScores[pso] > 0 ? consolidatedScores[pso] : null)}
                                   </td>
                                 ))}
+                              </tr>
+                              <tr style={{ background: '#e0e7ff', fontWeight: '800' }}>
+                                <td colSpan={2} style={{ color: '#312e81', fontWeight: '800' }}>Overall Average Attainment (Indirect)</td>
+                                <td colSpan={Math.max(1, indirectPoCodes.length + indirectPsoCodes.length)} style={{ textAlign: 'center', color: '#312e81', fontWeight: '800', fontSize: '14px' }}>
+                                  {overallIndirectScalar ?? '—'}
+                                </td>
                               </tr>
                             </>
                           )}
@@ -2064,9 +2113,9 @@ export default function ReportsHub() {
                       {officialReportAction === 'excel-overall-attainment' ? 'Downloading…' : 'Download Overall Programme Attainment Excel'}
                     </Button>
                   </div>
-                  {programmeBatchReportErrors.indirect ? (
+                  {(programmeBatchReportErrors.overall || programmeBatchReportErrors.mapping || programmeBatchReportErrors.direct || programmeBatchReportErrors.indirect) ? (
                     <div style={{ padding: '28px', textAlign: 'center', color: '#b91c1c' }}>
-                      {programmeBatchReportErrors.indirect}
+                      {[programmeBatchReportErrors.overall, programmeBatchReportErrors.mapping, programmeBatchReportErrors.direct, programmeBatchReportErrors.indirect].filter(Boolean).join(' • ')}
                     </div>
                   ) : (
                     <div className="report-table-scroll">
@@ -2087,23 +2136,47 @@ export default function ReportsHub() {
                               <tr>
                                 <td rowSpan={4} style={{ textAlign: 'center', verticalAlign: 'middle', fontWeight: '800', fontSize: '13px', color: '#334155', background: '#f8fafc', borderRight: '1.5px solid #e2e8f0', padding: '12px 14px' }}>{batchAcademicYear || academicYear || 'AY —'}</td>
                                 <td style={{ fontWeight: '700', background: '#dcf0e0' }}>Average Mapping Values</td>
-                                {overallPoCodes.map((po) => <td key={po} style={{ textAlign: 'center', fontWeight: '700' }}>{valueOrDash(mappingTable.summaryValues[po])}</td>)}
-                                {overallPsoCodes.map((pso) => <td key={pso} style={{ textAlign: 'center', fontWeight: '700', color: '#047857', background: '#f0fdf4' }}>{valueOrDash(mappingTable.summaryValues[pso])}</td>)}
+                                {overallPoCodes.map((po) => {
+                                  const val = backendOverallMapping[po] ?? mappingTable.summaryValues[po];
+                                  return <td key={po} style={{ textAlign: 'center', fontWeight: '700' }}>{Number(val) > 0 ? Number(val).toFixed(2) : '—'}</td>;
+                                })}
+                                {overallPsoCodes.map((pso) => {
+                                  const val = backendOverallMapping[pso] ?? mappingTable.summaryValues[pso];
+                                  return <td key={pso} style={{ textAlign: 'center', fontWeight: '700', color: '#047857', background: '#f0fdf4' }}>{Number(val) > 0 ? Number(val).toFixed(2) : '—'}</td>;
+                                })}
                               </tr>
                               <tr>
                                 <td style={{ fontWeight: '700' }}>Average Attainment (Direct)</td>
-                                {overallPoCodes.map((po) => <td key={po} style={{ textAlign: 'center', fontWeight: '700' }}>{valueOrDash(directTable.summaryValues[po])}</td>)}
-                                {overallPsoCodes.map((pso) => <td key={pso} style={{ textAlign: 'center', fontWeight: '700', color: '#047857', background: '#f0fdf4' }}>{valueOrDash(directTable.summaryValues[pso])}</td>)}
+                                {overallPoCodes.map((po) => {
+                                  const val = backendOverallDirect[po] ?? directTable.summaryValues[po];
+                                  return <td key={po} style={{ textAlign: 'center', fontWeight: '700' }}>{Number(val) > 0 ? Number(val).toFixed(2) : '—'}</td>;
+                                })}
+                                {overallPsoCodes.map((pso) => {
+                                  const val = backendOverallDirect[pso] ?? directTable.summaryValues[pso];
+                                  return <td key={pso} style={{ textAlign: 'center', fontWeight: '700', color: '#047857', background: '#f0fdf4' }}>{Number(val) > 0 ? Number(val).toFixed(2) : '—'}</td>;
+                                })}
                               </tr>
                               <tr>
                                 <td style={{ fontWeight: '700' }}>Average Attainment (Indirect)</td>
-                                {overallPoCodes.map((po) => <td key={po} style={{ textAlign: 'center', fontWeight: '700' }}>{valueOrDash(indirectPoScores[po])}</td>)}
-                                {overallPsoCodes.map((pso) => <td key={pso} style={{ textAlign: 'center', fontWeight: '700', color: '#047857', background: '#f0fdf4' }}>{valueOrDash(indirectPsoScores[pso])}</td>)}
+                                {overallPoCodes.map((po) => {
+                                  const val = backendOverallIndirect[po] ?? indirectPoScores[po];
+                                  return <td key={po} style={{ textAlign: 'center', fontWeight: '700' }}>{Number(val) > 0 ? Number(val).toFixed(2) : '—'}</td>;
+                                })}
+                                {overallPsoCodes.map((pso) => {
+                                  const val = backendOverallIndirect[pso] ?? indirectPsoScores[pso];
+                                  return <td key={pso} style={{ textAlign: 'center', fontWeight: '700', color: '#047857', background: '#f0fdf4' }}>{Number(val) > 0 ? Number(val).toFixed(2) : '—'}</td>;
+                                })}
                               </tr>
                               <tr style={{ fontWeight: '800' }}>
                                 <td style={{ color: '#0f172a', fontSize: '13.5px', background: '#a8c4ed', lineHeight: '1.25' }}>Overall Attainment<br />(80% of Direct + 20% of Indirect)</td>
-                                {overallPoCodes.map((po) => <td key={po} style={{ textAlign: 'center', background: '#b4dfe3', fontSize: '14px', fontWeight: '800' }}>{overallAttainmentValue(directTable.summaryValues[po], indirectPoScores[po])}</td>)}
-                                {overallPsoCodes.map((pso) => <td key={pso} style={{ textAlign: 'center', background: '#b4dfe3', fontSize: '14px', fontWeight: '800' }}>{overallAttainmentValue(directTable.summaryValues[pso], indirectPsoScores[pso])}</td>)}
+                                {overallPoCodes.map((po) => <td key={po} style={{ textAlign: 'center', background: '#b4dfe3', fontSize: '14px', fontWeight: '800' }}>{overallAttainmentValue(backendOverallDirect[po] ?? directTable.summaryValues[po], backendOverallIndirect[po] ?? indirectPoScores[po], backendOverallFinal[po])}</td>)}
+                                {overallPsoCodes.map((pso) => <td key={pso} style={{ textAlign: 'center', background: '#b4dfe3', fontSize: '14px', fontWeight: '800' }}>{overallAttainmentValue(backendOverallDirect[pso] ?? directTable.summaryValues[pso], backendOverallIndirect[pso] ?? indirectPsoScores[pso], backendOverallFinal[pso])}</td>)}
+                              </tr>
+                              <tr style={{ fontWeight: '800' }}>
+                                <td colSpan={2} style={{ color: '#0f172a', fontSize: '13.5px', background: '#93c5fd' }}>Overall Programme Attainment</td>
+                                <td colSpan={Math.max(1, overallPoCodes.length + overallPsoCodes.length)} style={{ textAlign: 'center', background: '#bfdbfe', fontSize: '15px', fontWeight: '800', color: '#0f172a' }}>
+                                  {overallProgrammeScalar ?? '—'}
+                                </td>
                               </tr>
                             </>
                           )}
