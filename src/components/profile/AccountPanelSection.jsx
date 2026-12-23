@@ -705,17 +705,21 @@ function AccountPanelSection({
                             >
                               <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>
                                 <div>{isSwitching ? 'Switching…' : profileRoleName(profile.role)}</div>
-                                {(profile.programmeBatchName || profile.masterProgrammeName || profile.departmentName || (!user?.schoolId && profile.schoolName)) && (
-                                  <div style={{ fontSize: 9.5, color: '#64748b', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                    {[
-                                      !user?.schoolId ? profile.schoolName : null,
-                                      profile.programmeBatchName || profile.masterProgrammeName,
-                                      profile.departmentName,
-                                    ]
-                                      .filter(Boolean)
-                                      .join(' • ')}
-                                  </div>
-                                )}
+                                {(() => {
+                                  const roleUpper = String(profile.role || '').toUpperCase();
+                                  const hideSubScope = roleUpper === 'HOD' || roleUpper === 'PROGRAMME_COORDINATOR' || roleUpper === 'PC';
+                                  const subParts = [
+                                    !user?.schoolId ? profile.schoolName : null,
+                                    !hideSubScope ? (profile.programmeBatchName || profile.masterProgrammeName) : null,
+                                    !hideSubScope ? profile.departmentName : null,
+                                  ].filter(Boolean);
+                                  if (subParts.length === 0) return null;
+                                  return (
+                                    <div style={{ fontSize: 9.5, color: '#64748b', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                      {subParts.join(' • ')}
+                                    </div>
+                                  );
+                                })()}
                               </div>
                               {isCurrent && <Check size={12} style={{ color: '#4f46e5', flexShrink: 0 }} />}
                             </button>

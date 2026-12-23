@@ -116,7 +116,7 @@ export default function ProgrammeCoordinatorApprovals() {
       let courses = programmeBatchCourses;
       let coordinatorBatches = programmeBatches;
       if (reloadCourses || courses.length === 0) {
-        const batches = await loadCoordinatorProgrammeBatches(user.email, user?.masterProgrammeId || null);
+        const batches = await loadCoordinatorProgrammeBatches(user.email, null);
         coordinatorBatches = batches || [];
         setProgrammeBatches(batches || []);
         setSelectedBatchId((current) => (batches || []).some((batch) => String(batch.id) === String(current)) ? current : String(batches?.[0]?.id ?? ''));
@@ -124,7 +124,7 @@ export default function ProgrammeCoordinatorApprovals() {
           const programmeBatchId = batch.programmeBatchId ?? batch.id;
           if (!programmeBatchId) return [];
           const response = await apiClient.get('/academic/programme-batch-courses', {
-            params: { programmeBatchId, coordinatorEmail: user.email },
+            params: { programmeBatchId },
           });
           return list(response).map((course) => ({ ...course, programmeBatchId: course.programmeBatchId ?? programmeBatchId, batchName: batch.name }));
         }));
@@ -184,7 +184,7 @@ export default function ProgrammeCoordinatorApprovals() {
     setSelectedId(null);
     setDetails(null);
     setHistory([]);
-    loadQueue({ reloadCourses: true, requestedBatchId: savedBatch || undefined });
+    loadQueue({ reloadCourses: true, programmeBatchId: savedBatch || undefined });
   }, [loadQueue, profileScopeKey, user?.email]);
 
   useEffect(() => {
@@ -256,7 +256,6 @@ export default function ProgrammeCoordinatorApprovals() {
       setDetails((current) => current?.id === selectedApproval.id ? {
         ...current,
         submissionContent: contentResponse ? unwrap(contentResponse) : current.submissionContent,
-        status: status.status ?? current.status,
         remarks: status.remarks ?? current.remarks,
       } : current);
     }).catch((err) => {
@@ -311,9 +310,19 @@ export default function ProgrammeCoordinatorApprovals() {
   };
 
   const selected = details?.id === selectedId ? details : approvals.find((item) => item.id === selectedId);
-  const isPending = (item) => !item?.status || item.status === 'PENDING' || item.status === 'SUBMITTED' || item.status === 'PENDING_APPROVAL';
-  const isApproved = (item) => item?.status === 'APPROVED' || item?.status === 'VERIFIED';
-  const isRevisionRequested = (item) => item?.status === 'REVISION_REQUESTED' || item?.status === 'REJECTED';
+  const normalizedStatus = (item) => String(item?.status || '').trim().toUpperCase();
+  const isPending = (item) => {
+    const s = normalizedStatus(item);
+    return !s || s === 'PENDING' || s === 'SUBMITTED' || s === 'PENDING_APPROVAL';
+  };
+  const isApproved = (item) => {
+    const s = normalizedStatus(item);
+    return s === 'APPROVED' || s === 'VERIFIED';
+  };
+  const isRevisionRequested = (item) => {
+    const s = normalizedStatus(item);
+    return s === 'REVISION_REQUESTED' || s === 'NEEDS_REVISION' || s === 'REJECTED';
+  };
   const scopedApprovals = approvals.filter((item) => {
     if (!selectedBatchId) return false;
     const course = programmeBatchCourses.find((candidate) => String(candidate.programmeBatchCourseId ?? candidate.id) === String(item.programmeBatchCourseId));
@@ -340,9 +349,12 @@ export default function ProgrammeCoordinatorApprovals() {
     COURSE_ATR: 'Course ATR',
   };
   const pendingCount = scopedApprovals.filter(isPending).length;
-  const workspaceSource = details?.workspaceApprovalItems ?? [selected].filter(Boolean);
+  const workspaceSource = (details?.workspaceApprovalItems ?? [selected].filter(Boolean)).filter((item) => {
+    const s = normalizedStatus(item);
+    return (item.approvalRequestId ?? item.id) === selectedId || (s !== 'DRAFT' && s !== 'NONE');
+  });
   // Queue tabs only control the inbox; the course workspace exposes every
-  // approval type for the selected course.
+  // submitted/reviewed approval type for the selected course.
   const workspaceTabs = workspaceSource;
   const visibleWorkspaceTabs = workspaceTabs.length > 0 ? workspaceTabs : [selected].filter(Boolean);
 
